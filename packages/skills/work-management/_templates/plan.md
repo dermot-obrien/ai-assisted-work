@@ -7,6 +7,9 @@
 
 **Work Type:** {development | architecture | consultancy | mixed}
 
+**Level:** {workstream | epic} — an epic lands inside one planning period, three months at
+most. Anything longer is a workstream and is decomposed into epics.
+
 <!-- Work Type Guidance:
 - development: Code, tests, deployments. Use git branch, conventional commits, PRs.
 - architecture: Diagrams, specs, decisions. Focus on documentation and review.
@@ -27,6 +30,41 @@
 ### Proposed Approach
 
 {High-level approach to solving the problem}
+
+## Product Breakdown
+
+The products this work item will leave behind. Named first; the activities below are derived
+from them, never the other way round. If a product cannot be named, there is nothing to plan.
+
+A product is tangible and verifiable by someone other than its author: a document, a diagram,
+a running service, a dataset, a decision of record. An outcome counts when it is measurable,
+because then it can be checked.
+
+| ID | Product | Why it is needed | Quality criteria | Approver | State |
+|----|---------|------------------|------------------|----------|-------|
+| WI-NNN-D1 | {What will exist at the end} | {Why the work item fails without it} | {Testable, not aspirational} | {Who accepts it} | planned |
+| WI-NNN-D2 | {...} | {...} | {...} | {...} | planned |
+
+## Product Flow
+
+The order the products must be built in, independent of who builds them.
+
+```
+WI-NNN-D1 ──> WI-NNN-D2 ──> WI-NNN-D3
+
+WI-NNN-D4 (independent)
+```
+
+The activity graph below is derived from this. If D2 depends on D1, every activity producing
+D2 depends on the activities producing D1. Where the two graphs disagree, the product flow is
+right and the activity graph is wrong.
+
+## Definition of Done
+
+Composed from the products above, not authored separately, so the two cannot drift:
+
+> This work item is done when every product in the Product Breakdown has reached `accepted`
+> against its own quality criteria.
 
 ## Activity Dependency Graph
 
@@ -53,6 +91,8 @@ Activities are the unit of work assignment. A worker (human or agent) claims an 
 - Task ID: `{activity_id}-T{N}` (e.g., `WI-001-A1-T1`)
 
 ### Activity WI-NNN-A1: {Activity Name}
+
+**Produces:** WI-NNN-D1 — required. Every activity names the product it advances.
 
 **Depends on:** None (can start immediately)
 
@@ -113,6 +153,9 @@ IMPORTANT: Keep plan.md lean!
 
 When creating activities:
 
+0. **Derive from products**: start from the Product Breakdown. For each product ask what has
+   to happen for it to exist, and make those the activities. Never start from a list of things
+   to do and look for products afterwards.
 1. **Group sequential work**: Tasks that must happen in order go in the same activity
 2. **Separate independent work**: Work that can happen in parallel should be separate activities
 3. **Minimize dependencies**: Fewer dependencies = more parallelism
@@ -122,22 +165,24 @@ When creating activities:
 
 ## Deliverables Rule
 
-**Every completed activity should produce a deliverable:**
+**Products are planned first and activities are derived from them.** The work item names what
+will exist at the end, then asks what has to happen for each of those things to exist.
 
-1. **A file created or modified** (tracked in progress.yaml)
-2. **A decision documented** (in deliverable document)
-3. **Both**
+1. Every activity declares the product it advances, via `produces` in `progress.yaml`.
+2. An activity that produces nothing is invalid. Split it, fold it into another, or name the
+   product it was really for. Effort with nothing left behind is not work, it is motion.
+3. Several activities may feed one product. One activity never feeds several: if it does, it
+   is two activities.
+4. A decision of record is a product. "Decided to do nothing, with the analysis and rationale
+   written down and agreed" leaves something behind. "Investigated options" does not.
+5. A product's `state` (planned, drafted, in_review, accepted) tracks the thing itself, and is
+   distinct from the status of the activities producing it. Every activity can be complete
+   while the product sits in review.
 
-Even a "decision to do nothing" is a deliverable - document the analysis and rationale.
+**Deliverable ID Convention:** `WI-NNN-D{N}` (e.g., `WI-001-D1`)
 
-**Key points:**
-- Deliverables are tracked at the **activity level**, not individual tasks
-- Multiple tasks contribute to a single activity deliverable
-- Update the deliverable document incrementally as you complete tasks
-
-**Deliverable ID Convention:** `WI-NNN-D{NN}` (e.g., `WI-001-D01`)
-
-**Note:** Either the short ID (`D01`) or full ID (`WI-001-D01`) can be used when referencing deliverables in tasks. The short ID is a shorthand for the full ID within the work item context.
+Either the short ID (`D1`) or the full ID (`WI-001-D1`) can be used when referencing a product
+within the work item context.
 
 ## Keep Plan Lean
 
