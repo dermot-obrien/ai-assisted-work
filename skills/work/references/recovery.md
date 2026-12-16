@@ -1,131 +1,43 @@
-# Recovery, blockers and errors
+# Recovery, Blockers and Errors
 
-## Recovery after an interruption
+Load this reference when recovering an interrupted activity, raising a blocker, handling file/version errors, or reading older schema versions.
 
-A previous worker died mid-activity if you find `status: in_progress` with an expired lock.
+## Interrupted activity (expired lock)
 
-1. **Find it.** `status: in_progress`, `locks/{id}.lock` present, `expires < now` verified
-   against the system clock.
-2. **Review what was done.** Completed tasks, which you do not redo. The task marked
-   `in_progress`, which may be half done. The changelog for context. The product's `state` and
-   `files_changed` for what already exists.
-3. **Claim it.** Delete the stale lock, create a new one with your ID. If either step fails or
-   the file changes, stop: the previous worker is alive after all.
-4. **Verify.** Sanity-check that the completed tasks actually produced valid output. A task
-   marked complete by a worker that then died is the likeliest place for a lie in the record.
-5. **Resume** from the first task that is not `completed`.
-6. **Log it:**
+An activity with `status: in_progress` and a lock whose `expires < now` (verified against the system clock) had a worker die mid-flight.
 
-```
-{"timestamp":"...","worker":"{your-id}","action":"resumed_activity","activity_id":"WI-003-A2","details":"Previous lock expired. T1 and T2 verified complete. Resuming from T3."}
-```
+1. Review state: tasks already `completed`, the task marked `in_progress` (may be half done), `changelog.log`, and the product's `state` and `files_changed`.
+2. Claim: delete the expired lock and atomically create a new one with your ID. If either fails or the file changes, stop (the original worker is alive).
+3. Verify: sanity-check that tasks marked `completed` actually produced valid output before trusting them.
+4. Resume from the first incomplete task, log `resumed_activity`, and report the recovery (previous holder, expiry, verified tasks, resume point).
 
-Report it plainly:
+In `coordination: github`, use `bin/claim.mjs takeover WI-NNN-AN --worker <id> --checkout` on an expired claim with no open PR, then verify completed tasks before resuming ([github.md](github.md)).
 
-```
-Found expired lock on WI-001-A2:
-  Holder: agent-xyz123
-  Expired: 2 hours ago
-  Last task: WI-001-A2-T3 (in_progress)
+## Raising a blocker
 
-Claiming activity for recovery...
-Verifying completed tasks...
-  WI-001-A2-T1: verified complete
-  WI-001-A2-T2: verified complete
-  WI-001-A2-T3: incomplete - resuming from here
-```
-
-## Blockers
-
-When you cannot proceed:
+Never hold a lock on work you cannot progress.
 
 1. Set the task and activity `status: blocked`.
-2. Add to the `blockers` array:
+2. Append to `blockers:` with `id: WI-NNN-B{N}`, `activity_id`, `task_id`, `description`, `raised_at`, `raised_by`, `resolved_at: null`, `resolution: null`.
+3. Update `progress.yaml`, then delete the lock (or comment + label `blocked` on the sub-issue/draft PR in `github` mode).
+4. Log `blocked` and report every blocked activity and what depends on it.
 
-   ```yaml
-   blockers:
-     - id: WI-003-B1
-       activity_id: WI-003-A2
-       task_id: WI-003-A2-T3
-       description: "Need database credentials for integration test"
-       raised_at: "{ISO-8601}"
-       raised_by: "{your-id}"
-       resolved_at: null
-       resolution: null
-   ```
+## Missing or malformed files
 
-3. Release your lock. Other activities may be workable by you or someone else.
-4. Append to the changelog and report to the user.
+- Missing `progress.yaml`, `scope.md` or `plan.md`: stop and report which required file is missing; direct the user to `/work start`.
+- Missing `scope-ai.md`: optional; proceed using `scope.md` and ask if unclear.
+- Malformed `progress.yaml`: report the parse error and likely cause (indentation, quoting, stray colon) and offer to reconstruct from `plan.md`; never silently overwrite.
 
-Do not hold a lock on work you cannot progress.
+## Contention errors
 
-```
-WI-001 Status: Blocked
+- Lock creation fails: another worker won the race; immediately look for another available activity or report why none are available.
+- Version conflict on `progress.yaml`: re-read the file, verify your activity is still yours, merge compatible changes with an incremented `version`, or stop and show both sides if conflicting.
 
-All remaining activities have unresolved blockers:
-  WI-001-A3: Blocked by WI-001-B1 - "Need API credentials"
-  WI-001-A4: Depends on WI-001-A3 (blocked)
+## Backward compatibility (`schema_version <= 2`)
 
-Blockers require user action. Use /work status WI-001 for details.
-```
+Read any schema version using defaults; write forward by adding fields rather than restructuring unless asked.
 
-## Missing files
-
-| Missing | Action |
-|---------|--------|
-| `progress.yaml` | Stop. Run `/work start` to create the work item properly |
-| `scope.md` | Stop. Scoping never finished |
-| `plan.md` | Stop. The work item is still in discovery; planning must complete first |
-| `scope-ai.md` | Proceed. It is optional. Rely on `scope.md` and ask if anything is unclear |
-
-```
-Cannot proceed with WI-XXX: missing required file {filename}.
-The work item appears incomplete. Run /work start to create it properly.
-```
-
-## Malformed progress.yaml
-
-Report the parse error, point at the likely cause (indentation, quoting, a stray colon), and
-offer to reconstruct from `plan.md`. Do not silently rewrite the file.
-
-## Lock acquisition failure
-
-```
-Activity WI-001-A2 was just claimed by another worker.
-Checking for other available activities...
-
-[found] Claiming WI-001-A3 instead.
-[none]  No activities currently available. All are either locked by other
-        workers or blocked on dependencies. Use /work status WI-001.
-```
-
-## Version conflict
-
-1. Re-read `progress.yaml`.
-2. Check your activity is still yours and still valid.
-3. Compatible: merge, increment `version`, retry.
-4. Conflicting: report both sides and let the user decide.
-
-```
-Version conflict detected in progress.yaml.
-Another worker modified the file. Re-reading and retrying...
-[success] Changes merged, continuing.
-[failure] Conflicting changes. Please review:
-          - Your change:  {description}
-          - Their change: {description}
-```
-
-## Backward compatibility
-
-| Missing field | Default | Note |
-|---------------|---------|------|
-| `schema_version` | `1` | Implicit v1 |
-| `activity.actor`, `task.actor` | `any` | Assume any worker |
-| `activity.produces` | none | Pre-v3; use the legacy deliverables path |
-| top-level `deliverables` | none | Pre-v3; products were not planned up front |
-| `deliverable.files_changed` | `[]` | Old format did not track it |
-| `artifacts.scope_ai`, `artifacts.changes` | `null` | Now optional |
-
-Principles: read any version, using defaults for what is absent. Write forward by adding
-fields rather than restructuring. Do not force a migration unless asked. Preserve existing
-comments and structure.
+- Missing `schema_version`: treat as `1`.
+- Missing `activity.actor` or `task.actor`: default `any`.
+- Missing top-level `deliverables` / `activity.produces`: pre-v3 legacy mode; track deliverables per activity under `artifacts.deliverables` (`id`, `title`, `path`, `activity`, `status: pending|draft|complete`, `files_changed`).
+- Missing `files_changed`: default `[]`; missing optional `artifacts.*`: default `null`.

@@ -80,7 +80,7 @@ This repository's `bundle.json` lists only the skill it holds, `work`. A skill t
 
 ## The work ontology
 
-`skills/work/assets/work.schema.json`, `pkg:generic/dermot-obrien/ai-assisted-work/work-ontology@1.0.0`, ships inside the `work` skill and defines WorkItem, Activity, Task, Initiative, Deliverable, Stakeholder, Objective and the
+`schemas/work.schema.json`, `pkg:generic/dermot-obrien/ai-assisted-work/work-ontology@1.0.0`, defines WorkItem, Activity, Task, Initiative, Deliverable, Stakeholder, Objective and the
 shared primitives as `progress.yaml` holds them. It is the bottom layer. The delivery layer
 (delivery-planning) and the architecture layer (AI-Assisted Architecture) reference it by
 `$ref` and extend its types with `allOf`:
@@ -97,7 +97,7 @@ shared primitives as `progress.yaml` holds them. It is the bottom layer. The del
 - From `schema_version: 3`, every activity names the deliverable it `produces`.
 - Objects are open, so a higher layer's fields validate against the work layer.
 
-Until 5.0.0 the schema was `schemas/work.schema.json`, with a camelCase projection in the protocol package that CI kept in step. The package is gone, and the identifier is unchanged, so a layer that references it by `$id` needs no change; one that references the file by path updates the path.
+The schema stays at `schemas/work.schema.json` outside the installed skill so installing `work` does not copy unused schema bytes into agent workspaces; the identifier is unchanged, so a layer that references it by `$id` needs no change.
 
 ## The bundles, and what is still needed
 

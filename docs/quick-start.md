@@ -46,7 +46,7 @@ node .ai-assisted-work/bin/skills.mjs install work
 You should see:
 
 ```
-installed work 3.1.0 from bundle ai-assisted-work (.claude/skills linked)
+installed work 3.3.0 from bundle ai-assisted-work (.claude/skills linked)
 ```
 
 without the part in brackets when there is no `.claude/`. The workspace now has the skill in `.agents/skills/`, and `.agents/skills.lock.json`, which records where they came from.
@@ -152,7 +152,7 @@ activities:
 EOF
 ```
 
-The full template, with every field explained, is [skills/work/assets/templates/progress.yaml](../skills/work/assets/templates/progress.yaml).
+The full annotated template, with every field explained, is [docs/templates/progress.yaml](templates/progress.yaml) (the installed skill uses the minimal skeleton in [skills/work/assets/templates/progress.yaml](../skills/work/assets/templates/progress.yaml)).
 
 ## 6. Hand it to your agent
 
