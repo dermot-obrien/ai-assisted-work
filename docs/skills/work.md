@@ -349,8 +349,8 @@ Several work items serve one goal and you want them tracked together:
 /work initiative group WI-004, WI-007 and WI-009 under the data migration
 ```
 
-If the thing asked for is itself bounded and fits in one planning period, it is an epic, not
-an initiative, and the skill says so rather than creating a container with one member.
+If the thing asked for is itself one bounded bet on an outcome, it is an epic, even if it
+spans several planning periods, not an initiative, and the skill says so rather than creating a container with one member.
 
 ### What it does
 

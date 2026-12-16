@@ -39,8 +39,12 @@ A work item sits at one of two levels, set in `work_item_level`:
 
 - A `workstream` is a subject, not a schedule. It accretes scope, may never end, and is
   decomposed into epics.
-- An `epic` is a bounded slice that lands inside one planning period, three months at most.
-  If it cannot, it was a workstream all along.
+- An `epic` is a bounded bet on an outcome: it states what it expects to change and how that
+  will be seen, starts with the smallest useful slice, and is reviewed each period against its
+  leading measures. It may run across several planning periods. The period is the commitment
+  window: each period commits a slice of the epic sized to land in it, and only that slice is
+  planned and sized. An epic ends when its outcome is reached or the bet is dropped; a subject
+  that never ends is a workstream.
 
 Initiatives are optional; a work item can stand alone. Teams that think in agile terms can
 read epic, story and task for work item, activity and task.

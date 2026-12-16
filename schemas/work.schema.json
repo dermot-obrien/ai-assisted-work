@@ -81,7 +81,7 @@
       ]
     },
     "WorkItemLevel": {
-      "description": "workstream: a durable strand of work inside an Initiative, decomposed into epics. epic: a bounded slice sized to land inside one planning period, decomposed into activities.",
+      "description": "workstream: a durable strand of work inside an Initiative, decomposed into epics. epic: a bounded bet on an outcome, decomposed into activities; it may span planning periods, and each period commits a slice of it sized to land in that period.",
       "enum": ["workstream", "epic"]
     },
     "WorkItemStatus": {

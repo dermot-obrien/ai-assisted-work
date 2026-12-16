@@ -7,6 +7,9 @@ Adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
+### Changed
+- work 3.4.1: an epic is a bounded bet on an outcome and may span planning periods. Each period commits a slice of it sized to land in that period, and `planning_period` names the period of the current slice. The three-month limit on an epic is removed from the schema's description, the concepts page, the README, the templates and the examples.
+
 ### Added
 - Marketplace manifests at the repository root, validated against `bundle.json` in `scripts/validate-bundle.mjs` with zero bytes added to installed skills: `plugin.json` (Agent Plugins 1.0 for Copilot, Cursor and Codex) and `.claude-plugin/marketplace.json` (Claude Code marketplace).
 - work 3.4.0 (`schema_version: 4`, `work-ontology@1.1.0`):
