@@ -306,7 +306,7 @@ test("sync --from installs a declared bundle from a folder on the machine, with 
     declare(f, [{ bundle: "https://example.invalid/you/bundle.git", ref: "main", skills: ["work"] }]);
     const from = path.join(f.root, "usb");
     mkdirSync(from);
-    execFileSync("cp", ["-r", f.bundle, path.join(from, "bundle")]);
+    cpSync(f.bundle, path.join(from, "bundle"), { recursive: true });
     assert.match(f.ok("sync", "--from", from), /installed work 3\.0\.0/);
   } finally {
     f.cleanup();
@@ -357,7 +357,7 @@ test("sync --locked --from keeps the lock as it is, so the next locked sync stil
     const before = readFileSync(path.join(f.ws, ".agents", "skills.lock.json"), "utf8");
     const from = path.join(f.root, "usb");
     mkdirSync(from);
-    execFileSync("cp", ["-r", f.bundle, path.join(from, "bundle")]);
+    cpSync(f.bundle, path.join(from, "bundle"), { recursive: true });
     assert.match(f.ok("sync", "--locked", "--from", from), /keeping its locked source/);
     assert.equal(readFileSync(path.join(f.ws, ".agents", "skills.lock.json"), "utf8"), before, "the committed lock is unchanged");
     assert.match(f.ok("sync", "--locked"), /installed work 3\.0\.0/);
