@@ -4,7 +4,7 @@ Where to find worked examples and the templates the skills fill in.
 
 ## Start small
 
-The [quick start](quick-start.md) builds a two-activity work item, `WI-001 Onboarding checklist`, by hand in step 5. It is the smallest `progress.yaml` the skill accepts at `schema_version: 3`: one product, one agent activity, and one human activity that waits on it.
+The [quick start](quick-start.md) builds a two-activity work item, `WI-001 Onboarding checklist`, by hand in step 5. It is the smallest `progress.yaml` the skill accepts at `schema_version: 4`: one product, one agent activity, and one human activity that waits on it.
 
 ## A real work item
 

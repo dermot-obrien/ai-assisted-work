@@ -80,7 +80,7 @@ This repository's `bundle.json` lists only the skill it holds, `work`. A skill t
 
 ## The work ontology
 
-`schemas/work.schema.json`, `pkg:generic/dermot-obrien/ai-assisted-work/work-ontology@1.1.0`, defines WorkItem, Activity, Task, Initiative, Deliverable, Stakeholder, Objective and the
+`schemas/work.schema.json`, `pkg:generic/dermot-obrien/ai-assisted-work/work-ontology@1.2.0`, defines WorkItem, Activity, Task, Initiative, Deliverable, Stakeholder, Objective and the
 shared primitives as `progress.yaml` holds them. It is the bottom layer. The delivery layer
 (delivery-planning) and the architecture layer (AI-Assisted Architecture) reference it by
 `$ref` and extend its types with `allOf`:
@@ -90,8 +90,9 @@ shared primitives as `progress.yaml` holds them. It is the bottom layer. The del
              { "properties": { "budget_points": { "type": ["number", "null"] } } } ] }
 ```
 
-- A Deliverable is what a work item produces. A product, registered so consumers can use it
-  and raise feature requests against it, belongs to the delivery layer.
+- A Deliverable is what a work item produces, identified either per epic (`WI-001-D1`) or at
+  backlog level (`D001`, `D-001`). A product, registered so consumers can use it and raise
+  feature requests against it, belongs to the delivery layer.
 - WorkType is open: `development`, `architecture`, `consultancy` and `mixed` stay valid, a
   layer contributes `<prefix>:<value>`, and a workspace `x-<value>`.
 - From `schema_version: 3`, every activity names the deliverable it `produces`.
