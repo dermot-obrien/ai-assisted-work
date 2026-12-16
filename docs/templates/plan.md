@@ -7,8 +7,9 @@
 
 **Work Type:** {development | architecture | consultancy | mixed}
 
-**Level:** {workstream | epic} — an epic lands inside one planning period, three months at
-most. Anything longer is a workstream and is decomposed into epics.
+**Level:** {workstream | epic} — an epic is a bounded bet on an outcome and may span planning
+periods; each period commits a slice of it sized to land in that period. A subject with no
+end is a workstream and is decomposed into epics.
 
 <!-- Work Type Guidance:
 - development: Code, tests, deployments. Use git branch, conventional commits, PRs.
