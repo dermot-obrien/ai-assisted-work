@@ -79,12 +79,9 @@ criteria from). See [Configuration](../reference/configuration.md).
 
 | File | Holds |
 |------|-------|
-| `references/work-classification.md` | The three axes behind triage, class definitions, re-triage rules |
-| `references/scoping.md` | The question set, the confirmation script, what goes in `scope.md` versus `scope-ai.md` |
-| `references/discovery.md` | The research matrix by work type and the option format |
-| `references/planning.md` | Complexity thresholds, the product description contract, the register rules, activity design |
-| `references/examples.md` | Worked examples for development, architecture and consultancy work |
-| `assets/templates/` | `progress.yaml`, `plan.md`, `scope.md`, `scope-ai.md`, `research.md`, `decisions.md`, `changes.md`, `notes.md` |
+| `references/start.md` | Triage, scoping, discovery, folder creation and hand-off |
+| `references/planning.md` | Complexity thresholds, product breakdown, register rules, activity derivation |
+| `assets/templates/progress.yaml` | Minimal YAML skeleton for `progress.yaml` (full annotated templates live in `docs/templates/`) |
 
 ### Related
 
@@ -153,19 +150,15 @@ Details worth knowing:
 
 ### Doing it by hand
 
-A lock is a plain file, so a person can clear one up without a tool: once the activity's status in `progress.yaml` is terminal (`completed`, `blocked`, `skipped` or `abandoned`), delete its `locks/<activity>.lock`. Never delete a live lock on an activity that is `in_progress`; the holder is still working. The lock format is in [assets/locks/](../../skills/work/assets/locks/README.md). The `aaw claim` and `aaw release` commands that did this from the shell were removed in 5.0.0.
+A lock is a plain file, so a person can clear one up without a tool: once the activity's status in `progress.yaml` is terminal (`completed`, `blocked`, `skipped` or `abandoned`), delete its `locks/<activity>.lock`. Never delete a live lock on an activity that is `in_progress`; the holder is still working. The lock format is in [Lock files](../reference/locks.md). The `aaw claim` and `aaw release` commands that did this from the shell were removed in 5.0.0.
 
 ### Inside the skill
 
 | File | Holds |
 |------|-------|
-| `references/concurrency.md` | The lock decision tree, optimistic locking, conflicts, scaling limits |
-| `references/actors.md` | The actor model, mixed activities, the Manual Tasks Report |
-| `references/products.md` | Product states, acceptance, older schema versions |
-| `references/recovery.md` | Interruption recovery, blockers, error handling |
-| `references/work-types.md` | Development, architecture and consultancy specifics |
-| `assets/templates/` | `changes.md`, `notes.md`, `decisions.md`, `agents.md`, `changelog.log`, a deliverable template |
-| `assets/locks/` | An example lock file and the lock format |
+| `references/progress.md` | Execution loop, concurrency rules, actors, products and per-type habits |
+| `references/recovery.md` | Interruption recovery, blockers, error handling and schema v1/v2 defaults |
+| `references/github.md` | Separate-checkout coordination when `coordination: github` |
 
 ### Related
 
@@ -216,8 +209,7 @@ Symbols: `→` active, `✓` complete, `○` pending, `✗` blocked, `⌛` await
 
 ### Inside the skill
 
-`references/status-reference.md` holds the status values, activity states, the legend and
-the lock durations.
+`references/status.md` holds the views, reporting rules, status values, symbols and lock durations.
 
 ### Related
 
@@ -397,9 +389,9 @@ use it.
 
 | File | Holds |
 |------|-------|
-| `references/examples.md` | Worked examples |
-| `assets/templates/initiative-scope.md`, `initiative-progress.yaml` | The two initiative files |
-| `assets/templates/objective-progress.yaml`, `cadence.yaml` | The OKR layer |
+| `references/initiative.md` | Scoping, creation, registration and optional OKR layer |
+| `assets/templates/initiative-progress.yaml` | Minimal initiative YAML skeleton |
+| `assets/templates/objective-progress.yaml`, `cadence.yaml` | Minimal OKR layer YAML skeletons |
 
 ### Related
 

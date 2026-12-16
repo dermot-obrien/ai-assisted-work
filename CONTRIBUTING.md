@@ -221,7 +221,7 @@ If you create a derivative or fork:
 This repository is dual-licensed:
 
 - **Content** (Markdown, YAML, JSON, agent shims, skill definitions, templates): [CC BY 4.0](LICENSES/CC-BY-4.0.txt)
-- **Code** (`bin/**.mjs`, `scripts/**.mjs`, `skills/**/bin/**`, `bundle.json`, `schemas/**`, `skills/work/assets/work.schema.json`): [Apache-2.0](LICENSES/Apache-2.0.txt)
+- **Code** (`bin/**.mjs`, `scripts/**.mjs`, `skills/**/bin/**`, `bundle.json`, `schemas/**`): [Apache-2.0](LICENSES/Apache-2.0.txt)
 
 By submitting a contribution (pull request, patch, issue with code), you agree that your contribution is licensed under the same terms as the file you are modifying. New code files must include an SPDX header:
 

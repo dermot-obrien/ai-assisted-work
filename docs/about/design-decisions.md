@@ -396,7 +396,7 @@ content.
 
 ## DD-11: Skill Bundles, Versioned Skill Identifiers and a Layered Ontology
 
-> Note, 5.0.0: the single installer this decision called for is `bin/skills.mjs`, and `aaw install` is removed. The protocol package and its `schema.ts` projection are gone with the rest of `packages/`, so `scripts/check-protocol-schema.mjs` is too, and the work ontology moved from `schemas/work.schema.json` into the work skill, at `skills/work/assets/work.schema.json`, with the same identifier. The text below is kept as the record of the decision.
+> Note, 5.0.0+: the single installer this decision called for is `bin/skills.mjs`, and `aaw install` is removed. The protocol package and its `schema.ts` projection are gone with the rest of `packages/`, so `scripts/check-protocol-schema.mjs` is too. The work ontology lives at `schemas/work.schema.json` (kept outside `skills/work/` so installed workspaces stay minimal), with the same identifier. The text below is kept as the record of the decision.
 
 ### Context
 

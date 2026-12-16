@@ -13,7 +13,7 @@ The repository holds one standalone Agent Skill, `work`, and `bin/skills.mjs`, a
 - [x] Optional `deliverables_register` config key for a deliverable type catalogue
 - [x] `.aaw-config.yaml` as the one workspace file, now optional
 - [x] Single `WI-NNN` and `IN-NNN` ID series (public/private split removed)
-- [x] The work ontology, now inside the work skill (`skills/work/assets/work.schema.json`)
+- [x] The work ontology (`schemas/work.schema.json`)
 
 ### Shipped in the framework, removed in 5.0.0
 

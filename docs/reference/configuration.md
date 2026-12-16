@@ -215,7 +215,7 @@ is `schemas/bundle.schema.json`.
 
 ## progress.yaml
 
-A work item's state. Its keys are defined by the work ontology, [`skills/work/assets/work.schema.json`](../../skills/work/assets/work.schema.json), and every key is explained where it appears in the template, [skills/work/assets/templates/progress.yaml](../../skills/work/assets/templates/progress.yaml). The values the skill accepts for the keys it checks most often:
+A work item's state. Its keys are defined by the work ontology, [`schemas/work.schema.json`](../../schemas/work.schema.json), and every key is explained where it appears in the annotated template, [docs/templates/progress.yaml](../templates/progress.yaml). The values the skill accepts for the keys it checks most often:
 
 | Key | Values |
 |-----|--------|
@@ -226,4 +226,4 @@ A work item's state. Its keys are defined by the work ontology, [`skills/work/as
 | `activities[].actor`, `tasks[].actor` | `agent`, `human`, `any` (the default) |
 | `activities[].depends_on` | ids of activities on the same work item; no cycles |
 
-Initiatives have their own template, [skills/work/assets/templates/initiative-progress.yaml](../../skills/work/assets/templates/initiative-progress.yaml).
+Initiatives have their own annotated template, [docs/templates/initiative-progress.yaml](../templates/initiative-progress.yaml).
