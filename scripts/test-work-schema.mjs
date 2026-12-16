@@ -97,5 +97,15 @@ x.schema_version = 3;
 delete x.ongoing;
 expect("a schema version 3 work item remains accepted", x, "WorkItem", true);
 
+x = clone();
+x.deliverables[0].id = "D058";
+x.activities[0].produces = "D058";
+expect("a backlog-scoped deliverable id (D058) is accepted", x, "WorkItem", true);
+
+x = clone();
+x.deliverables[0].id = "D-058";
+x.activities[0].produces = "D-058";
+expect("a hyphenated backlog-scoped deliverable id (D-058) is accepted", x, "WorkItem", true);
+
 console.log(failed ? `\n${failed} failure(s).` : "\nwork.schema.json: all cases pass.");
 process.exit(failed ? 1 : 0);

@@ -4,7 +4,7 @@ How to run one lightweight weekly collection habit and produce two tailored upda
 
 ## In one paragraph
 
-At the start of a quarter you agree on epics and commit to a backlog of deliverables (`deliverables:` in each epic's `progress.yaml`, tagged with `planning_period`, `owner` and `approval: approved`). Every week, contributors drop 1 to 2 plain-English lines into one low-friction check-in page (under 60 seconds each), and you add any private management notes locally. An agent reconciles those raw notes into `progress.yaml` and `scope.md`, then generates two reports from the same source of truth: a programme-wide report anchored on committed deliverables across everyone, and a personal/management update filtered to your own deliverables, reviews, leadership work and escalations. Nothing is copied by hand between tools.
+At the start of a quarter you agree on epics and commit to a backlog of deliverables, either in a team-level `deliverables.yaml` backlog (`delivery-planning`) with stable IDs (`D001`, `D058`) that survive moves across epics and quarters, or inside each epic's `progress.yaml` (`deliverables:`). Every week, contributors drop 1 to 2 plain-English lines against their `D###` IDs on one low-friction check-in page (under 60 seconds each), putting anything without a committed `D###` ID under unplanned / ad hoc, and you add any private management notes locally. You copy-paste the week's check-in block into a Markdown file in the repo; an agent reconciles those raw notes into `deliverables.yaml` / `progress.yaml` and `scope.md`, then generates two reports from the same source of truth: a programme-wide report anchored on committed deliverables across everyone, and a personal/management update filtered to your own deliverables, reviews, leadership work and escalations. Nothing is copied by hand between tools.
 
 ## One capture, two audiences
 
@@ -45,7 +45,7 @@ Copy-paste template: [weekly-checkin-page.md](../templates/weekly-checkin-page.m
 
 | Report section | Where the agent reads it |
 |---|---|
-| Committed quarterly backlog | Every `WI-*/progress.yaml` matching the quarter's `planning_period` (e.g. `Q2-FY27`), reading `deliverables[]` (`id`, `name`, `owner`, `state`, `approval`, `approver`, `depends_on`) |
+| Committed quarterly backlog | Your team's `deliverables.yaml` backlog (`deliverables_backlog` in `.aaw-config.yaml`, `delivery-planning`) and/or every `WI-*/progress.yaml` matching `planning_period` (e.g. `Q2-FY27`), reading `id` (`D001`, `D058`), `epic_id`, `name`, `owner`, `state`, `approval`, `approver` and `depends_on` |
 | Weekly movement | Changes since last week from `git log` / merged pull requests, `activities[].completed_at`, and "Where things stand" in each epic's `scope.md` |
 | Your personal activities | Deliverables where `owner` or `approver` is you, activities attributed to you, standalone `WI-*` you own, and optional `change/reports/inputs/<YYYY-WNN>-personal.md` |
 | Unplanned and cross-epic work | Active standalone work items (`planning_period: null`) and any ad hoc item listing `related_work_item_ids` against committed epics |
@@ -77,33 +77,39 @@ Copy-paste template: [weekly-checkin-page.md](../templates/weekly-checkin-page.m
 
 Senior specialists and independent contributors rarely maintain YAML in git or fill out multi-column status forms. Keep friction radically low on their side (under 60 seconds, plain text, right where they already work) and let your agent do 100% of the parsing, normalisation and aggregation.
 
-### Mechanism 1 (recommended): One permanent Confluence page (per-person bullet blocks)
+### Mechanism 1 (recommended): One permanent Confluence page (per-person bullet blocks, enforced by `D###` ID)
 
 Use [weekly-checkin-page.md](../templates/weekly-checkin-page.md) on one permanent Confluence URL pinned in chat. Each week, prepend a new `## Week ending YYYY-MM-DD` block at the top and move last week's block under a collapsed archive divider:
 
 ```markdown
 ## Week ending 2026-05-08 (Q2-FY27)
 Cutoff: Thursday 16:00. 1 to 2 plain lines per item; rough notes are fine. No RAG, no % complete.
+Keep each update under its D### ID; anything without a committed D### ID goes under Unplanned / ad hoc.
 
 ### Alex
-- WI-010-D2 Service token policy (was: drafted, review booked Tue):
-  - Review done; waiting on SecOps input on rotation window before finalising.
-- Unplanned / ad hoc / anything else:
-  - Spent half a day helping Payments debug OIDC token expiry.
+- D012 Service token policy (was: drafted, review booked Tue):
+  - Review done; waiting on security input on rotation window before finalising.
+- Unplanned / ad hoc (anything without a committed D### ID):
+  - Spent half a day helping another team debug token expiry.
 
 ### Sam
-- WI-014-D1 Trace schema (was: in_review, waiting on Arch Lead):
-  - Still awaiting Arch Lead sign-off; no changes.
-- Unplanned / ad hoc / anything else:
+- D058 Trace schema (was: in_review, waiting on Lead Reviewer):
+  - Still awaiting sign-off; no changes.
+- Unplanned / ad hoc (anything without a committed D### ID):
   - (none)
 ```
 
+How ID-based classification keeps committed vs unplanned scope honest when you copy-paste the block into `change/reports/inputs/<YYYY-WNN>.md`:
+- Valid `D###` with `approval: approved` and current `planning_period`: matched strictly by ID (even if the contributor renamed or paraphrased the title) and reported under Committed Deliverables.
+- Valid `D###` with `approval: draft` or another `planning_period`: flagged explicitly as uncommitted or early-start backlog work so it never inflates committed progress.
+- No `D###` (or listed under `Unplanned / ad hoc`): routed automatically to Unplanned / Ad Hoc.
+
 Rules that keep contributors updating it:
 - Keep the exact same URL every week so it is one bookmark or one pinned link.
-- Pre-fill each person's 1 to 3 active deliverables and "(was: ...)" state so they never stare at a blank page.
+- Pre-fill each person's 1 to 3 active `D###` deliverables and "(was: ...)" state so they never stare at a blank page.
 - Ask for plain English only (no RAG guessing, no percentage complete, no template ceremony).
-- Give every person an `Unplanned / ad hoc / anything else` bullet right in their block so hidden capacity drains surface naturally.
-- Treat Confluence strictly as a disposable intake scratchpad; `progress.yaml` in git remains the single source of truth.
+- Give every person an `Unplanned / ad hoc` bullet right in their block so hidden capacity drains surface naturally.
+- Treat Confluence strictly as a disposable intake scratchpad; `deliverables.yaml` and `progress.yaml` in git remain the single source of truth.
 
 ### Mechanism 2: 3-line async chat nudge (Slack, Teams or email)
 
@@ -111,9 +117,9 @@ When someone still ignores the Confluence page, let your agent generate a short 
 
 ```text
 Quick check for Friday's Q2 report on your active deliverables:
-- WI-010-D2 Service token policy (currently: drafted)
-- WI-014-D1 Trace schema (currently: in_review)
-Reply with a quick line on what moved, anything stuck, or any unplanned work that took time. Bullets or rough notes are fine.
+- D012 Service token policy (currently: drafted)
+- D058 Trace schema (currently: in_review)
+Reply with a quick line against each D### ID, plus anything unplanned that took time. Bullets or rough notes are fine.
 ```
 
 Copy the raw replies straight into `change/reports/inputs/<YYYY-WNN>.md` (or paste into chat); do not tidy them up by hand.
@@ -133,7 +139,12 @@ If someone does not reply before the cutoff, do not chase repeatedly or invent p
 Copy this week's Confluence block (plus any chat replies or 1:1 notes) into `change/reports/inputs/<YYYY-WNN>.md` (or paste into chat), then run:
 
 ```text
-Read the raw team updates in <change/reports/inputs/YYYY-WNN.md or pasted below> and compare them against progress.yaml and scope.md for planning_period <Q2-FY27>.
+Read the raw team updates in <change/reports/inputs/YYYY-WNN.md or pasted below> and compare them against deliverables.yaml (if present), progress.yaml and scope.md for planning_period <Q2-FY27>.
+
+Match every item strictly by its deliverable ID (D### or WI-NNN-D#):
+- Valid ID with approval: approved in <Q2-FY27> -> Committed Deliverable update.
+- Valid ID with approval: draft or a different planning_period -> flag as Uncommitted / Early-Start Backlog work.
+- No valid deliverable ID (or under Unplanned / ad hoc) -> route strictly to Unplanned / Ad Hoc work.
 
 Propose exact updates before editing:
 1. Deliverable state transitions (planned / drafted / in_review / accepted). Never mark a deliverable accepted unless the approver accepted it.
@@ -203,12 +214,12 @@ Overall Status: AMBER (4 of 11 committed deliverables accepted; 2 waiting on arc
 
 | Epic | Deliverable | Owner | State | Approval | Approver | Weekly movement / notes |
 |---|---|---|---|---|---|---|
-| WI-010 Identity Platform | WI-010-D1 Federation baseline | Jordan | accepted | approved | SecOps Lead | Moved in_review -> accepted |
-| WI-010 Identity Platform | WI-010-D2 Service token policy | Alex | drafted | approved | SecOps Lead | Drafted; review booked Tuesday |
-| WI-012 API Gateway | WI-012-D1 Rate-limit spec | Sam | accepted | approved | Platform Lead | Completed week 2 |
-| WI-012 API Gateway | WI-012-D2 Running rate limiter | Sam | planned | approved | Platform Lead | Blocked by WI-012-B1 |
-| WI-014 Observability | WI-014-D1 Trace schema | Sam | in_review | approved | Arch Lead | All stories done; awaiting sign-off |
-| WI-014 Observability | WI-014-D2 Collector rollout | Alex | planned | approved | Platform Lead | Waiting on WI-014-D1 |
+| WI-010 Identity Platform | D001 Federation baseline | Jordan | accepted | approved | Security Lead | Moved in_review -> accepted |
+| WI-010 Identity Platform | D012 Service token policy | Alex | drafted | approved | Security Lead | Drafted; review booked Tuesday |
+| WI-012 API Gateway | D030 Rate-limit spec | Sam | accepted | approved | Platform Lead | Completed week 2 |
+| WI-012 API Gateway | D041 Running rate limiter | Sam | planned | approved | Platform Lead | Blocked by WI-012-B1 |
+| WI-014 Observability | D058 Trace schema | Sam | in_review | approved | Lead Reviewer | All stories done; awaiting sign-off |
+| WI-014 Observability | D059 Collector rollout | Alex | planned | approved | Platform Lead | Waiting on D058 |
 
 Quarter baseline progress: 2/6 committed deliverables accepted (33%), 1 in_review, 1 drafted, 2 planned.
 
