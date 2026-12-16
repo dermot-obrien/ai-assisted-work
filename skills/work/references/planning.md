@@ -4,7 +4,7 @@ Plan products first, then derive activities. Follow the steps in order.
 
 ## 1. Confirm shape and complexity
 
-- Bounded epic (`work_item_level: epic`, `ongoing: false`): has a finite end (`done`) and optional `planning_period`.
+- Bounded epic (`work_item_level: epic`, `ongoing: false`): has a finite end (`done`) and optional `planning_period`. It may span periods: `planning_period` names the period its current slice is committed to, and each slice is sized to land in its period.
 - Ongoing epic (`work_item_level: epic`, `ongoing: true`): has a beginning and no fixed end; directly holds rolling deliverables and activities, resting in `idle` between increments.
 - Optional `workstream` (`work_item_level: workstream`): only for formal multi-epic programmes that need a grouping lane above bounded epics.
 - Complexity: 1 to 3 deliverables -> single activity; 4 to 10 deliverables -> multiple activities; 10+ deliverables with significant unknowns -> consider an explicit `WI-NNN-D1` specification deliverable or escalating to BMAD (`/bmad:bmm:workflows:create-tech-spec` or `create-prd`).
