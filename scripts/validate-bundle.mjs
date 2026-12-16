@@ -490,6 +490,18 @@ export function checkBundle(dir, registry) {
       }
     }
   }
+  const agentPlugin = b.adapters?.["agent-plugin"];
+  if (agentPlugin) {
+    const f = path.join(dir, agentPlugin);
+    if (!existsSync(f)) where("/adapters/agent-plugin", `${agentPlugin} does not exist`);
+    else {
+      const manifest = JSON.parse(readFileSync(f, "utf8"));
+      if (manifest.name !== b.name) where("/adapters/agent-plugin", `${agentPlugin} name is ${manifest.name}, bundle.json is ${b.name}`);
+      if (b.skills.length === 1 && manifest.version !== undefined && manifest.version !== b.skills[0].version) {
+        where("/adapters/agent-plugin", `${agentPlugin} version is ${manifest.version}, bundle.json gives ${b.skills[0].name} ${b.skills[0].version}`);
+      }
+    }
+  }
   return errors;
 }
 

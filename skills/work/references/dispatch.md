@@ -7,7 +7,7 @@ Run a planned work item across parallel workers in separate checkouts using [git
 Stop and report if any fails:
 1. `coordination: github` is set in `.aaw-config.yaml` (otherwise offer to set it or run `/work progress` in one checkout).
 2. `work_items_path` is inside the repository.
-3. `plan.md` and `progress.yaml` exist, every activity declares `produces`, and the user approved the plan.
+3. `scope.md` and `progress.yaml` exist (`plan.md` is optional), every activity declares `produces`, and the user approved the plan.
 4. The remote is reachable and pushable (`git ls-remote`).
 
 ## 1. Choose shape and publish plan
@@ -47,5 +47,5 @@ Report status via `/work status WI-NNN` and refill workers as merges unblock dow
 - Integration with `integration_merge: agent`: have a second agent review ready PRs against product quality criteria, merge into the integration branch once checks pass, and launch workers for newly unblocked activities. Never merge into `base_branch`.
 
 When all activities are `completed` on base:
-- Trunk: close the tracking issue and set the work item `done` (or `review` if any product is unaccepted) in a final small PR.
-- Integration: open one PR from `wi/WI-NNN-<slug>` into `base_branch` containing the product breakdown, quality criteria and `Closes #<tracking-issue>`, with a final commit setting all products `accepted` and the work item `done`. A human merges it.
+- Trunk: close the tracking issue and set the work item `done` (or `idle` if `ongoing: true`, or `review` if any product is unaccepted) in a final small PR.
+- Integration: open one PR from `wi/WI-NNN-<slug>` into `base_branch` containing the product breakdown, quality criteria and `Closes #<tracking-issue>`, with a final commit setting all products `accepted` and the work item `done` (or `idle` if `ongoing: true`). A human merges it.

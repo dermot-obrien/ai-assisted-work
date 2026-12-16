@@ -219,7 +219,7 @@ A work item's state. Its keys are defined by the work ontology, [`schemas/work.s
 
 | Key | Values |
 |-----|--------|
-| `status` (work item) | `scoping`, `discovery`, `planning`, `in_progress`, `blocked`, `review`, `abandoned`, `done` |
+| `status` (work item) | `scoping`, `discovery`, `planning`, `in_progress`, `idle`, `blocked`, `review`, `abandoned`, `done` |
 | `type` | `development`, `architecture`, `consultancy`, `mixed`, a layer's `<prefix>:<value>`, or `x-<value>` |
 | `activities[].status`, `tasks[].status` | `pending`, `in_progress`, `awaiting_human`, `completed`, `blocked`, `skipped`, `abandoned` |
 | `status` (initiative) | `proposed`, `active`, `on_hold`, `completed`, `done`, `cancelled` |

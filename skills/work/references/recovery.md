@@ -1,6 +1,6 @@
 # Recovery, Blockers and Errors
 
-Load this reference when recovering an interrupted activity, raising a blocker, handling file/version errors, or reading older schema versions.
+Load this reference when recovering an interrupted activity, raising a blocker, or handling missing/malformed files and version conflicts. For older `schema_version` upgrades, read [migrate.md](migrate.md).
 
 ## Interrupted activity (expired lock)
 
@@ -24,20 +24,12 @@ Never hold a lock on work you cannot progress.
 
 ## Missing or malformed files
 
-- Missing `progress.yaml`, `scope.md` or `plan.md`: stop and report which required file is missing; direct the user to `/work start`.
-- Missing `scope-ai.md`: optional; proceed using `scope.md` and ask if unclear.
-- Malformed `progress.yaml`: report the parse error and likely cause (indentation, quoting, stray colon) and offer to reconstruct from `plan.md`; never silently overwrite.
+- Missing `progress.yaml`: stop and report; direct the user to `/work start`.
+- Missing `scope.md`: stop for interventions (scoping did not finish); for legacy pre-v4 changes, proceed or offer to create a brief `scope.md` per [migrate.md](migrate.md).
+- Missing `plan.md`, `discovery.md` or `decisions.md`: all optional; proceed without them.
+- Malformed `progress.yaml`: report the parse error and likely cause (indentation, quoting, stray colon) and offer to reconstruct from `scope.md` or `plan.md` if present; never silently overwrite.
 
 ## Contention errors
 
 - Lock creation fails: another worker won the race; immediately look for another available activity or report why none are available.
 - Version conflict on `progress.yaml`: re-read the file, verify your activity is still yours, merge compatible changes with an incremented `version`, or stop and show both sides if conflicting.
-
-## Backward compatibility (`schema_version <= 2`)
-
-Read any schema version using defaults; write forward by adding fields rather than restructuring unless asked.
-
-- Missing `schema_version`: treat as `1`.
-- Missing `activity.actor` or `task.actor`: default `any`.
-- Missing top-level `deliverables` / `activity.produces`: pre-v3 legacy mode; track deliverables per activity under `artifacts.deliverables` (`id`, `title`, `path`, `activity`, `status: pending|draft|complete`, `files_changed`).
-- Missing `files_changed`: default `[]`; missing optional `artifacts.*`: default `null`.

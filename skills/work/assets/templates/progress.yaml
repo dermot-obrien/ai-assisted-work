@@ -1,4 +1,4 @@
-schema_version: 3
+schema_version: 4
 version: 1
 last_modified: null
 last_modified_by: null
@@ -6,8 +6,9 @@ last_modified_by: null
 work_item_id: WI-NNN
 title: "{Title}"
 type: development             # development | architecture | consultancy | mixed | <prefix>:<value> | x-<value>
-status: planning              # scoping | discovery | planning | in_progress | blocked | review | abandoned | done
-work_item_level: epic         # workstream | epic
+status: planning              # scoping | discovery | planning | in_progress | idle | blocked | review | abandoned | done
+work_item_level: epic         # epic | workstream
+ongoing: false                # true for open-ended epics that rest in idle between increments
 parent_work_item_id: null
 initiative_id: null
 planning_period: null
@@ -54,12 +55,13 @@ blockers: []
 
 artifacts:
   scope: "./scope.md"
-  plan: "./plan.md"
-  scope_ai: null
-  changes: null
-  research: null
+  plan: null
+  discovery: null
+  inputs: null
   decisions: null
+  changes: null
   notes: null
+  history: null
   jira: null
   branch: null
   pr: null

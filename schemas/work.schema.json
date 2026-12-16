@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "pkg:generic/dermot-obrien/ai-assisted-work/work-ontology@1.0.0",
+  "$id": "pkg:generic/dermot-obrien/ai-assisted-work/work-ontology@1.1.0",
   "title": "Work ontology",
   "description": "The work layer of the layered ontology in DD-11: WorkItem, Activity, Task, Initiative, Deliverable, Stakeholder and the shared primitives, as they are written on disk (progress.yaml, snake_case). The source of truth for these concepts. Higher layers reference these definitions by $ref, using the module's identifier without its version (pkg:generic/dermot-obrien/ai-assisted-work/work-ontology#/$defs/WorkItem), and extend them with allOf, never copy them. Objects are open, so a layer adds fields without redefining a type. A Deliverable is what a work item produces; a registered product that consumers use and raise feature requests against belongs to the delivery layer, not to this one.",
   "$comment": "packages/protocol/src/schema.ts is checked against this file by scripts/check-protocol-schema.mjs. The progress.yaml templates are tested against it by scripts/test-work-schema.mjs.",
@@ -85,7 +85,7 @@
       "enum": ["workstream", "epic"]
     },
     "WorkItemStatus": {
-      "enum": ["scoping", "discovery", "planning", "in_progress", "blocked", "review", "abandoned", "done"]
+      "enum": ["scoping", "discovery", "planning", "in_progress", "idle", "blocked", "review", "abandoned", "done"]
     },
     "ActivityStatus": {
       "enum": ["pending", "in_progress", "awaiting_human", "completed", "blocked", "skipped", "abandoned"]
@@ -229,9 +229,27 @@
       "properties": {
         "scope": { "$ref": "#/$defs/NullableString" },
         "plan": { "$ref": "#/$defs/NullableString" },
-        "scope_ai": { "$ref": "#/$defs/NullableString" },
+        "discovery": {
+          "description": "Distilled findings from inputs/ and workspace/web discovery (schema_version 4+; replaces legacy research).",
+          "$ref": "#/$defs/NullableString"
+        },
+        "inputs": {
+          "description": "Optional folder holding raw external files dropped in for intake/discovery, e.g. ./inputs/.",
+          "$ref": "#/$defs/NullableString"
+        },
+        "history": {
+          "description": "Optional archive of compacted completed activities for long-lived ongoing work items, e.g. ./history.yaml.",
+          "$ref": "#/$defs/NullableString"
+        },
+        "scope_ai": {
+          "description": "Legacy pre-v4 agent scope addendum; folded into scope.md from schema_version 4.",
+          "$ref": "#/$defs/NullableString"
+        },
         "changes": { "$ref": "#/$defs/NullableString" },
-        "research": { "$ref": "#/$defs/NullableString" },
+        "research": {
+          "description": "Legacy pre-v4 name for discovery.md.",
+          "$ref": "#/$defs/NullableString"
+        },
         "decisions": { "$ref": "#/$defs/NullableString" },
         "notes": { "$ref": "#/$defs/NullableString" },
         "jira": { "$ref": "#/$defs/NullableString" },
@@ -259,7 +277,7 @@
       "required": ["work_item_id", "title", "status"],
       "properties": {
         "schema_version": {
-          "description": "1: no actor. 2: the actor model. 3: work_item_level and product-based deliverables.",
+          "description": "1: no actor. 2: actor model. 3: work_item_level and product-based deliverables. 4: single living scope.md, inputs/, discovery.md, optional plan.md, ongoing epics and idle status.",
           "type": "integer",
           "minimum": 1
         },
@@ -275,6 +293,10 @@
         "type": { "$ref": "#/$defs/WorkType" },
         "status": { "$ref": "#/$defs/WorkItemStatus" },
         "work_item_level": { "$ref": "#/$defs/WorkItemLevel" },
+        "ongoing": {
+          "description": "True for an ongoing epic with a beginning and no fixed end; rests in idle between increments rather than closing at done.",
+          "type": "boolean"
+        },
         "parent_work_item_id": {
           "description": "For an epic, the workstream it belongs to. A workstream never sets it.",
           "anyOf": [{ "$ref": "#/$defs/WorkItemId" }, { "type": "null" }]

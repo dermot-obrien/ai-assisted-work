@@ -61,12 +61,12 @@ In `<work_items_path>/WI-NNN-<slug>/`, numbered one above the highest existing `
 
 | File | Chore | Change | Intervention |
 |------|:-----:|:------:|:------------:|
+| `scope.md` | | short | yes |
 | `progress.yaml` | | yes | yes |
-| `plan.md` | | light | yes |
-| `scope.md`, `scope-ai.md` | | | yes |
-| `changes.md` | | optional | optional, needed for a pull request |
-| `research.md`, `decisions.md` | | | when research was done or a decision made |
-| `notes.md` | | optional | optional |
+| `inputs/` | | optional | optional |
+| `discovery.md`, `decisions.md` | | optional | when discovery was done or a decision made |
+| `plan.md` | | | optional |
+| `changes.md`, `notes.md` | | optional | optional |
 | `deliverables/`, `locks/` | | yes | yes |
 
 ### Configuration
@@ -157,7 +157,8 @@ A lock is a plain file, so a person can clear one up without a tool: once the ac
 | File | Holds |
 |------|-------|
 | `references/progress.md` | Execution loop, concurrency rules, actors, products and per-type habits |
-| `references/recovery.md` | Interruption recovery, blockers, error handling and schema v1/v2 defaults |
+| `references/recovery.md` | Interruption recovery, blockers and error handling |
+| `references/migrate.md` | Evergreen on-demand upgrade guide for work items below `schema_version: 4` |
 | `references/github.md` | Separate-checkout coordination when `coordination: github` |
 
 ### Related
