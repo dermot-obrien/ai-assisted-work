@@ -63,9 +63,10 @@ status: scoping               # scoping | discovery | planning | in_progress | b
 #                schedule. It accretes scope and may be long-running or never-ending.
 #                Decomposed into epics. Sets no parent_work_item_id; its parent is
 #                the Initiative.
-#   epic       : a bounded slice sized to land inside one planning period, three
-#                months at most. Decomposed into activities at story granularity.
-#                Anything that cannot land in one period is a workstream, not an epic.
+#   epic       : a bounded bet on an outcome, which may span planning periods.
+#                Each period commits a slice of it sized to land in that period.
+#                Decomposed into activities at story granularity. A subject with
+#                no end is a workstream, not an epic.
 # Task-level work is not promoted above the activity that owns it.
 work_item_level: epic         # workstream | epic
 parent_work_item_id: null     # For an epic, the workstream it belongs to. null = hangs
@@ -73,8 +74,10 @@ parent_work_item_id: null     # For an epic, the workstream it belongs to. null 
                               # lane's epics are sequential phases rather than parallel
                               # subjects. A workstream never sets this.
 initiative_id: null           # Optional parent Initiative ID (e.g., IN-001). null = standalone.
-planning_period: null         # The period this epic lands in, in whatever calendar the
-                              # organisation uses (e.g. "Q1-FY27", "2026-H1"). Epic-only.
+planning_period: null         # The period the epic's current slice is committed to, in
+                              # whatever calendar the organisation uses (e.g. "Q1-FY27",
+                              # "2026-H1"). Moves on each period while the epic runs;
+                              # earlier slices stay on their period's card. Epic-only.
 advances_kr_ids: []           # Optional OKR layer: the KR-NNN Key Results this work item
                               # advances. Empty unless the workspace runs objectives; see
                               # the objective and cadence templates in aaw-start-initiative.

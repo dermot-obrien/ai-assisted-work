@@ -61,7 +61,7 @@ Then open `demo` in your agent, start a new chat and type:
 
 The [quick start](docs/quick-start.md) goes further: a small work item you write by hand and hand to your agent.
 
-The work hierarchy is initiative, work item, activity, task. A work item is either a `workstream` (a durable subject that may never end) or an `epic` (a slice that lands within one planning period, three months at most). An agile team can read epic, story and task. Planning is product-based, after PRINCE2: every activity names the product it advances.
+The work hierarchy is initiative, work item, activity, task. A work item is either a `workstream` (a durable subject that may never end) or an `epic` (a bounded bet on an outcome, which may span planning periods; each period commits a slice of it sized to land in that period). An agile team can read epic, story and task. Planning is product-based, after PRINCE2: every activity names the product it advances.
 
 Inspired by the [BMAD Method](https://github.com/bmad-code-org/BMAD-METHOD), which is the better choice if you want to align specifically to agile methods.
 

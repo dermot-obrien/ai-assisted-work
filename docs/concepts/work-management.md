@@ -7,7 +7,7 @@ Work is organised into four levels, from strategic to operational:
 | Level | Term | Agile Equivalent | Time Horizon | Contains |
 |-------|------|-------------------|--------------|----------|
 | 4 (highest) | **Initiative** | Initiative (Jira Plans, Linear) | Multi-quarter | Work Items |
-| 3 | **Work Item** | Epic | ≤ 1 quarter | Activities |
+| 3 | **Work Item** | Epic | One or more quarters, one slice committed per quarter | Activities |
 | 2 | **Activity** | Story | ≤ 1 sprint (2 weeks) | Tasks |
 | 1 (lowest) | **Task** | Task | ≤ 1 day | — |
 
@@ -26,7 +26,7 @@ An optional, **context-free** outcome layer so work can ladder to measurable goa
 
 **Linkage (orthogonal):** Objective -> Key Results. A **Work Item** (or Activity) declares `advances_kr_ids: [KR-...]` — the KRs it moves (many-to-many). A **Cadence** carries a `goal` + `advances_kr_ids`, and pulls specific Activities/Tasks from in-flight Work Items for that period.
 
-So: an **Initiative** (multi-quarter) ladders to several Objectives; an **Epic** (Work Item, <= quarter) advances **one** quarter's KRs; a **sprint/week goal** is a *step that advances* a KR — it is **not** the Objective (keep them distinct).
+So: an **Initiative** (multi-quarter) ladders to several Objectives; an **Epic** (Work Item, which may span quarters) advances each quarter's KRs through the slice committed in that quarter; a **sprint/week goal** is a *step that advances* a KR — it is **not** the Objective (keep them distinct).
 
 This layer is optional and additive: work items function with or without it, and it carries no domain or tenant vocabulary (a host context maps its own Strategic Themes, value areas, etc. onto Objectives/KRs). Records live alongside work items, e.g. `objectives/OBJ-NNN/`. Templates ship with the `work` skill, at `skills/work/assets/templates/objective-progress.yaml` and `cadence.yaml`, beside the initiative templates, because an Objective is a strategic container like an Initiative.
 
