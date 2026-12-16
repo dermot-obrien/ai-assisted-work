@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "pkg:generic/dermot-obrien/ai-assisted-work/work-ontology@1.1.0",
+  "$id": "pkg:generic/dermot-obrien/ai-assisted-work/work-ontology@1.2.0",
   "title": "Work ontology",
   "description": "The work layer of the layered ontology in DD-11: WorkItem, Activity, Task, Initiative, Deliverable, Stakeholder and the shared primitives, as they are written on disk (progress.yaml, snake_case). The source of truth for these concepts. Higher layers reference these definitions by $ref, using the module's identifier without its version (pkg:generic/dermot-obrien/ai-assisted-work/work-ontology#/$defs/WorkItem), and extend them with allOf, never copy them. Objects are open, so a layer adds fields without redefining a type. A Deliverable is what a work item produces; a registered product that consumers use and raise feature requests against belongs to the delivery layer, not to this one.",
   "$comment": "packages/protocol/src/schema.ts is checked against this file by scripts/check-protocol-schema.mjs. The progress.yaml templates are tested against it by scripts/test-work-schema.mjs.",
@@ -26,9 +26,9 @@
       "pattern": "^[A-Z][A-Z0-9]*-[0-9]+-A[0-9]+-T[0-9]+$"
     },
     "DeliverableId": {
-      "description": "{work_item_id}-D{N}, such as WI-001-D1.",
+      "description": "Either an epic-scoped identifier ({work_item_id}-D{N}, such as WI-001-D1) or a backlog-scoped identifier (D{N} or D-{N}, such as D001, D058 or D-058) that stays stable when a deliverable moves across epics or quarters.",
       "type": "string",
-      "pattern": "^[A-Z][A-Z0-9]*-[0-9]+-D[0-9]+$"
+      "pattern": "^(?:[A-Z][A-Z0-9]*-[0-9]+-D[0-9]+|D-?[0-9]+)$"
     },
     "BlockerId": {
       "description": "{work_item_id}-B{N}, such as WI-001-B1.",
@@ -138,7 +138,7 @@
         "name": { "type": "string", "minLength": 1 },
         "why_needed": { "$ref": "#/$defs/NullableString" },
         "depends_on": {
-          "description": "Deliverables on the same work item that must exist first: the product flow.",
+          "description": "Deliverables that must exist first (on the same work item, or across epics when using backlog-scoped IDs): the product flow.",
           "type": "array",
           "items": { "$ref": "#/$defs/DeliverableId" }
         },

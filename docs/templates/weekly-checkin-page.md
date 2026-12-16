@@ -2,7 +2,7 @@
 
 Copy the block below into one permanent Confluence page (for example `Weekly Check-in: <Programme Name>`) and pin its URL in your team chat. Keep the same URL every week so nobody ever hunts for a new page: prepend the new week at the top and collapse or trim weeks older than a month (git keeps the permanent history).
 
-Before pasting each week, let your agent pre-fill only each person's 1 to 3 active deliverables from `progress.yaml`. Contributors should spend under 60 seconds typing 1 or 2 plain-English lines under their own name.
+Before pasting each week, let your agent pre-fill only each person's 1 to 3 active deliverables from your team's `deliverables.yaml` backlog (or `WI-*/progress.yaml`). Every deliverable line starts with its stable backlog identifier (`D001`, `D058`, etc.; `D-001` and `WI-001-D1` are also supported) so the reporting agent matches updates mechanically by ID even if someone shortens or renames the title. Anything without a committed `D###` ID goes under `Unplanned / ad hoc`.
 
 ## Recommended layout: per-person bullet blocks (lowest friction)
 
@@ -11,29 +11,30 @@ Before pasting each week, let your agent pre-fill only each person's 1 to 3 acti
 
 Cutoff: Thursday 16:00.
 Rules: 1 to 2 plain lines per item, rough notes are fine, mention any blocker or decision needed. No RAG, no % complete.
+Keep each update under its D### deliverable ID; put anything without a committed D### ID under "Unplanned / ad hoc".
 
 ---
 
 ## Week ending YYYY-MM-DD (Q2-FY27)
 
 ### Alex
-- WI-010-D2 Service token policy (was: drafted, review booked Tue):
+- D012 Service token policy (was: drafted, review booked Tue):
   - <type update here>
-- Unplanned / ad hoc / anything else:
+- Unplanned / ad hoc (anything without a committed D### ID):
   - <optional: anything unplanned that ate your week>
 
 ### Sam
-- WI-014-D1 Trace schema (was: in_review, waiting on Arch Lead):
+- D058 Trace schema (was: in_review, waiting on Lead Reviewer):
   - <type update here>
-- WI-012-D2 Running rate limiter (was: planned, blocked on vendor creds):
+- D041 Running rate limiter (was: planned, blocked on vendor creds):
   - <type update here>
-- Unplanned / ad hoc / anything else:
+- Unplanned / ad hoc (anything without a committed D### ID):
   - <optional>
 
 ### <Your Name> (programme deliverables only)
-- WI-010-D1 Federation baseline (was: in_review):
+- D001 Federation baseline (was: in_review):
   - <type update here>
-- Cross-team reviews, unblocking or programme ad hoc:
+- Unplanned / ad hoc (cross-team reviews, unblocking or programme ad hoc):
   - <type update here>
 
 ---
@@ -53,12 +54,12 @@ Use a table only if multiple people routinely co-own the same deliverable and pr
 ```markdown
 ## Week ending YYYY-MM-DD (Q2-FY27)
 
-Cutoff: Thursday 16:00. One plain line in the right column; rough notes are fine.
+Cutoff: Thursday 16:00. One plain line in the right column; keep the D### ID intact.
 
 | Deliverable (Owner) | Last week | This week + any blocker |
 |---|---|---|
-| WI-010-D2 Service token policy (Alex) | Drafted; review booked Tue | |
-| WI-014-D1 Trace schema (Sam) | In review; waiting on Arch Lead | |
-| WI-012-D2 Running rate limiter (Sam) | Planned; blocked on vendor creds | |
-| Unplanned / cross-epic work (Anyone) | Logging library patch (1.5d) | |
+| D012 Service token policy (Alex) | Drafted; review booked Tue | |
+| D058 Trace schema (Sam) | In review; waiting on Lead Reviewer | |
+| D041 Running rate limiter (Sam) | Planned; blocked on vendor creds | |
+| Unplanned / ad hoc (Anyone) | Shared logging patch (1.5d) | |
 ```

@@ -78,6 +78,27 @@ Example: "Reach financial independence in five years", "Transition into independ
    - `WI-012` (ongoing epic): Client pipeline, outreach and quarterly financial reviews.
 3. Run `/work status IN-001` once a month or once a quarter. You see every bounded milestone closed, what is currently in flight, what is resting in `idle`, and any human tasks waiting on you.
 
+## Staying on track: low-friction goal check-ins
+
+Long-term personal goals rarely fail from a lack of plans; they fail when tracking becomes heavier than doing, when too many goals compete at once, or when passive files never prompt you on a tired week. Keep a tiny weekly check-in loop on top of your work items:
+
+1. Rule of 3 (hard weekly WIP cap): pick at most 3 small, concrete, finishable commitments for the week (for example: 1 baseline health habit, 1 focused 60-minute step on one active goal, 1 life-admin task). Every other work item rests in `idle` without guilt.
+2. Bad-Week Floor: give every weekly commitment both a normal target (e.g. 60 minutes or three sessions) and a minimum floor (e.g. 15 minutes or one session). On a chaotic or low-energy week, hitting the floor counts as a pass so you never fall into an all-or-nothing spiral.
+3. One pinned 15-line note (`This-Week.md`): keep a single tiny file pinned at the top of your editor or vault showing only this week's 3 commitments, their bad-week floors and tick boxes. Do not mix multi-year roadmaps or full backlogs onto that screen.
+4. 60-second daily anchor (zero forms): once a day, jot or speak two lines into your daily journal ("Today's one win is..." in the morning; "Did it move? If not, what got in the way?" in the evening). Never update YAML or scorecards daily.
+5. Pull-first 5-minute weekly check-in (agent does the prep): once a week (or on a recurring schedule), ask your agent to read what already happened before asking you anything:
+
+```text
+Run my 5-minute weekly goal check-in.
+
+1. Read This-Week.md, my daily journals from the last 7 days, recent git commits and active WI-*/progress.yaml files.
+2. Summarise last week's 3 commitments factually (Done / Floor / Missed) and note what actually consumed my week, without guilt or lecturing.
+3. Propose updates to any touched work items and draft any weekly accountability summary I share with others.
+4. Ask me one question: what are my 3 concrete commitments (plus bad-week floors) for next week, and which calendar slot will I protect for the hardest one?
+```
+
+Once you answer, the agent overwrites `This-Week.md` for the new week and updates any relevant `progress.yaml` / `scope.md` files in one pass.
+
 ## Picking up cold after weeks or months
 
 This is where plain-file memory pays off across IDE changes and fresh chats:
