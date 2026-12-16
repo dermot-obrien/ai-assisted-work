@@ -32,9 +32,9 @@ Every field is explained in a comment where it appears. The installed skill unde
 | Template | Used for |
 |----------|----------|
 | [progress.yaml](templates/progress.yaml) | A work item's state: deliverables, activities, tasks, blockers |
-| [scope.md](templates/scope.md), [scope-ai.md](templates/scope-ai.md) | Scope for people, and the verbatim request and reasoning for agents |
-| [plan.md](templates/plan.md) | The product breakdown, product flow and activities |
-| [research.md](templates/research.md), [decisions.md](templates/decisions.md) | Discovery |
+| [scope.md](templates/scope.md) | Single living brief and cold-start agent memory (replaces `scope-ai.md`) |
+| [plan.md](templates/plan.md) | Optional human-readable product breakdown, product flow and activities |
+| [discovery.md](templates/discovery.md), [decisions.md](templates/decisions.md) | Discovery findings from `inputs/` and workspace/web, and decisions |
 | [changes.md](templates/changes.md), [notes.md](templates/notes.md) | A pull request summary; session notes |
 | [D01-template.md](templates/deliverables/D01-template.md) | A deliverable |
 | [initiative-progress.yaml](templates/initiative-progress.yaml), [initiative-scope.md](templates/initiative-scope.md) | An initiative |

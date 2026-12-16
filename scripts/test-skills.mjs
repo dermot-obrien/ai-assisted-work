@@ -365,3 +365,20 @@ test("sync --locked --from keeps the lock as it is, so the next locked sync stil
     f.cleanup();
   }
 });
+
+test("install runs a skill's declared post-install check, and --no-check skips it", () => {
+  const f = fixture();
+  try {
+    writeFileSync(path.join(f.bundle, "skills", "work", "bin", "check.mjs"), 'console.log("work: ok");\n');
+    const bf = path.join(f.bundle, "bundle.json");
+    const b = JSON.parse(readFileSync(bf, "utf8"));
+    b.skills[1].check = { command: ["node", "bin/check.mjs"], runtime: "node", description: "test check" };
+    writeFileSync(bf, JSON.stringify(b, null, 2));
+    const out = f.ok("install", "work", "--bundle", f.bundle);
+    assert.match(out, /work: ok/);
+    const skipped = f.ok("install", "work", "--bundle", f.bundle, "--no-check");
+    assert.doesNotMatch(skipped, /work: ok/);
+  } finally {
+    f.cleanup();
+  }
+});

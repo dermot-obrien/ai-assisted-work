@@ -39,10 +39,30 @@ const SPEC_FIELDS = new Set([
 ]);
 const MAX_NAME = 64;
 const MAX_DESCRIPTION = 1024;
+const DESC_GUIDANCE = 500;
 const MAX_COMPATIBILITY = 500;
 const BODY_LINE_GUIDANCE = 500;
 const BODY_TOKEN_GUIDANCE = 5000;
+const TOTAL_TOKEN_GUIDANCE = 15000;
 const NAME_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const SKIP_DIRS = new Set(["bin", "node_modules", ".git", "__pycache__", ".venv", "venv"]);
+
+function measurePromptPayload(dir) {
+  let files = 0;
+  let bytes = 0;
+  const walk = (d) => {
+    for (const e of readdirSync(d, { withFileTypes: true })) {
+      if (e.isDirectory()) {
+        if (!SKIP_DIRS.has(e.name)) walk(path.join(d, e.name));
+      } else {
+        files++;
+        bytes += statSync(path.join(d, e.name)).size;
+      }
+    }
+  };
+  walk(dir);
+  return { files, bytes, tokens: Math.round(bytes / 4) };
+}
 
 /**
  * Split the `---` delimited frontmatter off the front. Returns null when absent.
@@ -161,6 +181,10 @@ function validateSkill(dir) {
   if (!description) errors.push(`${skillFile}: description is required and must be a string`);
   else if (description.length > MAX_DESCRIPTION) {
     errors.push(`${skillFile}: description is ${description.length} chars, max ${MAX_DESCRIPTION}`);
+  } else if (description.length > DESC_GUIDANCE) {
+    warnings.push(
+      `${skillFile}: description is ${description.length} chars; keep always-loaded frontmatter under ${DESC_GUIDANCE} chars`,
+    );
   }
 
   if (typeof fm.compatibility === "string" && fm.compatibility.length > MAX_COMPATIBILITY) {
@@ -200,7 +224,14 @@ function validateSkill(dir) {
     );
   }
 
-  return { errors, warnings, name: name ?? dirName, description: description ?? "", lines };
+  const payload = measurePromptPayload(dir);
+  if (payload.tokens > TOTAL_TOKEN_GUIDANCE) {
+    warnings.push(
+      `${dir}: total installed prompt/asset payload is about ${payload.tokens} tokens (${payload.files} files); keep under ${TOTAL_TOKEN_GUIDANCE} tokens`,
+    );
+  }
+
+  return { errors, warnings, name: name ?? dirName, description: description ?? "", lines, payload };
 }
 
 const USAGE = "usage: validate-skills.mjs [skillsRoot]   (default: ./skills; exit 0 ok, 1 errors, 2 usage)";
@@ -236,8 +267,9 @@ if (dirs.length === 0) {
 let errorCount = 0;
 let warningCount = 0;
 for (const dir of dirs) {
-  const { errors, warnings, name, description, lines } = validateSkill(dir);
-  const detail = description ? ` (description ${description.length} chars, body ${lines} lines)` : "";
+  const { errors, warnings, name, description, lines, payload } = validateSkill(dir);
+  const total = payload ? `, ~${(payload.tokens / 1000).toFixed(1)}K tokens across ${payload.files} files` : "";
+  const detail = description ? ` (description ${description.length} chars, body ${lines} lines${total})` : "";
   console.log(`${errors.length === 0 ? "  ok  " : " FAIL "} ${name}${detail}`);
   for (const w of warnings) console.log(`        warn: ${w}`);
   for (const e of errors) console.log(`        error: ${e}`);

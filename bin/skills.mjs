@@ -19,7 +19,7 @@
  * Zero dependencies; Node 18+ and git (git only for skills with a source). Run `skills help`.
  */
 
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -41,7 +41,7 @@ const say = (msg) => console.log(msg);
 function parseArgs(argv) {
   const flags = {};
   const pos = [];
-  const BOOL = new Set(["json", "help", "dry-run", "copy", "locked"]);
+  const BOOL = new Set(["json", "help", "dry-run", "copy", "locked", "no-check"]);
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a.startsWith("--")) {
@@ -311,19 +311,54 @@ function chosen(bundle, names) {
   return out;
 }
 
+const CHECK_RUNTIMES = { python: [["python3"], ["python"], ["py", "-3"]], node: [[process.execPath]] };
+
+function resolveRuntime(name) {
+  for (const argv of CHECK_RUNTIMES[name] ?? [[name]]) {
+    const r = spawnSync(argv[0], [...argv.slice(1), "--version"], { stdio: "ignore" });
+    if (r.status === 0) return argv;
+  }
+  return null;
+}
+
+/** Run a skill's declared post-install check (DD-11) from the workspace root. */
+function runSkillCheck(skill, ws) {
+  if (!skill.check?.command?.length) return 0;
+  const skillDir = path.join(ws, ".agents", "skills", skill.name);
+  let argv = skill.check.command;
+  if (skill.check.runtime) {
+    const rt = resolveRuntime(skill.check.runtime);
+    if (!rt) {
+      say(`check ${skill.name}: runtime ${skill.check.runtime} not found`);
+      return 2;
+    }
+    argv = [...rt, ...argv.slice(1)];
+  }
+  const args = argv.slice(1).map((a) => (existsSync(path.join(skillDir, a)) ? path.join(skillDir, a) : a));
+  const r = spawnSync(argv[0], args, { cwd: ws, env: { ...process.env, SKILL_DIR: skillDir }, encoding: "utf8" });
+  const lines = `${r.stdout ?? ""}${r.stderr ?? ""}`.split(/\r?\n/).filter(Boolean);
+  for (const line of lines) say(`  ${line}`);
+  return r.status ?? 1;
+}
+
 const commands = {
   install(pos, flags) {
     const ws = workspaceOf(flags);
     const bundle = flags.repo ? { name: "single", root: ws, skills: [singleSkill(flags)] } : readBundle(flags);
     const lock = readLock(ws);
     const installed = [];
-    for (const s of chosen(bundle, flags.repo ? [] : pos)) installed.push([s.name, installOne(s, bundle, ws, flags, lock)]);
+    for (const s of chosen(bundle, flags.repo ? [] : pos)) installed.push([s, installOne(s, bundle, ws, flags, lock)]);
     if (flags["dry-run"]) return;
     writeLock(ws, lock);
     // Skills are standalone: anything one still says it needs is reported, never pulled in.
-    for (const [name, fm] of installed) {
+    for (const [s, fm] of installed) {
       const missing = (fm?.requires || []).filter((r) => !existsSync(path.join(ws, ".agents", "skills", r)));
-      if (missing.length) say(`note: ${name} says it needs ${missing.join(", ")}, which is not installed`);
+      if (missing.length) say(`note: ${s.name} says it needs ${missing.join(", ")}, which is not installed`);
+    }
+    if (!flags["no-check"]) {
+      let failed = 0;
+      for (const [s] of installed) if (runSkillCheck(s, ws) !== 0) failed++;
+      if (failed) process.exitCode = 1;
     }
   },
 
@@ -347,19 +382,20 @@ const commands = {
           // A skill the bundle sources from its own repository: at the lock's commit when --locked.
           const entry = s.source && locked ? lock.skills[s.name] : null;
           const skill = entry?.commit ? { ...s, source: { ...s.source, commit: entry.commit } } : s;
-          installed.push([s.name, installOne(skill, bundle, ws, flags, lock)]);
+          installed.push([skill, installOne(skill, bundle, ws, flags, lock)]);
         }
       } else if (src.folder) {
         // A skill this workspace keeps itself: copied from its folder, never fetched or locked to a commit.
         wanted.add(src.name);
         const root = path.join(ws, path.dirname(src.folder));
-        installed.push([src.name, installOne({ name: src.name, path: path.basename(src.folder) }, { name: "workspace", root, url: "workspace" }, ws, { ...flags, from: undefined }, lock)]);
+        const local = { name: src.name, path: path.basename(src.folder) };
+        installed.push([local, installOne(local, { name: "workspace", root, url: "workspace" }, ws, { ...flags, from: undefined }, lock)]);
       } else {
         wanted.add(src.name);
         const entry = locked ? lock.skills[src.name] : null;
         if (locked && !entry?.commit && typeof flags.from !== "string") die(`--locked: the lock has no commit for ${src.name}; run skills sync first`);
         const skill = { name: src.name, path: src.path || `skills/${src.name}`, source: { repo: src.repo, ref: src.ref, commit: entry?.commit } };
-        installed.push([src.name, installOne(skill, { name: "single", root: ws }, ws, flags, lock)]);
+        installed.push([skill, installOne(skill, { name: "single", root: ws }, ws, flags, lock)]);
       }
     }
     if (flags["dry-run"]) return;
@@ -372,9 +408,14 @@ const commands = {
       say(`removed ${name}: no longer in ${path.relative(ws, declFile(ws))}`);
     }
     writeLock(ws, lock);
-    for (const [name, fm] of installed) {
+    for (const [s, fm] of installed) {
       const missing = (fm?.requires || []).filter((r) => !existsSync(path.join(ws, ".agents", "skills", r)));
-      if (missing.length) say(`note: ${name} says it needs ${missing.join(", ")}, which is not installed`);
+      if (missing.length) say(`note: ${s.name} says it needs ${missing.join(", ")}, which is not installed`);
+    }
+    if (!flags["no-check"]) {
+      let failed = 0;
+      for (const [s] of installed) if (runSkillCheck(s, ws) !== 0) failed++;
+      if (failed) process.exitCode = 1;
     }
   },
 
@@ -451,6 +492,7 @@ const commands = {
   --workspace <dir>  the workspace (default: the git root, else the working directory)
   --from <folder>    install from copies on this machine, no network: a folder of skill folders or clones
   --copy             copy into .claude/skills instead of linking
+  --no-check         skip post-install checks after install or sync
   --dry-run          say what would be installed
   SKILLS_BASE_URL    clone from a mirror: <base>/<repository>.git
 

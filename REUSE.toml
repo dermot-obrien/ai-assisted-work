@@ -39,6 +39,8 @@ path = [
   "bin/**.mjs",
   # The bundle manifest and the schemas are declarations tooling reads.
   "bundle.json",
+  "plugin.json",
+  ".claude-plugin/**",
   "schemas/**",
   # A skill's prose is CC BY 4.0; the code and declarations it ships with are
   # executable and are licensed the same way as the rest of the tooling.
