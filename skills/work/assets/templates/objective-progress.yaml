@@ -10,6 +10,7 @@ key_results:
     baseline: null
     target: null
     current: null
+    measure_ref: null         # id of the outcome measure this KR reads, if another system owns it
     milestone_ids: []
 advanced_by_work_item_ids: []
 notes: null
