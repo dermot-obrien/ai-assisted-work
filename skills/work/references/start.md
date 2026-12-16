@@ -19,62 +19,67 @@ Reaches beyond one unit (shared / many / safety)?
 | Class | Ceremony | Next |
 |---|---|---|
 | Chore (default) | Branch `chore/{kebab-desc}`, do the work, add a changelog line (patch). No `WI-NNN/` folder. | Done |
-| Change | Assign `WI-NNN`, short `progress.yaml` (at least one product) and a one-paragraph `plan.md`, branch `wi/WI-NNN-...`. | Phase 3 (light) -> Phase 4 |
-| Intervention | Assign `WI-NNN`, full workspace. | Phase 1 -> 2 -> 3 -> 4 |
+| Change | Assign `WI-NNN`, short `scope.md` + `progress.yaml` (no `plan.md` needed), branch `wi/WI-NNN-...`. | Phase 2 (light) -> Phase 3 |
+| Intervention | Assign `WI-NNN`, discovery and input processing before finalising scope and plan. | Phase 1 -> 2 -> 3 |
 | Inquiry | Hand to an installed research skill (e.g. `/aar-start-hypothesis`), or record the open question and stop. Re-triage once research concludes. | Stop |
 
-Rules for triage:
+Triage rules:
 - Never create a work-item folder unless the class is change or intervention.
-- Promotion is cheap: if a chore grows cross-cutting or needs multi-agent coordination, assign `WI-NNN` and attach it to the existing branch.
+- Promotion is cheap: if a chore grows or needs multi-agent coordination, assign `WI-NNN` and attach it to the existing branch.
 - A request arriving from a research hypothesis (e.g. AAR experiment) is already triaged: treat it as an intervention (or change if specified) and never bounce it back to research.
 
-## Work item level and type
+## Work item shape and type
 
-- Level (`work_item_level`): `epic` lands inside one planning period (three months at most) and decomposes into activities; `workstream` is durable, accretes scope and decomposes into epics (never sets `parent_work_item_id`). An epic with `parent_work_item_id: null` hangs directly off its initiative.
+- Work Item / Epic (`work_item_level: epic`, default): either bounded (`ongoing: false`, optional `planning_period`, finishes at `done`) or ongoing (`ongoing: true`, has a beginning and no fixed end, directly holds rolling deliverables and activities, rests in `idle` between increments).
+- Optional `workstream` (`work_item_level: workstream`): use only in formal multi-epic programmes that need a grouping lane between an Initiative and bounded Epics (never sets `parent_work_item_id`).
 - Type (`type`): `development`, `architecture`, `consultancy`, `mixed`, or a namespaced (`<prefix>:<value>`) or workspace (`x-<value>`) type.
 
-## Phase 1: Scoping (interventions only)
+## Creating the work item folder
 
-Read-only for dialogue; write only after confirmation.
+1. Resolve `work_items_path` from `.aaw-config.yaml` (default `./change/work-items/`; create if absent).
+2. Scan `WI-*/` in both `{work_items_path}` and `{work_items_path}/archive/` (if present), take the highest number and increment to `WI-{NNN}`.
+3. Create `{work_items_path}/WI-{NNN}-{kebab-title}/` with `deliverables/` (and `locks/` in `coordination: files`, plus `inputs/` when the user has raw files to drop in).
 
-1. Preserve the user's exact words verbatim.
-2. Clarify outcomes, motivation, constraints, out-of-scope items and measurable acceptance criteria.
-3. Summarise intent, outcomes, constraints and exclusions, and get explicit confirmation before writing files.
-4. Offer to link an existing JIRA ticket (never auto-create one); leave `artifacts.jira: null` if skipped.
-5. Create `{work_items_path}/WI-{NNN}-{kebab-title}/` (next sequential number from existing `WI-*/` folders; create root if missing) with `deliverables/` and `locks/`.
-6. Write:
-   - `scope.md` (required, stakeholder-facing): Summary, Intent (clean synthesis), Acceptance Criteria, Scope (In / Out), Context (related docs, WIs, code), Notes.
-   - `scope-ai.md` (recommended for complex items or substantial dialogue): Original User Instruction (verbatim), Clarifying Questions and Answers (with rationale), Synthesised Intent, Agent Instructions (terminology, strict exclusions, phase notes), Key Concepts.
+## Phase 1: Intake, Input Processing and Discovery (interventions, or when inputs exist)
 
-## Phase 2: Discovery (interventions only)
+Preserve the user's exact words verbatim. For larger items, process inputs and do discovery before finalising `scope.md` and `progress.yaml`:
 
-Skip when the task is simple and well understood with no choice of approach (clear bug fix, established pattern, known docs update, or user specified the approach); record the skip under Analysis Summary in `plan.md` and proceed to Phase 3.
+1. Check `inputs/` (or create the folder and `inputs/` early if the user wants to drop in raw files such as briefs, PDFs, transcripts or screenshots). Keep `inputs/` strictly for raw external files; never overwrite them.
+2. Skip heavy discovery when the work is straightforward with no choice of approach (clear bug fix, established pattern, known docs update, or user already chose the approach).
+3. Otherwise, read-only first:
+   - Process `inputs/`, explore the workspace (code, patterns, prior ADRs/WIs) and search the web (record every web source with URL and retrieval date).
+   - Clarify outcomes, motivation, constraints, exclusions and whether the epic is bounded or ongoing.
+   - Present 2 to 3 options with pros, cons, effort and a recommendation; get the user's decision rather than assuming one.
+4. Write `discovery.md` (Sources with URL + date, Processed Inputs summary, Key Findings, Options and Implications) if discovery was done, and optional `decisions.md` if a formal decision record is wanted.
 
-Otherwise, read-only first:
-1. Research the workspace (code, patterns, prior ADRs/WIs) and the web (current practices, library docs). Record every web source with URL and retrieval date.
-2. Present 2 to 3 options with pros, cons, effort and a recommendation. Get the user's decision; do not assume one.
-3. Write `research.md` (Sources with URL + date, Key Findings, Implications) if research was done, and `decisions.md` (Summary table, Context, Options, Trade-offs, Chosen Option and Rationale) if a significant decision was made.
+## Phase 2: Finalise Scope and Plan
 
-## Phase 3: Planning
+Confirm your summary (intent, constraints, exclusions, bounded vs ongoing) and offer to link an existing JIRA ticket (never auto-create one). Then write:
 
-Read [planning.md](planning.md) before writing `plan.md` and `progress.yaml`.
-
-For a change (light path): write a short `progress.yaml` (at least one product and its activities) and a one-paragraph `plan.md`, then go straight to Phase 4.
+1. `scope.md` (required for every `change` and `intervention`; single living agent-ready brief):
+   - Intent (synthesised goal plus brief verbatim origin quote)
+   - Where things stand (3 to 5 lines updated as work moves, for cold-start pickup)
+   - Constraints and settled decisions (rules, terminology, non-negotiables with one-line rationale)
+   - Boundaries (In scope / Out of scope with deferral reasons so future sessions do not relitigate them)
+   - References (key workspace files, relevant files in `inputs/`, external specs or related WIs)
+   Do not add a duplicate Acceptance Criteria checklist here; testable verification criteria live on `deliverables[].quality_criteria` in `progress.yaml`.
+2. Read [planning.md](planning.md) to write `progress.yaml` (and optional `plan.md` / `changes.md`). For a `change` (light path), write a short `scope.md` and `progress.yaml` with at least one deliverable and its activities, skipping `plan.md`.
 
 ## Documents by class
 
 | Document | Chore | Change | Intervention |
 |---|:---:|:---:|:---:|
 | Branch + changelog line | yes | yes | yes |
+| `scope.md` | no | short | yes |
 | `progress.yaml` | no | yes | yes |
-| `plan.md` | no | light | yes |
-| `scope.md` / `scope-ai.md` | no | no | yes / recommended |
-| `research.md` / `decisions.md` | no | no | when done / decided |
-| `changes.md` / `notes.md` | no | optional | optional (PR / notes) |
+| `inputs/` | no | optional | optional |
+| `discovery.md` / `decisions.md` | no | optional | when discovery done / decided |
+| `plan.md` | no | no | optional |
+| `changes.md` / `notes.md` | no | optional | optional |
 
 With `coordination: github`, work items must live inside the repository; set `artifacts.branch: wi/WI-{NNN}-{kebab-title}` and plan activities to touch separate files where possible ([github.md](github.md)).
 
-## Phase 4: Hand-off
+## Phase 3: Hand-off
 
 This flow stops after planning; it does not implement the plan.
 

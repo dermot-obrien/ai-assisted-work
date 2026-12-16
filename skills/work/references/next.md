@@ -7,7 +7,7 @@ Read-only. Present the next eligible task with enough context to start; do not e
 If `WI-NNN` is omitted, infer it in order from:
 1. Git branch name (`wi/WI-NNN-...`)
 2. Recent commits
-3. Most recent work item with `status: in_progress`
+3. Most recent work item with `status: in_progress` (then `idle` if none is `in_progress`)
 
 State which candidate you picked and why if more than one is plausible. Read `{work_items_path}/WI-{NNN}-*/progress.yaml` (default `./change/work-items/`). If absent, stop and tell the user; never create it or guess a near match.
 
@@ -26,8 +26,8 @@ If nothing is eligible, explain specifically what blocks each remaining activity
 
 Include:
 - `Next Task: {task_id}`
-- Work Item (`WI-NNN`, title, `work_item_level`), Activity (`id`, title), `Produces` (`WI-NNN-D{N}`, product name and `state`), Task title, `Actor`
-- Context (task notes, plus a concise summary from `scope.md`, `scope-ai.md`, `plan.md` and the product's `quality_criteria` if the task entry is thin; do not dump whole files)
+- Work Item (`WI-NNN`, title, `work_item_level`, ongoing/bounded), Activity (`id`, title), `Produces` (`WI-NNN-D{N}`, product name and `state`), Task title, `Actor`
+- Context (task notes, plus a concise summary from `scope.md`, optional `plan.md` if present, and the product's `quality_criteria` if the task entry is thin; do not dump whole files or raw `inputs/`)
 - Dependencies (each `depends_on` activity with status) and remaining pending tasks in the same activity
 
-If an activity lacks `produces` on a `schema_version: 3` work item, report it as a planning defect rather than working around it.
+If an activity lacks `produces` on a `schema_version >= 3` work item, report it as a planning defect rather than working around it.

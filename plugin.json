@@ -1,0 +1,12 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "ai-assisted-work",
+  "version": "3.4.0",
+  "description": "AI-Assisted Work: standalone work Agent Skill for work items, activities, tasks and initiatives in plain files.",
+  "author": {
+    "name": "Dermot O'Brien"
+  },
+  "license": "CC-BY-4.0 AND Apache-2.0",
+  "homepage": "https://github.com/dermot-obrien/ai-assisted-work",
+  "repository": "https://github.com/dermot-obrien/ai-assisted-work"
+}

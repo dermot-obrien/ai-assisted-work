@@ -83,5 +83,19 @@ x = clone();
 x.deliverables[0].state = "done";
 expect("a deliverable state outside the product states is refused", x, "WorkItem", false);
 
+x = clone();
+x.schema_version = 4;
+x.ongoing = true;
+x.status = "idle";
+x.artifacts.discovery = "./discovery.md";
+x.artifacts.inputs = "./inputs/";
+x.artifacts.history = "./history.yaml";
+expect("a schema version 4 ongoing epic in idle state is accepted", x, "WorkItem", true);
+
+x = clone();
+x.schema_version = 3;
+delete x.ongoing;
+expect("a schema version 3 work item remains accepted", x, "WorkItem", true);
+
 console.log(failed ? `\n${failed} failure(s).` : "\nwork.schema.json: all cases pass.");
 process.exit(failed ? 1 : 0);
