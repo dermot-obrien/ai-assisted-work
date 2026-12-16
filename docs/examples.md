@@ -39,6 +39,7 @@ Every field is explained in a comment where it appears. The installed skill unde
 | [D01-template.md](templates/deliverables/D01-template.md) | A deliverable |
 | [initiative-progress.yaml](templates/initiative-progress.yaml), [initiative-scope.md](templates/initiative-scope.md) | An initiative |
 | [objective-progress.yaml](templates/objective-progress.yaml), [cadence.yaml](templates/cadence.yaml) | The optional OKR layer |
+| [weekly-checkin-page.md](templates/weekly-checkin-page.md) | Low-friction Confluence check-in template for weekly team and personal reporting |
 
 ## Configuration examples
 
