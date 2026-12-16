@@ -11,6 +11,7 @@ key_results:
     baseline: null
     target: null
     current: null
+    measure_ref: null    # outcome measure id this KR reads, when another system owns it (optional)
     milestone_ids: []    # MS-NNN checkpoints (optional)
 # Convenience cache; source of truth is each work item's advances_kr_ids.
 advanced_by_work_item_ids: []

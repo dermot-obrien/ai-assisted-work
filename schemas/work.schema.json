@@ -386,6 +386,10 @@
         "baseline": {},
         "target": {},
         "current": {},
+        "measure_ref": {
+          "$ref": "#/$defs/NullableString",
+          "description": "The id of the outcome measure this key result reads, in the system that owns the measures (for example an architecture continuum outcome measure, OC-NNN-Mn). When set, baseline, target and current come from that measure, and the key result adds the period and the owner."
+        },
         "milestone_ids": { "type": "array", "items": { "type": "string" } }
       }
     },

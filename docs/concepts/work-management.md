@@ -28,6 +28,8 @@ An optional, **context-free** outcome layer so work can ladder to measurable goa
 
 So: an **Initiative** (multi-quarter) ladders to several Objectives; an **Epic** (Work Item, which may span quarters) advances each quarter's KRs through the slice committed in that quarter; a **sprint/week goal** is a *step that advances* a KR — it is **not** the Objective (keep them distinct).
 
+**Measures owned elsewhere:** where another system already defines the outcome measures, such as an architecture continuum's outcome measures (`OC-NNN-Mn`), a Key Result cites one with `measure_ref` and adds the period and the owner. Its baseline, target and current then come from that measure, so the two never disagree.
+
 This layer is optional and additive: work items function with or without it, and it carries no domain or tenant vocabulary (a host context maps its own Strategic Themes, value areas, etc. onto Objectives/KRs). Records live alongside work items, e.g. `objectives/OBJ-NNN/`. Templates ship with the `work` skill, at `skills/work/assets/templates/objective-progress.yaml` and `cadence.yaml`, beside the initiative templates, because an Objective is a strategic container like an Initiative.
 
 ## Work Items
