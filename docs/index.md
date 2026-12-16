@@ -29,6 +29,10 @@ This repository holds one skill, `work`, and the installer for standalone skills
 
 | Playbook | Use it when |
 |----------|-------------|
+| [Agile, scaled Agile and quarterly (PI) planning](playbooks/scaled-agile-and-pi-planning.md) | You run quarterly or PI planning with epics and deliverables up front, refining stories (activities) just in time before sprints |
+| [Weekly status reporting against a quarterly plan](playbooks/weekly-status-reporting.md) | You report weekly progress against committed quarterly deliverables, blockers, approvals and unplanned ad hoc work directly from the files |
+| [Personal and life work](playbooks/personal-and-life-work.md) | You want a private repository as durable long-term memory for ad hoc life work, ongoing open-ended tracks and multi-year goals |
+| [Obsidian, Logseq and Git-native note tools](playbooks/obsidian-logseq-and-git-pkm.md) | You open the Git repository as an Obsidian vault, Logseq graph or Foam workspace so work items stay visually browsable while agents track state and tell you what is next |
 | [Parallel delivery through GitHub](playbooks/github-parallel-delivery.md) | You want "implement this feature" to become a plan, then branches, pull requests and issues worked by several agents at once |
 
 [All skills](skills/index.md) has the arguments, configuration and the post-install
