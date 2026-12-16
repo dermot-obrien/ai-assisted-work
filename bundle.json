@@ -9,8 +9,8 @@
     {
       "name": "work",
       "path": "skills/work",
-      "version": "3.2.0",
-      "purl": "pkg:generic/dermot-obrien/ai-assisted-work/work@3.2.0",
+      "version": "3.3.0",
+      "purl": "pkg:generic/dermot-obrien/ai-assisted-work/work@3.3.0",
       "requires": [],
       "check": {
         "command": [
@@ -24,7 +24,7 @@
   ],
   "ontology": {
     "id": "pkg:generic/dermot-obrien/ai-assisted-work/work-ontology@1.0.0",
-    "path": "skills/work/assets/work.schema.json",
+    "path": "schemas/work.schema.json",
     "extends": []
   }
 }

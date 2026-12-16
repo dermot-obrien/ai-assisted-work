@@ -1,133 +1,34 @@
 # Work Status
 
-Read-only. This skill reports; it never writes to `progress.yaml`, never claims an activity
-and never clears a lock.
+Read-only. Never write to `progress.yaml`, never claim an activity and never clear a lock.
 
-## Arguments
+## Views
 
-| Argument | View |
-|----------|------|
-| none | All active work items, optionally grouped by initiative |
-| `WI-NNN` | One work item in detail |
-| `IN-NNN` | One initiative with its member work items |
+| Argument | Scope |
+|---|---|
+| none | All active work items under `work_items_path`, grouped by `initiative_id` (nest epics under `parent_work_item_id` workstreams; unlinked items under Standalone) |
+| `WI-NNN` | One work item in detail: level, parent, status, period, dates, intent from `scope.md`, products with `state` and `approval`, definition of done (`N of M accepted`), activity progress and graph, activities/tasks with holder/completer |
+| `IN-NNN` | One initiative under `initiatives_path`: status, goal, horizon, root WI and member work items. Derive membership from each WI's `initiative_id` back-pointer (canonical); flag drift if the initiative's `work_items` cache disagrees |
 
-## All work items
+## Reporting rules
 
-1. Read `work_items_path` from `.aaw-config.yaml` at the workspace root.
-2. Scan for `WI-*/progress.yaml`.
-3. Group by `initiative_id` where present; work items without one appear under Standalone.
-   Where a work item has a `parent_work_item_id`, nest it under its workstream.
-
-```
-Initiatives
-===========
-  → IN-001: GIFS Research (active, 5 WIs)
-
-Work Items
-==========
-  IN-001:
-    → WI-027: Benchmark Programme (workstream)
-        ✓ WI-028: GIFS Blog & ArXiv (epic, done)
-        → WI-030: Python Hazard Benchmarks (epic, in_progress)
-
-  Standalone:
-    → WI-015: Platform Auth Overhaul (epic, in_progress)
-```
-
-Legend: `→` active, `✓` complete, `○` pending, `✗` blocked.
-
-## One work item
-
-```
-Work Item: WI-001 - User Profile API
-====================================
-
-Level:   epic (parent: WI-027 Benchmark Programme)
-Status:  in_progress
-Period:  Q1-FY27
-Created: 2026-01-20 10:00
-Updated: 2026-01-23 14:30
-
-Intent (from scope.md):
-> Implement REST API endpoints for user profile management with validation
-
-Products:
-  ✓ WI-001-D1: Profile API specification      accepted
-  → WI-001-D2: Running endpoints              in_review    (needs D1)
-  ○ WI-001-D3: Integration test suite         planned      (needs D2)
-
-Definition of done: every product accepted. 1 of 3 accepted.
-
-Activity Progress:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 66% (2/3 activities)
-
-Activity Graph:
-  ✓ A1 (Backend) ──┬──> → A3 (Integration Tests)
-  ✓ A2 (Frontend) ─┘
-
-Activities:
-  ✓ WI-001-A1: Backend Changes → D2 (completed by agent-abc123)
-      ✓ WI-001-A1-T1: Identify affected code paths
-      ✓ WI-001-A1-T2: Implement truncation helper
-
-  → WI-001-A3: Integration Tests → D3 (in_progress, locked by agent-ghi789)
-      ✓ WI-001-A3-T1: Add backend unit tests
-      → WI-001-A3-T2: Add E2E tests (in progress)
-      ○ WI-001-A3-T3: Update test documentation
-
-Use /work progress WI-001 to continue.
-```
-
-Report product state and activity progress as two separate lines, because they mean different
-things. Every activity can be `completed` while a product sits in `in_review`. A work item is
-done when every product is `accepted`, not when the last activity finishes. If the two
-disagree, say so plainly rather than picking the flattering number.
-
-On a `schema_version` 2 or lower work item there is no `deliverables:` block. Omit the Products
-section rather than inventing one, and note the schema version in the header.
-
-## One initiative
-
-1. Read `initiatives_path` from `.aaw-config.yaml`, scan for `IN-*/progress.yaml`.
-2. Membership comes from each work item's own `initiative_id` back-pointer, which is the source
-   of truth. The initiative's `work_items` array is a convenience cache and may be stale; where
-   the two disagree, trust the back-pointer and report the drift.
-
-```
-Initiative: IN-001 - GIFS Research
-==================================
-
-Status: active
-Goal: Group and track all GIFS framework research
-Time Horizon: 2025-Q3 – 2026-Q2
-Root Work Item: WI-032
-
-Work Items:
-  ✓ WI-028: GIFS Blog & ArXiv (done)
-  → WI-030: Python Hazard Benchmarks (in_progress)
-  ○ WI-033: Research H-200 Forecasting (planning)
-
-Progress: 1/5 work items done (20%)
-```
-
-## What to surface without being asked
-
-- **Parallel opportunities.** Activities with no unmet dependencies and no live lock, which
-  could be picked up now by another worker.
-- **Lock state.** Active locks with time remaining, and expired locks, which indicate an
-  interrupted worker and need recovery via `/work progress`.
-- **Stale work items.** `updated` older than 7 days while status is not `done`, `abandoned` or
-  `blocked`. Recommend resuming or closing with a reason; do not close anything yourself.
-- **Blocked items.** Name the blocker from the `blockers:` array, not just the status.
+- Report product state and activity progress separately: all activities can be `completed` while a product is still `in_review`, and a work item is `done` only when every product is `accepted`. Flag if a product is `accepted` while its planning `approval` is still `draft`.
+- For a `workstream`, report epics done out of epics planned (noting more may be added); do not report a finite percentage.
+- On `schema_version <= 2` (no `deliverables:` block), omit Products and note the schema version in the header.
+- Surface without being asked:
+  - Parallel opportunities (pending activities with met dependencies and no live lock/claim)
+  - Active locks with time remaining, and expired locks needing recovery via `/work progress`
+  - Stale items (`updated` > 7 days old and status not `done`, `abandoned` or `blocked`); recommend resuming or closing, never close them
+  - Open blockers (quote descriptions from `blockers:`)
 
 ## With `coordination: github`
 
-The base branch's `progress.yaml` says what has merged; what is in flight is on the remote.
-Run `git fetch`, read `progress.yaml` from the base, run `bin/claim.mjs list WI-NNN --json` for
-claim branches with their holders and leases, and read the activities' pull requests where
-GitHub access allows. Combine them as the table in [references/github.md](github.md#reading-the-state)
-does: in progress with holder, in review with the pull request, stale claims to take over, and
-which pull requests a person needs to merge to unblock the next activities.
+Run `git fetch`, read `progress.yaml` from the base branch, run `node <skill-dir>/bin/claim.mjs list WI-NNN --json`, and inspect activity pull requests where GitHub access allows. Combine sources per [github.md](github.md#reading-state) to show in-progress holders, in-review PRs, stale claims and PRs needing a human merge to unblock downstream work.
 
-Status values, activity states, the symbol legend and lock durations are in
-[references/status-reference.md](status-reference.md).
+## Reference
+
+- Symbols: `✓` completed/accepted, `→` in progress/locked, `○` pending, `⊕` available for parallel work, `⌛` awaiting human, `✗` blocked, `⚠️` expired lock.
+- WI statuses: `scoping`, `discovery`, `planning`, `in_progress`, `blocked`, `review`, `abandoned`, `done`.
+- Activity statuses: `pending`, `in_progress`, `awaiting_human`, `completed`, `blocked`, `skipped`, `abandoned`.
+- Product `state`: `planned`, `drafted`, `in_review`, `accepted`. Product `approval`: `draft`, `sized`, `validated`, `approved`.
+- Lock durations (`files` mode): Agent 1h activity / 30m task; Human 8h activity / 4h task.

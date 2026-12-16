@@ -83,7 +83,7 @@ Each phase starts read-only, in dialogue with you, and writes only after you con
 
 Everything an agent knows about a work item is in its `progress.yaml`. It carries a `version` that every writer increments: read it, do the work, re-read it, and write only if the version is unchanged. That is optimistic locking, and it is what lets several agents share one file. `changelog.log` beside it is append-only.
 
-The file's shape is defined by the work ontology, `skills/work/assets/work.schema.json`; from `schema_version: 3` every activity must name what it `produces`. See [Skill bundles](../integration/skill-bundles.md#the-work-ontology).
+The file's shape is defined by the work ontology, `schemas/work.schema.json`; from `schema_version: 3` every activity must name what it `produces`. See [Skill bundles](../integration/skill-bundles.md#the-work-ontology).
 
 ## 8. Claims and actors
 

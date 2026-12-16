@@ -75,7 +75,7 @@ org_metadata:
 activities: []
 ```
 
-The work ontology, `skills/work/assets/work.schema.json`, keeps its objects open (additive-only schema policy), so `org_metadata` validates without breaking anything.
+The work ontology, `schemas/work.schema.json`, keeps its objects open (additive-only schema policy), so `org_metadata` validates without breaking anything.
 
 ### Custom skill files
 
