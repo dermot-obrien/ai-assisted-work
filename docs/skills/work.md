@@ -41,17 +41,21 @@ The argument is free text: the request, in your words. It is recorded verbatim.
    | Intervention | Reaches beyond one unit: shared, many parts, or safety | `WI-NNN` with the full workspace, through every phase |
    | Inquiry | Not yet clear what to do | Handed to research, then triaged again |
 
-2. Scoping, for an intervention. It records your exact words in `scope-ai.md`, asks what,
-   why, constraints and success criteria, and writes `scope.md` only after you confirm its
-   summary. It offers to link a ticket and never creates one.
-3. Discovery, unless the approach is obvious. It researches the workspace and the web,
-   presents two or three options with trade-offs and a recommendation, and records your
-   choice (`research.md`, `decisions.md`). Every web source carries a URL and a date.
-4. Planning. It confirms the level (a `workstream`, or an `epic` that lands within three
-   months), names the products the work will leave behind with their quality criteria and
-   approver, declares the order they must be built in, composes the definition of done from
-   them, and only then derives the activities. It writes `plan.md`, `progress.yaml` and
-   `changes.md` and asks you to approve the product breakdown and the activity graph.
+2. Scoping, for an intervention. It asks what, why, constraints and success criteria, and
+   writes a single living `scope.md` (with "Where things stand" and "Constraints and settled
+   decisions") only after you confirm its summary. It offers to link a ticket and never
+   creates one.
+3. Discovery, unless the approach is obvious. It reads any raw files dropped into `inputs/`
+   alongside workspace and web research, presents two or three options with trade-offs and a
+   recommendation, and records your choice (`discovery.md`, `decisions.md`). Every web source
+   carries a URL and a date.
+4. Planning. It confirms the level (a `workstream`, or an `epic` that is bounded or
+   `ongoing: true`), names the products the work will leave behind (`WI-NNN-D1` or backlog
+   IDs like `D001`) with their quality criteria and approver, declares the order they must be
+   built in, composes the definition of done from them, and only then derives the activities
+   (leaving `activities: []` when stories are refined just in time). It writes `progress.yaml`
+   (and optional `plan.md` when a human overview is wanted) and asks you to approve the
+   product breakdown and activity graph.
 5. It sets `status: in_progress`, claims the first available activity, and hands over to
    `/work progress`. It does not implement the plan.
 
@@ -252,10 +256,10 @@ an empty plan.
 The task id, the work item and its level, the activity, the product the activity produces
 and that product's state, the task, the actor, any context from the task's notes, the
 activity's dependencies, and the rest of the activity's tasks. When the task entry is thin it
-reads `scope.md`, `plan.md`, `scope-ai.md` and the product's `quality_criteria`, and
+reads `scope.md` (and optional `plan.md` if present) and the product's `quality_criteria`, and
 summarises what matters.
 
-An activity with no `produces` on a `schema_version: 3` work item is reported as a planning
+An activity with no `produces` on a `schema_version >= 3` work item is reported as a planning
 defect.
 
 ### Related
