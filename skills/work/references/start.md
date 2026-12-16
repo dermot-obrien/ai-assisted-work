@@ -1,192 +1,82 @@
 # Start Work
 
-Classify the work first, then apply only the ceremony that class earns. Most requests are
-chores and must not produce a work item.
+Classify first, then apply only the ceremony the class earns. Most requests are chores and must not open a work item.
 
-## Phase 0: Triage (always first, never skipped)
+## Phase 0: Triage (always first)
+
+Classify along certainty, blast radius and kind (behaviour change vs enabler). Default to the lightest class; ask only when genuinely ambiguous.
 
 ```
-Uncertain what to do?                          → INQUIRY
-  no ↓
-Changes observable behaviour or output?  no →  → CHORE  (enabler / cosmetic / docs / fix)
-  yes ↓
+Uncertain what to do?                          -> INQUIRY
+  no
+Changes observable behaviour or output?  no -> -> CHORE (enabler / cosmetic / docs / trivial fix)
+  yes
 Reaches beyond one unit (shared / many / safety)?
-  no  → CHANGE
-  yes → INTERVENTION
+  no  -> CHANGE
+  yes -> INTERVENTION
 ```
 
-Default to the lightest answer. Ask the user only when genuinely ambiguous. For the three
-axes behind this tree, the full class definitions, the class-versus-substrate distinction
-and re-triage rules, read [references/work-classification.md](work-classification.md).
+| Class | Ceremony | Next |
+|---|---|---|
+| Chore (default) | Branch `chore/{kebab-desc}`, do the work, add a changelog line (patch). No `WI-NNN/` folder. | Done |
+| Change | Assign `WI-NNN`, short `progress.yaml` (at least one product) and a one-paragraph `plan.md`, branch `wi/WI-NNN-...`. | Phase 3 (light) -> Phase 4 |
+| Intervention | Assign `WI-NNN`, full workspace. | Phase 1 -> 2 -> 3 -> 4 |
+| Inquiry | Hand to an installed research skill (e.g. `/aar-start-hypothesis`), or record the open question and stop. Re-triage once research concludes. | Stop |
 
-| Class | Action | Then |
-|-------|--------|------|
-| Chore (default) | Branch `chore/{kebab-desc}`, do the work, add a changelog line (patch). | Done. No `WI-NNN/`, no scope, plan or progress file. |
-| Change | Assign `WI-NNN`. Minimal workspace: short `progress.yaml` plus a one-paragraph plan. Branch `wi/WI-NNN-…`. | Skip to Phase 3 (light), then Phase 4. |
-| Intervention | Assign `WI-NNN`. Full workspace. | Continue to Phase 1. |
-| Inquiry | Hand to research: where a research skill is installed (AI-Assisted Research's `/aar-start-hypothesis`), invoke it; otherwise write the question down where open questions live (an issue, a note) and stop. | Re-triage the outcome when research concludes, or close it as a lesson. |
+Rules for triage:
+- Never create a work-item folder unless the class is change or intervention.
+- Promotion is cheap: if a chore grows cross-cutting or needs multi-agent coordination, assign `WI-NNN` and attach it to the existing branch.
+- A request arriving from a research hypothesis (e.g. AAR experiment) is already triaged: treat it as an intervention (or change if specified) and never bounce it back to research.
 
-Do not create a work-item folder unless the class is intervention or change.
+## Work item level and type
 
-A request from AAR's `/aar-start-hypothesis` has already been through this triage: the
-inquiry is the hypothesis, and research has framed it. What arrives is the experiment that
-tests it, which is known work. Classify it as an intervention, or a change where the caller
-says so, and never route it back to research, or the two frameworks hand it to each other
-forever.
+- Level (`work_item_level`): `epic` lands inside one planning period (three months at most) and decomposes into activities; `workstream` is durable, accretes scope and decomposes into epics (never sets `parent_work_item_id`). An epic with `parent_work_item_id: null` hangs directly off its initiative.
+- Type (`type`): `development`, `architecture`, `consultancy`, `mixed`, or a namespaced (`<prefix>:<value>`) or workspace (`x-<value>`) type.
 
-## Work item types
+## Phase 1: Scoping (interventions only)
 
-| Type | Description |
-|------|-------------|
-| `development` | Software development |
-| `architecture` | Platform strategy and solution design |
-| `consultancy` | Advisory and analysis |
-| `mixed` | Combination of the above |
+Read-only for dialogue; write only after confirmation.
 
-## Two levels of work item
+1. Preserve the user's exact words verbatim.
+2. Clarify outcomes, motivation, constraints, out-of-scope items and measurable acceptance criteria.
+3. Summarise intent, outcomes, constraints and exclusions, and get explicit confirmation before writing files.
+4. Offer to link an existing JIRA ticket (never auto-create one); leave `artifacts.jira: null` if skipped.
+5. Create `{work_items_path}/WI-{NNN}-{kebab-title}/` (next sequential number from existing `WI-*/` folders; create root if missing) with `deliverables/` and `locks/`.
+6. Write:
+   - `scope.md` (required, stakeholder-facing): Summary, Intent (clean synthesis), Acceptance Criteria, Scope (In / Out), Context (related docs, WIs, code), Notes.
+   - `scope-ai.md` (recommended for complex items or substantial dialogue): Original User Instruction (verbatim), Clarifying Questions and Answers (with rationale), Synthesised Intent, Agent Instructions (terminology, strict exclusions, phase notes), Key Concepts.
 
-One entity, two granularities. Set `work_item_level` when the work item is created.
+## Phase 2: Discovery (interventions only)
 
-| Level | What it is | Decomposed into | Parent |
-|-------|------------|-----------------|--------|
-| `workstream` | A durable strand of work inside an initiative. A subject, not a schedule. It accretes scope and may be long-running or never-ending. | Epics | The initiative |
-| `epic` | A bounded slice sized to land inside one planning period, three months at most. | Activities, at story granularity | A workstream, or the initiative directly |
+Skip when the task is simple and well understood with no choice of approach (clear bug fix, established pattern, known docs update, or user specified the approach); record the skip under Analysis Summary in `plan.md` and proceed to Phase 3.
 
-The three-month line is the test. If the work cannot land inside one planning period, it is a
-workstream and must be decomposed into epics before planning goes further. An epic that keeps
-growing was a workstream all along.
+Otherwise, read-only first:
+1. Research the workspace (code, patterns, prior ADRs/WIs) and the web (current practices, library docs). Record every web source with URL and retrieval date.
+2. Present 2 to 3 options with pros, cons, effort and a recommendation. Get the user's decision; do not assume one.
+3. Write `research.md` (Sources with URL + date, Key Findings, Implications) if research was done, and `decisions.md` (Summary table, Context, Options, Trade-offs, Chosen Option and Rationale) if a significant decision was made.
 
-An epic whose `parent_work_item_id` is null hangs directly off the initiative, which is the
-normal shape where a lane's epics are sequential phases rather than parallel subjects. A
-workstream never sets a parent work item.
+## Phase 3: Planning
 
-Grain equivalence for teams working in agile terms: a work item at epic level is an epic, an
-activity is a story, a task is a task.
+Read [planning.md](planning.md) before writing `plan.md` and `progress.yaml`.
 
-## The intervention path
+For a change (light path): write a short `progress.yaml` (at least one product and its activities) and a one-paragraph `plan.md`, then go straight to Phase 4.
 
-| Phase | Style | Purpose | Output |
-|-------|-------|---------|--------|
-| 1 Scoping | Read-only, then write | Refine the user's intent through dialogue | `scope.md`, `scope-ai.md` |
-| 2 Discovery | Read-only, then write | Research the workspace and the web, choose an approach | `research.md`, `decisions.md` |
-| 3 Planning | Write | Name the products, then derive the activities that produce them | `plan.md`, `progress.yaml`, `changes.md` |
-| 4 Execution | Write | Implement the plan | Deliverables |
+## Documents by class
 
-Each phase opens read-only for dialogue and research, then switches to write operations
-once the user has confirmed.
+| Document | Chore | Change | Intervention |
+|---|:---:|:---:|:---:|
+| Branch + changelog line | yes | yes | yes |
+| `progress.yaml` | no | yes | yes |
+| `plan.md` | no | light | yes |
+| `scope.md` / `scope-ai.md` | no | no | yes / recommended |
+| `research.md` / `decisions.md` | no | no | when done / decided |
+| `changes.md` / `notes.md` | no | optional | optional (PR / notes) |
 
-### Phase 1: Scoping
+With `coordination: github`, work items must live inside the repository; set `artifacts.branch: wi/WI-{NNN}-{kebab-title}` and plan activities to touch separate files where possible ([github.md](github.md)).
 
-1. Record the user's exact words verbatim. Do not paraphrase.
-2. Ask clarifying questions covering what, why, constraints and success criteria.
-3. Summarise your understanding and get explicit confirmation before writing anything.
-4. Offer to link a JIRA ticket. Never auto-create one.
-5. Create the work item and its scope documents (see "Creating the work item" below).
+## Phase 4: Hand-off
 
-Full question set, the confirmation script, the JIRA prompt and the rules for splitting
-content between `scope.md` and `scope-ai.md` are in [references/scoping.md](scoping.md).
+This flow stops after planning; it does not implement the plan.
 
-### Phase 2: Discovery
-
-Skip Discovery when the task is simple and well understood with no choice of approach:
-a bug fix with a clear reproduction, a field added to an existing pattern, a documentation
-update, or work where the user has already specified the approach. Record the skip in
-`plan.md` under an Analysis Summary heading and move to Phase 3.
-
-Otherwise research the workspace and the web, present two or three options with trade-offs
-and a recommendation, and record the user's choice. Document every web source with a URL
-and a retrieval date. Procedure, the research matrix by work type and the option-presentation
-format are in [references/discovery.md](discovery.md).
-
-### Phase 3: Planning
-
-Plan the products first, then derive the work. In order:
-
-1. Confirm the level. If the work cannot land in one planning period, it is a workstream;
-   decompose it into epics and plan those.
-2. Name the products this work item will leave behind, with why each is needed, its quality
-   criteria and who accepts it. This is the product breakdown. Where `.aaw-config.yaml` sets
-   `deliverables_register`, pick each product's type from that register and inherit its
-   criteria and approver rather than restating them.
-3. Declare the product flow: which products cannot start before which others exist.
-4. Compose the definition of done from those products rather than authoring it separately.
-5. Derive the activities. For each product, ask what has to happen for it to exist. Every
-   activity declares the product it advances.
-6. Write `plan.md`, `progress.yaml` and `changes.md` from the bundled templates, and present
-   the product breakdown, the product flow and the activity graph for approval.
-
-Never start from a list of things to do and look for products afterwards. Complexity
-thresholds, the product description contract, activity design rules and the approval script
-are in [references/planning.md](planning.md).
-
-### Phase 4: Execution
-
-With `coordination: files` (the default):
-
-1. Set `status: in_progress` in `progress.yaml`.
-2. Claim an activity with no unmet dependencies by creating a lock file in `locks/`.
-3. Hand off: invoke `/work progress WI-NNN` for the implementation loop.
-
-With `coordination: github`, or when the user asked for the work to run in parallel ("implement
-this with several agents"), hand off to `/work dispatch WI-NNN` instead: it puts the plan on
-the remote, mirrors it to issues where configured, and starts the workers
-([references/dispatch.md](dispatch.md)). Asked for parallel work without `coordination:
-github`, offer to set it: lock files do not exclude workers in separate checkouts.
-
-This skill stops at the hand-off. It does not implement the plan.
-
-## Creating the work item
-
-1. Resolve the work items root from `.aaw-config.yaml` at the workspace root. Read
-   `work_items_path`. If the config is missing, ask the user for a path or fall back to
-   `./change/work-items/`. Create the directory if it does not exist.
-2. Scan that root for existing `WI-*/` folders, take the highest number and increment.
-   IDs are `WI-{NNN}`, zero-padded, one series with no separate prefix for private items.
-3. Create the folder:
-
-   ```
-   {work_items_path}/WI-{NNN}-{kebab-case-title}/
-   ├── deliverables/     # activity outputs
-   └── locks/            # activity locks
-   ```
-
-4. Write the documents this class earns, from `assets/templates/`:
-
-   | Document | Phase | Chore | Change | Intervention |
-   |----------|-------|:-----:|:------:|:------------:|
-   | branch plus changelog line | — | yes | yes | yes |
-   | `progress.yaml` | Planning | — | yes | yes |
-   | `plan.md` | Planning | — | light | yes |
-   | `scope.md` | Scoping | — | — | yes |
-   | `scope-ai.md` | Scoping | — | — | recommended |
-   | `changes.md` | Planning | — | optional | optional, needed for a PR |
-   | `research.md` | Discovery | — | — | when research was done |
-   | `decisions.md` | Discovery | — | — | when a decision was made |
-   | `notes.md` | any | — | optional | optional |
-
-With `coordination: github`, the work item folder must be inside the repository, and the
-planning branch is `wi/WI-{NNN}-{kebab-case-title}`, recorded in `artifacts.branch`. Planning
-for parallel workers also means activities that touch different files where it can: two
-activities editing one file will meet as a merge conflict. See
-[references/github.md](github.md).
-
-Worked examples for development, architecture and consultancy work are in
-[references/examples.md](start-examples.md).
-
-## Rules
-
-1. Triage before anything else, and default to the lightest class.
-2. Dialogue and research happen read-only. Write files only after the user confirms.
-3. The original instruction in `scope-ai.md` is verbatim. The intent in `scope.md` is a
-   clean synthesis for stakeholders.
-4. Present options and get a decision. Do not assume one.
-5. Every web source carries a URL and a retrieval date.
-6. Products before activities, always. Every activity names the product it advances; an
-   activity that produces nothing is invalid. Effort with nothing left behind is motion, not
-   work.
-7. A product is tangible and verifiable by someone other than its author. An outcome counts
-   when it is measurable, because then it can be checked.
-8. Design activities for parallelism: sequential tasks in one activity, independent work
-   in separate activities, cross-activity dependencies minimised. The activity graph is
-   derived from the product flow; where they disagree, the product flow is right.
-9. Tasks are atomic and specific.
+- With `coordination: files` (default): set `status: in_progress`, claim the first eligible activity, and hand off to `/work progress WI-NNN`.
+- With `coordination: github`, or when parallel execution is requested: hand off to `/work dispatch WI-NNN` ([dispatch.md](dispatch.md)). If parallel work is requested under `coordination: files`, offer to switch to `coordination: github`.

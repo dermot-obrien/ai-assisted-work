@@ -1,65 +1,33 @@
 # Next Task
 
-Find the next task and present it with enough context to start. This skill reads and reports.
-It does not execute the task; `/work progress` does that.
+Read-only. Present the next eligible task with enough context to start; do not execute it (`/work progress` does that).
 
-## Arguments
+## 1. Identify the work item
 
-A work item ID such as `WI-017`. If none is given, infer the active work item from the git
-branch name, then recent commits, then the most recent work item with `status: in_progress`.
-If more than one candidate is plausible, say which you picked and why.
+If `WI-NNN` is omitted, infer it in order from:
+1. Git branch name (`wi/WI-NNN-...`)
+2. Recent commits
+3. Most recent work item with `status: in_progress`
 
-## Step 1: Read the work item state
+State which candidate you picked and why if more than one is plausible. Read `{work_items_path}/WI-{NNN}-*/progress.yaml` (default `./change/work-items/`). If absent, stop and tell the user; never create it or guess a near match.
 
-1. Read `work_items_path` from `.aaw-config.yaml` at the workspace root.
-2. Read `{work_items_path}/WI-{NNN}-*/progress.yaml`.
-3. If it does not exist, stop and tell the user the work item does not exist. Do not create it
-   and do not guess at a near match.
+## 2. Find the next eligible task
 
-## Step 2: Find the next task
+Walk `activities` in order:
+1. Keep activities with `status` `pending` or `in_progress`.
+2. Drop any whose `depends_on` includes an activity not `completed` or `skipped`.
+3. Drop any held by another worker under a non-expired lock in `locks/` (or in `coordination: github`, run `git fetch`, read `progress.yaml` from base and run `bin/claim.mjs list WI-NNN` per [github.md](github.md)).
+4. Drop human-only activities if reporting for an agent, or flag `actor: human` clearly.
+5. Take the first `pending` task in the first remaining activity.
 
-Walk the activities in order, respecting `depends_on`:
+If nothing is eligible, explain specifically what blocks each remaining activity (unmet dependency, live lock/claim, unresolved blocker, or empty plan).
 
-1. Take activities whose `status` is `pending` or `in_progress`.
-2. Drop any whose `depends_on` lists an activity that is not `completed` or `skipped`.
-3. Drop any already locked by another worker, unless the lock has expired. Check `locks/`, or
-   with `coordination: github` run `bin/claim.mjs list WI-NNN` and read `progress.yaml` from
-   the latest base ([references/github.md](github.md)).
-4. Among what remains, take the first task with `status: pending`.
+## 3. Present the task
 
-If nothing is eligible, say so and explain what is blocking: unmet dependencies, live locks,
-or an empty plan. Name the specific activity or lock rather than reporting a bare "nothing
-available".
+Include:
+- `Next Task: {task_id}`
+- Work Item (`WI-NNN`, title, `work_item_level`), Activity (`id`, title), `Produces` (`WI-NNN-D{N}`, product name and `state`), Task title, `Actor`
+- Context (task notes, plus a concise summary from `scope.md`, `scope-ai.md`, `plan.md` and the product's `quality_criteria` if the task entry is thin; do not dump whole files)
+- Dependencies (each `depends_on` activity with status) and remaining pending tasks in the same activity
 
-## Step 3: Present the task
-
-```
-## Next Task: {task_id}
-**Work Item:** WI-{NNN} — {title} ({work_item_level})
-**Activity:** {activity_id} — {activity_title}
-**Produces:** {activity.produces} — {product name} ({product state})
-**Task:** {task_title}
-**Actor:** {agent | human | any}
-
-### Context
-{task description or notes if available}
-
-### Dependencies
-{activities in depends_on, with their completion status}
-
-### Remaining in this Activity
-{other pending tasks in the same activity, in order}
-```
-
-Naming the product the task advances is the point of the header. A task whose activity has no
-`produces` on a `schema_version` 3 work item is a planning defect: report it rather than
-working around it.
-
-## Step 4: Read the scope if the task is thin
-
-If the task entry in `progress.yaml` carries little detail, read the work item's `scope.md` and
-`plan.md` for what is expected, and `scope-ai.md` if it exists, which holds guidance written
-for agents. For the product this task advances, read its `quality_criteria` from the
-`deliverables:` block, because that is what the work will be judged against.
-
-Present the relevant details alongside the task summary rather than dumping the documents.
+If an activity lacks `produces` on a `schema_version: 3` work item, report it as a planning defect rather than working around it.

@@ -1,216 +1,91 @@
 # Progress Work
 
-Phase 4, execution, for a work item that already has `scope.md`, `plan.md` and
-`progress.yaml`. Applies to intervention and change work items. A chore has no work item to
-progress; it was a branch and a changelog line finished in one pass by `/work start`.
-
-## The essential path
-
-For single-agent work this is the whole loop:
-
-```
-1. READ   Load scope.md, plan.md, progress.yaml, and the deliverables block
-2. FIND   First activity where status=pending and every depends_on is completed
-3. LOCK   Create locks/{activity_id}.lock with your worker ID
-4. WORK   Complete tasks in order, updating progress.yaml after each one
-5. DONE   Set activity status=completed, advance its product, delete the lock
-6. REPEAT From step 2 until no activity is available
-```
-
-The one rule that matters more than any other: update `progress.yaml` before deleting your
-lock file. The next worker trusts the state you leave behind.
-
-## Critical rules
-
-Do not attempt to claim an activity if any of these hold:
-
-1. The lock file was modified since you read it. Another worker is actively working. This is
-   not a recoverable error.
-2. The lock's `expires` is in the future. The activity is claimed.
-3. You cannot verify the current time from the system. Never guess or fabricate a timestamp
-   to reason about expiry; ask the user instead.
-
-Never:
-
-- Overwrite a lock file with a write or edit. Atomic create only, or delete-then-create for
-  a verified stale lock
-- Assume or invent the current time
-- Treat "file modified since read" as recoverable when working with locks
-- Claim an activity when another worker may be active
-- Work tasks without holding the activity lock
-- Release a lock without first updating `progress.yaml`
-
-When in doubt, look for another available activity rather than forcing a claim.
-
-Once you hold an activity lock you can trust the recorded state: if `progress.yaml` says a
-task is pending, it is pending. That guarantee holds only because every worker updates state
-before releasing.
+Execute a planned work item (intervention or change) that has `plan.md` and `progress.yaml`. Chores have no work item to progress. With no `WI-NNN` argument, list work items not `done` and work the most recent.
 
 ## Coordination mode
 
-Read `coordination` from `.aaw-config.yaml`. With `files`, the default, follow this page as
-written. With `github`, workers are in separate checkouts and this page holds with these
-changes, detailed in [references/github.md](github.md):
+Read `coordination` from `.aaw-config.yaml` (default `files`). With `coordination: github`, also read [github.md](github.md) and apply these substitutions:
 
-| Step | `files` | `github` |
+| Step | `files` (shared checkout) | `github` (separate checkouts) |
 |---|---|---|
-| 0 | Create the work item branch | The plan is already on the base; `git fetch` and read it from there |
-| 2 | Check `locks/` | Run `bin/claim.mjs list WI-NNN` and read `progress.yaml` from the latest base |
-| 3 | Create `locks/{id}.lock`; bump `version` | `bin/claim.mjs claim {id} --base <base> --worker <id> --checkout`; exit 3 means pick another |
-| 4 | Update `progress.yaml`, append to `changelog.log` | Commit the task with your activity's block updated, push; open a draft pull request after the first |
-| 5 | Update `progress.yaml`, then delete the lock | Final commit sets the activity `completed` and the product's state, push, mark the pull request ready |
+| 0 | Create branch `wi/WI-NNN-<slug>` | Plan is on base; `git fetch` and read from base |
+| 2 | Check `locks/` | Run `bin/claim.mjs list WI-NNN` and read `progress.yaml` from base |
+| 3 | Atomic create `locks/{id}.lock`; bump `version` | `bin/claim.mjs claim {id} --base <base> --worker <id> --checkout` (exit 3 -> pick another) |
+| 4 | Update `progress.yaml`, append `changelog.log` | Commit task with only your activity block updated, push; open draft PR after first task |
+| 5 | Update `progress.yaml`, then delete lock | Final commit sets activity `completed` + product state, push, mark PR ready |
 
-Never write `locks/`, `changelog.log` or the `progress.yaml` header in `github` mode.
+Never write `locks/`, `changelog.log` or the `progress.yaml` version header in `github` mode.
 
-## Locating the work item
+## Critical concurrency rules (`files` mode)
 
-1. Read `work_items_path` from `.aaw-config.yaml` at the workspace root.
-2. Scan for `WI-{NNN}-*/` or `WI-*/progress.yaml`.
-3. If the config is missing, fall back to `./change/work-items/`.
+- Never overwrite a lock file; use atomic exclusive create only (or delete-then-create for a verifiably expired lock).
+- Never claim when `expires > now`, or when you cannot verify the system clock (ask the user instead of guessing).
+- Treat "file modified since read" on a lock or `progress.yaml` as an active worker: stop immediately and pick another activity.
+- Always update `progress.yaml` before deleting the lock.
+- Scaling limit: 2 to 5 workers per work item (10 max). Lock durations: Agent 1h activity / 30m task; Human 8h activity / 4h task.
 
-## Process
+## Execution loop
 
-### Step 0: First-time setup, when status is `planning`
+### Step 0: First-time setup (when `status: planning`)
 
-1. Check `artifacts.jira`. If the organisation requires a ticket, ask the user to create one
-   and record the URL. Never auto-create one; proceed without if they prefer.
-2. If `artifacts.branch` is null, create `wi/WI-{NNN}-{kebab-name}` and record it.
-3. Create `changes.md` from `assets/templates/changes.md` if it does not exist.
-4. Set the work item `status` to `in_progress`.
+1. If `artifacts.jira` is null and the organisation requires a ticket, ask the user for the URL (never auto-create); proceed without if skipped.
+2. In `files` mode: if `artifacts.branch` is null, create `wi/WI-{NNN}-{kebab-name}` and record it; create `changes.md` if needed.
+3. Set work item `status: in_progress`.
 
 ### Step 1: Load context
 
-Read, in this order: `progress.yaml` (the source of truth, note its `version`), `scope.md`,
-`scope-ai.md`, `plan.md`, then `notes.md`, `changes.md` and any `agents.md` if present.
-
-Read both `scope.md` and `scope-ai.md`. The addendum holds why decisions were made and
-instructions written for agents, which `scope.md` deliberately does not carry.
-
-Read the `deliverables:` block. These are the products the work exists to produce, and their
-`quality_criteria` are what the work will be judged against.
+Resolve `work_items_path` from `.aaw-config.yaml` (default `./change/work-items/`). Read in order: `progress.yaml` (note `version` and `deliverables` quality criteria), `scope.md`, `scope-ai.md` (if present, holds rationale and agent rules), `plan.md`, and `notes.md`, `changes.md` or `agents.md` if present.
 
 ### Step 2: Find an available activity
 
-Note the `version`, check `locks/`, then find an activity that is:
-
-- Not locked, or locked with `expires < now` verified against the system clock
+Pick the first activity that is:
 - `status: pending`
-- Every activity in `depends_on` at `status: completed`
-- Not sitting on an unresolved blocker
-- Actor-compatible: as an agent, skip `actor: human` activities and those whose tasks are all
-  `actor: human`
+- Not locked, or lock has `expires < now` verified against the system clock (for expired locks on `in_progress` activities, read [recovery.md](recovery.md))
+- Every `depends_on` activity is `completed`
+- No unresolved blocker in `blockers:`
+- Actor-compatible: skip activities with `actor: human` or where every task is `actor: human`
 
-If nothing is available, say which of these applies to each activity rather than reporting a
-bare "nothing to do". Details in [references/concurrency.md](concurrency.md).
+If nothing is available, list the exact reason per activity (locked with holder/expiry, blocked on dependency/blocker, awaiting human, completed).
 
-### Step 3: Claim it
+### Step 3: Claim the activity (`files` mode)
 
-1. Create `locks/{activity_id}.lock` with exclusive create:
-
+1. Atomically create `locks/{activity_id}.lock` (if create fails, another worker won; return to Step 2):
    ```json
-   {
-     "holder": "{your-id}",
-     "holder_type": "agent",
-     "acquired": "2026-01-24T10:00:00Z",
-     "expires": "2026-01-24T11:00:00Z",
-     "task_id": null,
-     "task_acquired": null,
-     "task_expires": null
-   }
+   {"holder":"{id}","holder_type":"agent","acquired":"{ISO-8601}","expires":"{ISO-8601}","task_id":null,"task_acquired":null,"task_expires":null}
    ```
+2. Re-read `progress.yaml`, verify `version` unchanged (if changed, re-evaluate), then increment `version`, set `last_modified`, `last_modified_by`, and set activity `status: in_progress`.
+3. Optionally append a JSON line to `changelog.log` (recommended for multi-agent work):
+   `{"timestamp":"...","worker":"{id}","worker_type":"agent","action":"claimed_activity","activity_id":"WI-001-A1","details":"..."}`
 
-   If the create fails, another worker won the race. Return to Step 2.
+Present a brief status summary showing products, activities (`✓` completed, `→` in progress, `○` pending, `⊕` available, `⌛` awaiting human) and your current tasks before starting.
 
-2. Re-read `progress.yaml` and check `version` is unchanged. If it changed, re-evaluate: your
-   activity may no longer be available. If unchanged, increment `version`, set
-   `last_modified` and `last_modified_by`, and set the activity to `in_progress`.
+### Step 4: Execute tasks in order
 
-3. Append one JSON line to `changelog.log`:
+Check `produces` first: on `schema_version: 3`, an activity without `produces` is a planning defect; stop and get the plan fixed. Read the target product's `quality_criteria` (inheriting from `deliverables_register` if `type` is set).
 
-   ```
-   {"timestamp":"2026-01-24T10:00:00Z","worker":"{your-id}","worker_type":"agent","action":"claimed_activity","activity_id":"WI-001-A1","details":"Starting work"}
-   ```
+For each task in sequence:
+1. Check `actor` (`agent`, `human`, `any` default):
+   - If `human`: mark task `status: awaiting_human` with note `"Awaiting human action, see Manual Tasks Report"` and log it. Continue to the next task only if it is `agent`/`any` and independent; if dependent, set activity `blocked` (or `awaiting_human` if all agent tasks are done), release the lock, and print the Manual Tasks Report (human tasks available now vs blocked on other work).
+   - If `agent` or `any`: update the lock with `task_id`, `task_acquired`, `task_expires` and do the work.
+2. Advance the product (`state`: `planned -> drafted -> in_review -> accepted`), set its `path` and append to `files_changed` (`path`, `action: created|modified|deleted`). For document deliverables (`deliverables/D{N}-{name}.md`), build incrementally: Decision, Context, Options Considered, Chosen Approach, Implementation Details, Files Created/Modified, Verification checklist.
+3. Update `progress.yaml` after every task (never batch to the end): re-read, check `version` and lock validity, increment `version`, set task `status: completed`, `completed_by`, `completed_at`, one-line `notes`. Append to `changelog.log` if used.
 
-The full lock decision tree and the pre-claim checklist are in
-[references/concurrency.md](concurrency.md).
+Per-type habits:
+- Development: commit per task or logical group (`feat(WI-NNN): A1.T1 - ...`), record `artifacts.pr`, update `changes.md`.
+- Architecture: list diagrams in `artifacts.diagrams`, record decisions in `decisions.md` or deliverables, update `changes.md`.
+- Consultancy: track research with URL and retrieval date in `artifacts.research`, interview findings in `notes.md`, update `changes.md`.
 
-### Step 4: Work the tasks, in order
+### Step 5: Complete and release (order is mandatory)
 
-For each task:
-
-1. **Check the actor.** `agent` or `any`, execute. `human`, mark `awaiting_human` and handle
-   it per [references/actors.md](actors.md).
-2. **Update the lock** with `task_id`, `task_acquired` and `task_expires`, so a recovering
-   worker knows where you stopped.
-3. **Do the work**, and advance the product the activity `produces`. Execution moves named
-   products through their states; it does not invent new ones. See
-   [references/products.md](products.md).
-4. **Mark the task complete** in `progress.yaml` with a version check: re-read, confirm your
-   lock is still valid, increment `version`, set `status`, `completed_by`, `completed_at` and
-   a one-line `notes`.
-5. **Append to `changelog.log`.**
-
-Update after each task. Do not batch to the end: a batched update is exactly what is lost
-when a session dies.
-
-### Step 5: Complete the activity
-
-Order matters here.
-
-1. Update `progress.yaml`: activity `status: completed`, `completed_by`, `completed_at`,
-   version incremented. Update the product's `state` if this activity finished it. This step
-   is mandatory and comes first, because the lock is what guarantees the next worker sees
-   accurate state.
+1. Update `progress.yaml` first: increment `version`, set activity `status: completed`, `completed_by`, `completed_at`, and update the product `state` (`drafted` or `in_review`). Never mark a product `accepted` on a human approver's behalf.
 2. Only then delete `locks/{activity_id}.lock`.
-3. Append the completion line to `changelog.log`.
-4. Check which activities the completion has unblocked.
+3. Append completion line to `changelog.log` if used.
 
-### Step 6: Continue or finish
+### Step 6: Continue or close
 
-- More activities available: claim the next one.
-- Every activity complete but products still short of `accepted`: set the work item to
-  `review`. Do not set `done`.
-- Every product `accepted`: the work item is done.
-- Remaining activities blocked or held by other workers: report and stop.
+- More activities available -> return to Step 2.
+- All activities complete, products not all `accepted` -> set work item `status: review` (not `done`).
+- Every product `accepted` -> set work item `status: done`.
+- Only human, blocked or locked activities remain -> report clearly (including Manual Tasks Report if human tasks exist) and stop.
 
-## Reporting
-
-Before starting, present the activity list with your position in it:
-
-```
-Work Item: WI-003 - System Architecture Review
-Type: architecture      Status: in_progress
-
-Products:
-  ✓ WI-003-D1: Current state assessment    accepted
-  → WI-003-D2: Options analysis            drafted
-
-Activities:
-  ✓ WI-003-A1: Document Current State → D1 (completed)
-  → WI-003-A2: Evaluate Options → D2 (in_progress, 2/4 tasks done) [YOU]
-  ○ WI-003-A3: Create Diagrams → D2 (pending, depends on WI-003-A2)
-  ⊕ WI-003-A5: Stakeholder Presentation → D3 (pending, no dependencies) [AVAILABLE]
-
-Your Progress in WI-003-A2:
-  ✓ WI-003-A2-T1: Research cloud providers
-  → WI-003-A2-T3: Assess technical fit
-  ○ WI-003-A2-T4: Document trade-offs
-
-Ready to continue with WI-003-A2-T3?
-```
-
-Legend: `✓` completed, `→` in progress, `○` pending, `⊕` available for parallel work,
-`⌛` awaiting human. Include the Manual Tasks Report whenever human tasks are outstanding.
-
-Run without an argument to list work items whose status is not `done` and work the most
-recent.
-
-## References
-
-| Topic | File |
-|-------|------|
-| Locks, optimistic locking, conflicts, scaling limits | [references/concurrency.md](concurrency.md) |
-| Actor model, mixed activities, manual tasks report | [references/actors.md](actors.md) |
-| Product states, acceptance, older schema versions | [references/products.md](products.md) |
-| Interruption recovery, blockers, error handling | [references/recovery.md](recovery.md) |
-| Development, architecture and consultancy specifics | [references/work-types.md](work-types.md) |
+On expired locks, blockers, version conflicts, missing/malformed files or `schema_version <= 2`, read [recovery.md](recovery.md).

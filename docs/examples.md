@@ -17,28 +17,28 @@ and a deliverable under `deliverables/`. It predates product-based planning, so 
 [change/work-items/WI-research-speckit-analysis.md](../change/work-items/WI-research-speckit-analysis.md)
 is a research write-up of the kind discovery produces.
 
-## Worked examples in the skills
+## Worked examples
 
 | File | Shows |
 |------|-------|
-| [/work start: references/examples.md](../skills/work/references/start-examples.md) | A development, an architecture and a consultancy intervention, which phases ran and what each left behind, and a chore for contrast |
-| [/work initiative: references/examples.md](../skills/work/references/initiative-examples.md) | A research, a platform and an enabler initiative, and when not to create one |
-| [work: assets/locks/](../skills/work/assets/locks/README.md) | A lock file and the lock format |
+| [/work start worked examples](examples/start-examples.md) | A development, an architecture and a consultancy intervention, which phases ran and what each left behind, and a chore for contrast |
+| [/work initiative worked examples](examples/initiative-examples.md) | A research, a platform and an enabler initiative, and when not to create one |
+| [Lock files and changelog format](reference/locks.md) | A lock file, the lock protocol and the JSON Lines changelog format |
 
-## Templates
+## Annotated templates
 
-Every field is explained in a comment where it appears.
+Every field is explained in a comment where it appears. The installed skill under `skills/work/assets/templates/` ships minimal YAML skeletons only, to keep agent context small.
 
 | Template | Used for |
 |----------|----------|
-| [progress.yaml](../skills/work/assets/templates/progress.yaml) | A work item's state: deliverables, activities, tasks, blockers |
-| [scope.md](../skills/work/assets/templates/scope.md), [scope-ai.md](../skills/work/assets/templates/scope-ai.md) | Scope for people, and the verbatim request and reasoning for agents |
-| [plan.md](../skills/work/assets/templates/plan.md) | The product breakdown, product flow and activities |
-| [research.md](../skills/work/assets/templates/research.md), [decisions.md](../skills/work/assets/templates/decisions.md) | Discovery |
-| [changes.md](../skills/work/assets/templates/changes.md), [notes.md](../skills/work/assets/templates/notes.md) | A pull request summary; session notes |
-| [D01-template.md](../skills/work/assets/templates/deliverables/D01-template.md) | A deliverable |
-| [initiative-progress.yaml](../skills/work/assets/templates/initiative-progress.yaml), [initiative-scope.md](../skills/work/assets/templates/initiative-scope.md) | An initiative |
-| [objective-progress.yaml](../skills/work/assets/templates/objective-progress.yaml), [cadence.yaml](../skills/work/assets/templates/cadence.yaml) | The optional OKR layer |
+| [progress.yaml](templates/progress.yaml) | A work item's state: deliverables, activities, tasks, blockers |
+| [scope.md](templates/scope.md), [scope-ai.md](templates/scope-ai.md) | Scope for people, and the verbatim request and reasoning for agents |
+| [plan.md](templates/plan.md) | The product breakdown, product flow and activities |
+| [research.md](templates/research.md), [decisions.md](templates/decisions.md) | Discovery |
+| [changes.md](templates/changes.md), [notes.md](templates/notes.md) | A pull request summary; session notes |
+| [D01-template.md](templates/deliverables/D01-template.md) | A deliverable |
+| [initiative-progress.yaml](templates/initiative-progress.yaml), [initiative-scope.md](templates/initiative-scope.md) | An initiative |
+| [objective-progress.yaml](templates/objective-progress.yaml), [cadence.yaml](templates/cadence.yaml) | The optional OKR layer |
 
 ## Configuration examples
 

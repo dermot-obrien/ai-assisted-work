@@ -24,7 +24,7 @@ jobs:
       - name: Install
         run: npm ci
 
-      # The work layer's source of truth is skills/work/assets/work.schema.json (DD-11).
+      # The work layer's source of truth is schemas/work.schema.json (DD-11).
       - name: The progress.yaml templates match the work schema
         run: node scripts/test-work-schema.mjs
 
