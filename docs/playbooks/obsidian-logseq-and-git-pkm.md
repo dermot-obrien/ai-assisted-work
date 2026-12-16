@@ -204,6 +204,14 @@ Propose updates to WI-004/scope.md (including its frontmatter mirror), discovery
 Wait for my confirmation before writing progress.yaml.
 ```
 
+### Workflow 2b: Journal-first daily loop (Logseq home screen + automated voice/chat summaries)
+
+When you prefer Logseq for daily journalling (or run a background voice/AI pipeline that injects stream-of-consciousness summaries into `journals/YYYY_MM_DD.md`), make today's journal page the shared daily inbox between you, your background pipeline and your agent skills:
+
+- Separate sections so nothing clobbers: let the background pipeline own its summary heading (for example `## Recordings` or `## Notes`), while your check-in skill owns its own Logseq-native bullet block (`- ## Check-in`).
+- Write Logseq-native bullet blocks (`- ` indentation): when a skill injects today's focus (pulled from `This-Week.md`) and a short `- TODO` habit/floor checklist into `journals/YYYY_MM_DD.md`, using `- ` bullets prevents Logseq from reformatting the file on open.
+- Sweep weekly back into work items: at the end of the week, let an agent sweep the last 7 `journals/YYYY_MM_DD.md` files (both ticked `- DONE` blocks and injected voice/chat summaries) to tally daily floors, surface progress or blockers against active `change/work-items/WI-*`, and draft next week's commitments.
+
 ### Workflow 3: Using this style for formal work
 
 The same vault-plus-agent pattern scales well to formal team, architecture or programme repositories:
