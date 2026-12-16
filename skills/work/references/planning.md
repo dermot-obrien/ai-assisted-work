@@ -1,15 +1,17 @@
-# Planning (Phase 3)
+# Planning (Phase 2)
 
 Plan products first, then derive activities. Follow the steps in order.
 
-## 1. Confirm level and complexity
+## 1. Confirm shape and complexity
 
-- If the work cannot land within one planning period (three months at most), set `work_item_level: workstream`, decompose it into epics, and plan each epic.
-- Complexity: 1 to 3 deliverables with clear scope -> single activity; 4 to 10 deliverables -> multiple activities; 10+ deliverables with significant unknowns -> after writing `scope.md`, recommend escalating to BMAD (`/bmad:bmm:workflows:create-tech-spec` or `create-prd`) using the work item folder for artifacts.
+- Bounded epic (`work_item_level: epic`, `ongoing: false`): has a finite end (`done`) and optional `planning_period`.
+- Ongoing epic (`work_item_level: epic`, `ongoing: true`): has a beginning and no fixed end; directly holds rolling deliverables and activities, resting in `idle` between increments.
+- Optional `workstream` (`work_item_level: workstream`): only for formal multi-epic programmes that need a grouping lane above bounded epics.
+- Complexity: 1 to 3 deliverables -> single activity; 4 to 10 deliverables -> multiple activities; 10+ deliverables with significant unknowns -> consider an explicit `WI-NNN-D1` specification deliverable or escalating to BMAD (`/bmad:bmm:workflows:create-tech-spec` or `create-prd`).
 
 ## 2. Name products (product breakdown)
 
-List tangible, verifiable things that will exist at the end (documents, diagrams, running services, datasets, decisions of record, or measurable outcomes). Never start from a task list and invent products afterwards.
+List tangible, verifiable things that will exist at the end of this work (or this increment, for an ongoing epic): documents, diagrams, running services, datasets, decisions of record, or measurable outcomes. Never start from a task list and invent products afterwards.
 
 Check `deliverables_register` in `.aaw-config.yaml`:
 - Absent (default): leave `type: null` and write testable `quality_criteria` and `approver` inline (`approver: null` means the work item owner).
@@ -24,7 +26,7 @@ Product fields:
 ## 3. Product flow and definition of done
 
 - Declare `depends_on` across deliverables: the order products must be built in.
-- Definition of done is composed from the product breakdown: every product reaches `accepted` against its quality criteria. Do not author a separate conflicting checklist.
+- Definition of done is composed from the product breakdown: every product reaches `accepted` against its `quality_criteria`. For complex requirements, make the specification itself an early deliverable (`WI-NNN-D1`) that downstream products depend on.
 
 ## 4. Derive activities
 
@@ -35,20 +37,14 @@ For each product, ask what must happen for it to exist:
 - Group sequential tasks into one activity (1 to 5 atomic tasks, no cross-activity task dependencies); separate independent work into parallel activities.
 - Set `actor` (`agent | human | any`) on tasks and activities.
 
-## 5. Write plan.md, progress.yaml and changes.md
+## 5. Write progress.yaml (and optional plan.md / changes.md)
 
-- `plan.md` (keep lean; move detailed specs to `deliverables/D{N}-{name}.md`):
-  - Header: Work Type, Level (`workstream | epic`)
-  - Analysis Summary (Problem Statement, Current State, Proposed Approach, or Discovery skip note)
-  - Product Breakdown table (`ID | Product | Why needed | Quality criteria | Approver | State`)
-  - Product Flow and composed Definition of Done
-  - Activity Dependency Graph and Activities (each naming Produces, Depends on, Outcome, Deliverable path, and Tasks table)
-  - Decisions, Risks and Mitigations, Verification Approach, Rollback/Recovery
-- `progress.yaml` from [assets/templates/progress.yaml](../assets/templates/progress.yaml):
-  - Fill identity, `status: planning`, `work_item_level`, `parent_work_item_id`, `planning_period`, `deliverables` (all `state: planned`), `activities` (each with `produces`), and `artifacts.jira`.
-  - If the workspace uses `quarter-planning`, optionally populate epic planning fields (`lane`, `flows` with `flow`, `description`, `rung_from`, `rung_to`, `rung_reached`, `home`, `site_route`, `approval`, `request_ids` on activities; leave `budget_points` and `planned_points` to quarter planning).
-- `changes.md` (optional; create when preparing a PR or tracking workspace edits): Summary, Deliverables Index, per-activity sections (Deliverable, Decision, Files Created/Modified/Deleted), Release Notes. Set `artifacts.changes: "./changes.md"`.
+- `progress.yaml` (required) from [assets/templates/progress.yaml](../assets/templates/progress.yaml):
+  - Set `schema_version: 4`, identity, `status: planning`, `work_item_level`, `ongoing`, `parent_work_item_id`, `planning_period`, `deliverables` (all `state: planned`), `activities` (each with `produces`), and populated `artifacts.*` (`scope`, `discovery`, `inputs`, `decisions`, `plan`, `jira`).
+  - If the workspace uses `quarter-planning`, optionally populate epic planning fields (`lane`, `flows`, `home`, `site_route`, `approval`, `request_ids` on activities; leave `budget_points` and `planned_points` to quarter planning).
+- `plan.md` (optional; write when you want a human-readable view of `progress.yaml`, dependency graphs, risks or rollback notes): Work Type, Level/Ongoing, Analysis Summary, Product Breakdown table, Product Flow, composed Definition of Done, Activity Graph and Activities, Risks and Mitigations, Verification and Rollback. Set `artifacts.plan: "./plan.md"` when created.
+- `changes.md` (optional; useful for PR descriptions or release notes): Summary, Deliverables Index, per-activity file changes. Set `artifacts.changes: "./changes.md"` when created.
 
 ## 6. Present for approval
 
-Show Work Item ID/title/type/location/JIRA/branch, Summary, Products (with approvers and product flow), Definition of Done, Activity Graph, Activities (each with Produces and dependencies), and Documents Created. Ask for approval before moving to Phase 4.
+Show Work Item ID/title/type/shape/location/JIRA/branch, Summary, Products (with approvers and product flow), Definition of Done, Activity Graph, Activities (each with Produces and dependencies), and Documents Created. Ask for approval before moving to Phase 3.

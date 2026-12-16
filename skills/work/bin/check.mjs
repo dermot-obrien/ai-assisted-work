@@ -16,7 +16,7 @@
  *
  */
 
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -125,6 +125,36 @@ if (!existsSync(configFile)) {
   }
   if (cfg.mode && !["local-fs", "cloud"].includes(cfg.mode)) {
     problems.push(`.aaw-config.yaml: mode ${cfg.mode} is not local-fs or cloud.`);
+  }
+
+  // Evergreen hygiene (read-only warnings only; never fails exit code):
+  // surface active work items behind schema_version 4, with legacy files, or with many completed activities.
+  const CURRENT_SCHEMA = 4;
+  const COMPACT_THRESHOLD = 15;
+  const itemsDir = expand(cfg.work_items_path || "./change/work-items/");
+  if (existsSync(itemsDir) && statSync(itemsDir).isDirectory()) {
+    for (const entry of readdirSync(itemsDir, { withFileTypes: true })) {
+      if (!entry.isDirectory() || !/^WI-\d+/i.test(entry.name)) continue;
+      const wiDir = path.join(itemsDir, entry.name);
+      const progPath = path.join(wiDir, "progress.yaml");
+      if (!existsSync(progPath)) continue;
+      const text = readFileSync(progPath, "utf8");
+      const meta = topLevel(text);
+      if (meta.status === "done" || meta.status === "abandoned") continue;
+      const sv = Number(meta.schema_version || 1);
+      const legacyFiles = ["scope-ai.md", "research.md"].filter((f) => existsSync(path.join(wiDir, f)));
+      if (sv < CURRENT_SCHEMA || legacyFiles.length) {
+        const why = [
+          sv < CURRENT_SCHEMA ? `schema_version ${sv} (< ${CURRENT_SCHEMA})` : null,
+          legacyFiles.length ? `legacy ${legacyFiles.join(", ")}` : null,
+        ].filter(Boolean).join("; ");
+        warnings.push(`${entry.name}: ${why}; /work progress will offer an upgrade via references/migrate.md.`);
+      }
+      const completedActivities = (text.match(/^\s{2,4}status:\s*completed\b/gm) || []).length;
+      if (completedActivities > COMPACT_THRESHOLD) {
+        warnings.push(`${entry.name}: ${completedActivities} completed activities in progress.yaml; consider compacting older entries to history.yaml.`);
+      }
+    }
   }
 }
 

@@ -7,6 +7,15 @@ Adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
+### Added
+- Marketplace manifests at the repository root, validated against `bundle.json` in `scripts/validate-bundle.mjs` with zero bytes added to installed skills: `plugin.json` (Agent Plugins 1.0 for Copilot, Cursor and Codex) and `.claude-plugin/marketplace.json` (Claude Code marketplace).
+- work 3.4.0 (`schema_version: 4`, `work-ontology@1.1.0`):
+  - Single living `scope.md` absorbing `scope-ai.md`, making `scope.md` + `progress.yaml` the universal two-file core and `plan.md` optional across all flows.
+  - `inputs/` folder for raw external files and `discovery.md` (replacing `research.md`), with `/work start` processing inputs and discovery before finalising scope and plan.
+  - Ongoing epics (`ongoing: true` and `idle` resting status) without a forced 3-month split, narrowed stale checks (only flagging dropped `in_progress` work), `history.yaml` compaction for long-lived epics, and optional `archive/` support for closed items.
+  - Evergreen on-demand migration guide (`references/migrate.md`) triggered only when editing work items below `schema_version: 4` or with legacy files; older versions stay valid in `schemas/work.schema.json`.
+  - Evergreen tooling guardrails: `bin/check.mjs` warns on active work items behind `schema_version: 4` or needing compaction; `bin/skills.mjs` runs declared post-install checks on `install` and `sync` (`--no-check` to skip); `scripts/validate-skills.mjs` reports total prompt/asset tokens and warns above soft context-budget thresholds.
+
 ### Changed
 - work 3.3.0: minimised the installed skill payload so installing `work` uses minimal context. Trimmed `SKILL.md` frontmatter description (dropping legacy `aaw-*` aliases, kept in `docs/skills/work.md`) and body; consolidated 19 overlapping reference files into 9 concise flow and conditional references (`start`, `planning`, `progress`, `status`, `next`, `dispatch`, `github`, `initiative`, `recovery`); kept only 4 minimal YAML skeletons under `skills/work/assets/templates/`. Moved `work.schema.json` back to `schemas/work.schema.json` (unchanged `$id`), and moved full annotated templates, worked examples and the lock file reference into `docs/templates/`, `docs/examples/` and `docs/reference/locks.md`.
 

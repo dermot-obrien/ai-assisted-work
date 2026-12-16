@@ -1,6 +1,8 @@
 # Progress Work
 
-Execute a planned work item (intervention or change) that has `plan.md` and `progress.yaml`. Chores have no work item to progress. With no `WI-NNN` argument, list work items not `done` and work the most recent.
+Execute a planned work item (intervention or change) that has `scope.md` and `progress.yaml` (`plan.md` is optional). Chores have no work item to progress. With no `WI-NNN` argument, list active or idle work items and work the most recent.
+
+Before editing an existing work item, check `schema_version` in `progress.yaml`: if below `4` (or legacy `scope-ai.md` / `research.md` exist), read [migrate.md](migrate.md) first.
 
 ## Coordination mode
 
@@ -26,7 +28,7 @@ Never write `locks/`, `changelog.log` or the `progress.yaml` version header in `
 
 ## Execution loop
 
-### Step 0: First-time setup (when `status: planning`)
+### Step 0: First-time setup (when `status: planning` or resuming from `idle`)
 
 1. If `artifacts.jira` is null and the organisation requires a ticket, ask the user for the URL (never auto-create); proceed without if skipped.
 2. In `files` mode: if `artifacts.branch` is null, create `wi/WI-{NNN}-{kebab-name}` and record it; create `changes.md` if needed.
@@ -34,7 +36,7 @@ Never write `locks/`, `changelog.log` or the `progress.yaml` version header in `
 
 ### Step 1: Load context
 
-Resolve `work_items_path` from `.aaw-config.yaml` (default `./change/work-items/`). Read in order: `progress.yaml` (note `version` and `deliverables` quality criteria), `scope.md`, `scope-ai.md` (if present, holds rationale and agent rules), `plan.md`, and `notes.md`, `changes.md` or `agents.md` if present.
+Resolve `work_items_path` from `.aaw-config.yaml` (default `./change/work-items/`). Read in order: `progress.yaml` (note `version` and `deliverables` quality criteria), `scope.md`, and optional `plan.md`, `discovery.md`, `notes.md`, `changes.md` or `agents.md` only when relevant. Do not load raw files from `inputs/` unless the current task explicitly references one.
 
 ### Step 2: Find an available activity
 
@@ -61,7 +63,7 @@ Present a brief status summary showing products, activities (`âœ“` completed, `â
 
 ### Step 4: Execute tasks in order
 
-Check `produces` first: on `schema_version: 3`, an activity without `produces` is a planning defect; stop and get the plan fixed. Read the target product's `quality_criteria` (inheriting from `deliverables_register` if `type` is set).
+Check `produces` first: on `schema_version >= 3`, an activity without `produces` is a planning defect; stop and get the plan fixed. Read the target product's `quality_criteria` (inheriting from `deliverables_register` if `type` is set).
 
 For each task in sequence:
 1. Check `actor` (`agent`, `human`, `any` default):
@@ -71,9 +73,9 @@ For each task in sequence:
 3. Update `progress.yaml` after every task (never batch to the end): re-read, check `version` and lock validity, increment `version`, set task `status: completed`, `completed_by`, `completed_at`, one-line `notes`. Append to `changelog.log` if used.
 
 Per-type habits:
-- Development: commit per task or logical group (`feat(WI-NNN): A1.T1 - ...`), record `artifacts.pr`, update `changes.md`.
-- Architecture: list diagrams in `artifacts.diagrams`, record decisions in `decisions.md` or deliverables, update `changes.md`.
-- Consultancy: track research with URL and retrieval date in `artifacts.research`, interview findings in `notes.md`, update `changes.md`.
+- Development: commit per task or logical group (`feat(WI-NNN): A1.T1 - ...`), record `artifacts.pr`, update `changes.md` if used.
+- Architecture: list diagrams in `artifacts.diagrams`, record decisions in `decisions.md` or deliverables, update `changes.md` if used.
+- Consultancy: track discovery sources with URL and retrieval date in `discovery.md`, interview findings in `notes.md`, update `changes.md` if used.
 
 ### Step 5: Complete and release (order is mandatory)
 
@@ -81,11 +83,15 @@ Per-type habits:
 2. Only then delete `locks/{activity_id}.lock`.
 3. Append completion line to `changelog.log` if used.
 
-### Step 6: Continue or close
+### Step 6: Continue, rest or close
+
+Update "Where things stand" in `scope.md` whenever pausing or completing an increment so the next cold-start session picks up cleanly.
 
 - More activities available -> return to Step 2.
 - All activities complete, products not all `accepted` -> set work item `status: review` (not `done`).
-- Every product `accepted` -> set work item `status: done`.
+- Every product `accepted`:
+  - Bounded epic (`ongoing: false` or unset) -> set work item `status: done`.
+  - Ongoing epic (`ongoing: true`) -> set work item `status: idle` (resting until the next increment). If `progress.yaml` has accumulated more than 10 completed activities, compact older completed activities (and accepted deliverables no longer referenced by pending work) into `history.yaml` and set `artifacts.history: "./history.yaml"`.
 - Only human, blocked or locked activities remain -> report clearly (including Manual Tasks Report if human tasks exist) and stop.
 
-On expired locks, blockers, version conflicts, missing/malformed files or `schema_version <= 2`, read [recovery.md](recovery.md).
+On expired locks, blockers, version conflicts or missing/malformed files, read [recovery.md](recovery.md).

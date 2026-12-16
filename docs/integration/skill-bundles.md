@@ -65,7 +65,7 @@ An installer runs every installed skill's check straight after installing it, an
 
 A bundle without checks is valid but discouraged.
 
-`bin/skills.mjs` does not run the checks yet. Run them the way an installer would with `validate-bundle.mjs --run-checks`, below, or one at a time with `node .agents/skills/<skill>/bin/check.mjs` from the workspace root.
+`bin/skills.mjs` runs each installed skill's declared `check` straight after `install` and `sync` (`--no-check` skips it). You can also run checks on demand with `validate-bundle.mjs --run-checks`, below, or one at a time with `node .agents/skills/<skill>/bin/check.mjs` from the workspace root.
 
 ## Checking a bundle
 
@@ -80,7 +80,7 @@ This repository's `bundle.json` lists only the skill it holds, `work`. A skill t
 
 ## The work ontology
 
-`schemas/work.schema.json`, `pkg:generic/dermot-obrien/ai-assisted-work/work-ontology@1.0.0`, defines WorkItem, Activity, Task, Initiative, Deliverable, Stakeholder, Objective and the
+`schemas/work.schema.json`, `pkg:generic/dermot-obrien/ai-assisted-work/work-ontology@1.1.0`, defines WorkItem, Activity, Task, Initiative, Deliverable, Stakeholder, Objective and the
 shared primitives as `progress.yaml` holds them. It is the bottom layer. The delivery layer
 (delivery-planning) and the architecture layer (AI-Assisted Architecture) reference it by
 `$ref` and extend its types with `allOf`:

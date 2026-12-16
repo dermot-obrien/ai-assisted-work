@@ -13,7 +13,7 @@ Until version 4.0.0 this repository was a framework: an `aaw` command, an instal
 
 | Skill | Version | Does |
 |-------|---------|------|
-| [`work`](docs/skills/work.md) | 3.3.0 | Work items, activities, tasks and initiatives in plain files: [`/work start`](docs/skills/work.md#start-work-start) triages and plans, [`/work progress`](docs/skills/work.md#progress-work-progress) executes under a lock, [`/work status`](docs/skills/work.md#status-work-status), [`/work next`](docs/skills/work.md#next-work-next), [`/work initiative`](docs/skills/work.md#initiative-work-initiative), [`/work dispatch`](docs/skills/work.md#dispatch-work-dispatch) runs a plan with parallel agents through branches and pull requests ([playbook](docs/playbooks/github-parallel-delivery.md)) |
+| [`work`](docs/skills/work.md) | 3.4.0 | Work items, activities, tasks and initiatives in plain files: [`/work start`](docs/skills/work.md#start-work-start) triages, discovers and plans, [`/work progress`](docs/skills/work.md#progress-work-progress) executes under a lock, [`/work status`](docs/skills/work.md#status-work-status), [`/work next`](docs/skills/work.md#next-work-next), [`/work initiative`](docs/skills/work.md#initiative-work-initiative), [`/work dispatch`](docs/skills/work.md#dispatch-work-dispatch) runs a plan with parallel agents through branches and pull requests ([playbook](docs/playbooks/github-parallel-delivery.md)) |
 
 Skills that were first published here live in repositories of their own and are not listed in `bundle.json`: `markdown-deck` ([markdown-deck](https://github.com/dermot-obrien/markdown-deck)), `model` ([diagram-model](https://github.com/dermot-obrien/diagram-model)), `pattern`, `use-case` and `cross-reference` ([architecture-pattern](https://github.com/dermot-obrien/architecture-pattern)) and `quarter-planning` ([delivery-planning](https://github.com/dermot-obrien/delivery-planning)). A workspace declares them by repository, as below.
 
@@ -29,6 +29,8 @@ node .ai-assisted-work/bin/skills.mjs check                 # ✓ or ✗ per ins
 ```
 
 `install` reads the `bundle.json` beside the script; `--bundle <path or folder>` names another bundle. Each skill is copied to `.agents/skills/<name>`, which Codex, Cursor, Copilot, VS Code and Gemini CLI read, and linked from `.claude/skills/<name>` when `.claude/` exists, for Claude Code. `.agents/skills.lock.json` records where each came from; `.agents/.skill-sources/` holds the clones and belongs in `.gitignore`.
+
+The repository also ships root marketplace adapters generated from `bundle.json`: [`plugin.json`](plugin.json) (Agent Plugins 1.0 for Copilot, Cursor and Codex) and [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) (Claude Code marketplace), and conforms to `skills.sh` discovery (`skills/work/SKILL.md`).
 
 A workspace that installs the same skills every session declares them in a committed `.agents/skills.json`:
 
