@@ -11,6 +11,7 @@ Adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - work 3.4.1: an epic is a bounded bet on an outcome and may span planning periods. Each period commits a slice of it sized to land in that period, and `planning_period` names the period of the current slice. The three-month limit on an epic is removed from the schema's description, the concepts page, the README, the templates and the examples.
 
 ### Added
+- work 3.7.0: a deliverable may name the building block, service or context it changes with optional `element_ref`, a string. The schema, the progress template, the planning flow and the concepts page carry it.
 - work 3.6.0: an initiative may carry its vision and its priority as optional strings, `vision` and `priority`. The schema, the initiative templates, the initiative flow and the concepts page carry them.
 - work 3.5.0: a Key Result may cite the outcome measure it reads with `measure_ref`, for when another system owns the measures, such as an architecture continuum's outcome measures (`OC-NNN-Mn`). Optional and context-free; the schema, the objective template and the concepts page carry it.
 - Marketplace manifests at the repository root, validated against `bundle.json` in `scripts/validate-bundle.mjs` with zero bytes added to installed skills: `plugin.json` (Agent Plugins 1.0 for Copilot, Cursor and Codex) and `.claude-plugin/marketplace.json` (Claude Code marketplace).
