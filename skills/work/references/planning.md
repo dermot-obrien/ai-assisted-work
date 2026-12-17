@@ -18,7 +18,7 @@ Check `deliverables_register` in `.aaw-config.yaml`:
 - Configured (plain path or map with `path`, `id_column`, optional `standard_only` gate, and `columns` mapping): pick each product's `type` from the register (honouring `standard_only` if set). Inherit quality criteria, quality method, approver, base `points`, `governance_forum` and `system_of_record`; override on the product only where genuinely different, stating why (always set `points_override_reason` when overriding `points`). If no type fits, ask rather than inventing an id.
 
 Product fields:
-- `id`: `WI-NNN-D{N}`, `type`, `name`, `why_needed`, `depends_on` (deliverable ids on this WI), `quality_criteria`, `approver`, `path`, `files_changed`
+- `id`: `WI-NNN-D{N}`, `type`, `name`, `element_ref` (optional string naming the building block, service or context this product changes), `why_needed`, `depends_on` (deliverable ids on this WI), `quality_criteria`, `approver`, `path`, `files_changed`
 - `state`: `planned | drafted | in_review | accepted` (tracks the product)
 - `approval`: `draft | sized | validated | approved` (tracks the planning record; keep distinct from `state`)
 - Optional capacity fields: `owner`, `points`, `points_override_reason`, `actual_points`
