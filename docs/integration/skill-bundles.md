@@ -80,7 +80,7 @@ This repository's `bundle.json` lists only the skill it holds, `work`. A skill t
 
 ## The work ontology
 
-`schemas/work.schema.json`, `pkg:generic/dermot-obrien/ai-assisted-work/work-ontology@1.1.0`, defines WorkItem, Activity, Task, Initiative, Deliverable, Stakeholder, Objective and the
+`schemas/work.schema.json`, `pkg:generic/dermot-obrien/ai-assisted-work/work-ontology@1.1.0`, defines WorkItem, Activity, Task, Initiative, Deliverable, Stakeholder, Objective, Cadence and the
 shared primitives as `progress.yaml` holds them. It is the bottom layer. The delivery layer
 (delivery-planning) and the architecture layer (AI-Assisted Architecture) reference it by
 `$ref` and extend its types with `allOf`:
@@ -96,6 +96,7 @@ shared primitives as `progress.yaml` holds them. It is the bottom layer. The del
 - WorkType is open: `development`, `architecture`, `consultancy` and `mixed` stay valid, a
   layer contributes `<prefix>:<value>`, and a workspace `x-<value>`.
 - From `schema_version: 3`, every activity names the deliverable it `produces`.
+- An epic may record optional `platform` (`PL-NNN`), `context_ids` (short ids), `changes_published_language` and `evidence_control_ids` (`C-NNN`). An activity may carry optional `capability` (`CAP-NNN`), `architecture_building_block` (`ABB-NNN`), `solution_building_block` (`SBB-NNN`), `enforcement_control_ids` and `control_ids`. A cadence may cite `measure_ids` (`OC-NNN-Mn`), list `evidence_due` and record `capacity_held_back`. Every field is optional, and a catalogue need not exist.
 - Objects are open, so a higher layer's fields validate against the work layer.
 
 The schema stays at `schemas/work.schema.json` outside the installed skill so installing `work` does not copy unused schema bytes into agent workspaces; the identifier is unchanged, so a layer that references it by `$id` needs no change.

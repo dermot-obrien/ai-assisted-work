@@ -81,6 +81,14 @@ planning_period: null         # The period the epic's current slice is committed
 advances_kr_ids: []           # Optional OKR layer: the KR-NNN Key Results this work item
                               # advances. Empty unless the workspace runs objectives; see
                               # the objective and cadence templates in aaw-start-initiative.
+platform: null                # Optional, epic. The platform as PL-NNN, for reporting.
+                              # Work items are otherwise unchanged. A catalogue need not exist.
+context_ids: []               # Optional, epic. Short ids of the bounded contexts its flows
+                              # change. A catalogue need not exist.
+changes_published_language: null  # Optional, epic. True when it changes a language another
+                              # team has published.
+evidence_control_ids: []      # Optional, epic. The control ids, C-NNN, it must evidence.
+                              # A catalogue need not exist.
 
 # === QUARTER PLANNING (optional, epic-only) ===
 # Read by the quarter-planning skill, where the workspace binds `workItemsDir`, for an
@@ -208,6 +216,12 @@ activities:
                                # activity contributes to. An activity that produces
                                # nothing is invalid - split it, fold it into another,
                                # or name the product it was really for.
+    capability: null           # Optional. The capability, CAP-NNN, this activity carries.
+    architecture_building_block: null  # Optional. The architecture building block, ABB-NNN.
+    solution_building_block: null      # Optional. The solution building block, SBB-NNN.
+    enforcement_control_ids: []  # Optional. C-NNN of the enforcement point it builds.
+    control_ids: []            # Optional. C-NNN this activity changes.
+                               # A catalogue need not exist for any of these.
     request_ids: []            # Optional feature-request layer: the requests (e.g. FRQ-004)
                                # this story builds part of. A request is assigned to its
                                # epic in the workspace's request register first; stories

@@ -3,8 +3,11 @@ kind: week                    # week | sprint | iteration | pi
 start: null
 end: null
 goal: ""
+measure_ids: []               # OC-NNN-Mn the goal may cite
 advances_kr_ids: []
 pulls_activity_ids: []
+evidence_due: []              # C-NNN evidence due
+capacity_held_back: null      # capacity held back, in the organisation's own words
 status: planned               # planned | active | done
 outcome: null                 # achieved | partial | no
 notes: null

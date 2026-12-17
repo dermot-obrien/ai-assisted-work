@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "ai-assisted-work",
-  "version": "3.7.0",
+  "version": "3.8.0",
   "description": "AI-Assisted Work: standalone work Agent Skill for work items, activities, tasks and initiatives in plain files.",
   "author": {
     "name": "Dermot O'Brien"

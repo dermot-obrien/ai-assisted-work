@@ -46,6 +46,46 @@
     "NullableString": {
       "type": ["string", "null"]
     },
+    "PlatformId": {
+      "description": "A platform id, PL-NNN, recorded for reporting. A catalogue need not exist.",
+      "type": "string",
+      "pattern": "^PL-[0-9]+$"
+    },
+    "ControlId": {
+      "description": "A control id, C-NNN. A catalogue need not exist.",
+      "type": "string",
+      "pattern": "^C-[0-9]+$"
+    },
+    "OutcomeMeasureId": {
+      "description": "An outcome measure id, OC-NNN-Mn. A catalogue need not exist.",
+      "type": "string",
+      "pattern": "^OC-[0-9]+-M[0-9]+$"
+    },
+    "CapabilityId": {
+      "description": "A capability id, CAP-NNN. A catalogue need not exist.",
+      "type": "string",
+      "pattern": "^CAP-[0-9]+$"
+    },
+    "ArchitectureBuildingBlockId": {
+      "description": "An architecture building block id, ABB-NNN. A catalogue need not exist.",
+      "type": "string",
+      "pattern": "^ABB-[0-9]+$"
+    },
+    "SolutionBuildingBlockId": {
+      "description": "A solution building block id, SBB-NNN. A catalogue need not exist.",
+      "type": "string",
+      "pattern": "^SBB-[0-9]+$"
+    },
+    "ShortId": {
+      "description": "A short id: a letter, then up to 31 letters, digits or hyphens. A catalogue need not exist.",
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9-]{0,31}$"
+    },
+    "CadenceId": {
+      "description": "A cadence id, such as SP-001.",
+      "type": "string",
+      "pattern": "^SP-[0-9]+$"
+    },
     "ExternalReference": {
       "description": "A reference to a record held in another system, such as a tracker key. The system is named, never assumed.",
       "type": "object",
@@ -210,6 +250,28 @@
           "description": "With coordination through GitHub: the activity's pull request URL. Its claim branch is always wi/<activity id>.",
           "$ref": "#/$defs/NullableString"
         },
+        "capability": {
+          "description": "The capability, CAP-NNN, this activity carries. Optional. A catalogue need not exist.",
+          "anyOf": [{ "$ref": "#/$defs/CapabilityId" }, { "type": "null" }]
+        },
+        "architecture_building_block": {
+          "description": "The architecture building block, ABB-NNN, this activity carries. Optional. A catalogue need not exist.",
+          "anyOf": [{ "$ref": "#/$defs/ArchitectureBuildingBlockId" }, { "type": "null" }]
+        },
+        "solution_building_block": {
+          "description": "The solution building block, SBB-NNN, this activity carries. Optional. A catalogue need not exist.",
+          "anyOf": [{ "$ref": "#/$defs/SolutionBuildingBlockId" }, { "type": "null" }]
+        },
+        "enforcement_control_ids": {
+          "description": "The control ids, C-NNN, of the enforcement point this activity builds. Optional. A catalogue need not exist.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/ControlId" }
+        },
+        "control_ids": {
+          "description": "The control ids, C-NNN, this activity changes. Optional. A catalogue need not exist.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/ControlId" }
+        },
         "tasks": { "type": "array", "items": { "$ref": "#/$defs/Task" } }
       }
     },
@@ -315,6 +377,24 @@
           "type": "array",
           "items": { "type": "string" }
         },
+        "platform": {
+          "description": "An epic may record its platform as PL-NNN, for reporting. Optional. Work items are otherwise unchanged. A catalogue need not exist.",
+          "anyOf": [{ "$ref": "#/$defs/PlatformId" }, { "type": "null" }]
+        },
+        "context_ids": {
+          "description": "The short ids of the bounded contexts this epic's flows change. Optional. A catalogue need not exist.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/ShortId" }
+        },
+        "changes_published_language": {
+          "description": "True when this epic changes a language another team has published. Optional.",
+          "anyOf": [{ "type": "boolean" }, { "type": "null" }]
+        },
+        "evidence_control_ids": {
+          "description": "The control ids, C-NNN, this epic must evidence. Optional. A catalogue need not exist.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/ControlId" }
+        },
         "created": { "$ref": "#/$defs/Timestamp" },
         "updated": { "$ref": "#/$defs/Timestamp" },
         "deliverables": {
@@ -417,6 +497,42 @@
         "status": { "$ref": "#/$defs/ObjectiveStatus" },
         "key_results": { "type": "array", "items": { "$ref": "#/$defs/KeyResult" } },
         "advanced_by_work_item_ids": { "type": "array", "items": { "type": "string" } },
+        "notes": { "$ref": "#/$defs/Notes" }
+      }
+    },
+    "Cadence": {
+      "description": "An optional time-box, SP-NNN, such as a sprint. It carries a goal. The fields added here stay optional, and a catalogue need not exist.",
+      "type": "object",
+      "required": ["cadence_id"],
+      "properties": {
+        "cadence_id": { "$ref": "#/$defs/CadenceId" },
+        "kind": {
+          "description": "The shape of the time-box.",
+          "enum": ["week", "sprint", "iteration", "pi"]
+        },
+        "start": { "$ref": "#/$defs/NullableString" },
+        "end": { "$ref": "#/$defs/NullableString" },
+        "goal": { "type": "string" },
+        "measure_ids": {
+          "description": "Outcome measure ids, OC-NNN-Mn, this cadence's goal may cite. Optional. A catalogue need not exist.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/OutcomeMeasureId" }
+        },
+        "advances_kr_ids": { "type": "array", "items": { "type": "string" } },
+        "pulls_activity_ids": { "type": "array", "items": { "type": "string" } },
+        "evidence_due": {
+          "description": "The evidence due this cadence, as control ids, C-NNN. Optional. A catalogue need not exist.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/ControlId" }
+        },
+        "capacity_held_back": {
+          "description": "Capacity held back this cadence, in the organisation's own words. Optional. A budget check belongs in delivery-planning.",
+          "$ref": "#/$defs/NullableString"
+        },
+        "status": { "enum": ["planned", "active", "done"] },
+        "outcome": {
+          "anyOf": [{ "enum": ["achieved", "partial", "no"] }, { "type": "null" }]
+        },
         "notes": { "$ref": "#/$defs/Notes" }
       }
     }

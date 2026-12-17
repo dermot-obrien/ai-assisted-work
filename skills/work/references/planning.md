@@ -36,11 +36,15 @@ For each product, ask what must happen for it to exist:
 - Derive activity `depends_on` from the product flow: if D2 depends on D1, activities producing D2 depend on those producing D1. Where the two graphs disagree, the product flow wins.
 - Group sequential tasks into one activity (1 to 5 atomic tasks, no cross-activity task dependencies); separate independent work into parallel activities.
 - Set `actor` (`agent | human | any`) on tasks and activities.
+- An activity changes one context where it can. That is guidance, not a schema constraint.
+- Optional fields, all omitable. Record the ids as written. A catalogue need not exist.
+  - On an epic: `platform` (`PL-NNN`, for reporting; work items are otherwise unchanged), `context_ids` (short ids of the bounded contexts its flows change), `changes_published_language` (true when it changes a language another team has published), `evidence_control_ids` (the `C-NNN` it must evidence).
+  - On an activity: `capability` (`CAP-NNN`), `architecture_building_block` (`ABB-NNN`), `solution_building_block` (`SBB-NNN`), `enforcement_control_ids` (the control ids of the enforcement point it builds), `control_ids` (the control ids it changes).
 
 ## 5. Write progress.yaml (and optional plan.md / changes.md)
 
 - `progress.yaml` (required) from [assets/templates/progress.yaml](../assets/templates/progress.yaml):
-  - Set `schema_version: 4`, identity, `status: planning`, `work_item_level`, `ongoing`, `parent_work_item_id`, `planning_period`, `deliverables` (all `state: planned`), `activities` (each with `produces`), and populated `artifacts.*` (`scope`, `discovery`, `inputs`, `decisions`, `plan`, `jira`).
+  - Set `schema_version: 4`, identity, `status: planning`, `work_item_level`, `ongoing`, `parent_work_item_id`, `planning_period`, the optional epic fields when known (`platform`, `context_ids`, `changes_published_language`, `evidence_control_ids`), `deliverables` (all `state: planned`), `activities` (each with `produces`, and the optional `capability`, `architecture_building_block`, `solution_building_block`, `enforcement_control_ids` and `control_ids` when known), and populated `artifacts.*` (`scope`, `discovery`, `inputs`, `decisions`, `plan`, `jira`).
   - If the workspace uses `quarter-planning`, optionally populate epic planning fields (`lane`, `flows`, `home`, `site_route`, `approval`, `request_ids` on activities; leave `budget_points` and `planned_points` to quarter planning).
 - `plan.md` (optional; write when you want a human-readable view of `progress.yaml`, dependency graphs, risks or rollback notes): Work Type, Level/Ongoing, Analysis Summary, Product Breakdown table, Product Flow, composed Definition of Done, Activity Graph and Activities, Risks and Mitigations, Verification and Rollback. Set `artifacts.plan: "./plan.md"` when created.
 - `changes.md` (optional; useful for PR descriptions or release notes): Summary, Deliverables Index, per-activity file changes. Set `artifacts.changes: "./changes.md"` when created.

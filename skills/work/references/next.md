@@ -28,6 +28,7 @@ Include:
 - `Next Task: {task_id}`
 - Work Item (`WI-NNN`, title, `work_item_level`, ongoing/bounded), Activity (`id`, title), `Produces` (`WI-NNN-D{N}`, product name and `state`), Task title, `Actor`
 - Context (task notes, plus a concise summary from `scope.md`, optional `plan.md` if present, and the product's `quality_criteria` if the task entry is thin; do not dump whole files or raw `inputs/`)
+- When set: the epic's platform, context ids, published-language flag and evidence control ids, and the activity's capability, architecture building block, solution building block, enforcement control ids and control ids
 - Dependencies (each `depends_on` activity with status) and remaining pending tasks in the same activity
 
 If an activity lacks `produces` on a `schema_version >= 3` work item, report it as a planning defect rather than working around it.
