@@ -1,6 +1,6 @@
 # work
 
-Work items, activities, tasks and initiatives held in plain files: triage, scope, plan, execute, report. One skill with six flows; until version 3.0.0 the first five were five skills (`aaw-start-work`, `aaw-progress-work`, `aaw-work-status`, `aaw-next-task`, `aaw-start-initiative`). Source: [skills/work/](../../skills/work/SKILL.md).
+Work items, activities, tasks and initiatives held in plain files: triage, scope, plan, execute, report. One skill with seven flows; until version 3.0.0 the first five were five skills (`aaw-start-work`, `aaw-progress-work`, `aaw-work-status`, `aaw-next-task`, `aaw-start-initiative`). Source: [skills/work/](../../skills/work/SKILL.md).
 
 | Flow | Was |
 |---|---|
@@ -10,6 +10,7 @@ Work items, activities, tasks and initiatives held in plain files: triage, scope
 | [`/work next`](#next-work-next) | `aaw-next-task` |
 | [`/work initiative`](#initiative-work-initiative) | `aaw-start-initiative` |
 | [`/work dispatch`](#dispatch-work-dispatch) | new in 3.2.0 |
+| [`/work flow`](#flow-work-flow) | new in 3.9.0 |
 
 ## Start: `/work start`
 
@@ -333,6 +334,36 @@ merges. See [claim.mjs](../reference/commands.md#claimmjs) and
 
 - [Playbook: parallel delivery through GitHub](../playbooks/github-parallel-delivery.md)
 - [/work progress](#progress-work-progress), which each worker runs
+
+## Flow: `/work flow`
+
+New in 3.9.0.
+
+Read flow measures from the work records: how much work finishes in a period, how long an epic takes, how much is open now, what kind of work it is, and what is waiting. It reads and reports; it never writes. Source: [skills/work/references/flow.md](../../skills/work/references/flow.md).
+
+### Use it when
+
+You want to see where work waits or how fast it moves:
+
+```
+/work flow
+/work flow IN-003 2027-Q1
+/work flow WI-017 SP-012
+```
+
+The scope is every work item, an initiative or one work item. The period is a quarter, a month, a cadence or two dates, and the last 90 days when none is given.
+
+### What it reports
+
+| Measure | Read as |
+|---|---|
+| Flow velocity | Activities completed and epics done in the period |
+| Flow time | Days from an epic's `created` to its latest activity's `completed_at`, median and longest |
+| Flow load | Epics and activities open now |
+| Flow distribution | Completed activities by the epic's `type`, and by `capability` and `platform` where set |
+| Waiting now | Blocked and awaiting-human work, and open blockers |
+
+It also names what the records cannot measure: flow efficiency and an activity's own flow time, because the records hold no start or wait times; delivery performance, which the pipeline holds; and outcome measures, which are owned where the outcomes are. A record missing a field a measure needs is listed with the field to set.
 
 ## Initiative: `/work initiative`
 

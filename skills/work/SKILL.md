@@ -1,11 +1,11 @@
 ---
 name: work
-description: "Manage work items, activities, tasks and initiatives in plain files. Use for /work start (triage, discover, scope and plan a WI), /work progress (execute under a lock or claim), /work status (in-flight, resting, blocked or stale work), /work next (next ready task), /work dispatch (parallel agents via GitHub), or /work initiative (group WIs under a goal)."
+description: "Manage work items, activities, tasks and initiatives in plain files. Use for /work start (triage, discover, scope and plan a WI), /work progress (execute under a lock or claim), /work status (in-flight, resting, blocked or stale work), /work flow (flow velocity, time, load and distribution from the records), /work next (next ready task), /work dispatch (parallel agents via GitHub), or /work initiative (group WIs under a goal)."
 license: CC-BY-4.0
 compatibility: "Reads optional .aaw-config.yaml at the workspace root; falls back to defaults. bin/check.mjs and bin/claim.mjs need Node.js 18+."
 metadata:
   author: dermot-obrien
-  version: "3.8.0"
+  version: "3.9.0"
 ---
 
 # Work
@@ -21,6 +21,7 @@ Read the flow reference before acting, and load secondary references only when t
 | `/work start <request>`, start, scope, triage or plan work | Triage; for change or intervention, process inputs/discovery, finalise scope and plan | [references/start.md](references/start.md) |
 | `/work progress [WI-NNN]`, continue, execute or resume a WI | Claim and execute activities in order under a lock or remote claim | [references/progress.md](references/progress.md) |
 | `/work status [WI-NNN \| IN-NNN]`, in-flight, idle, blocked or stale work | Read-only status of products, activities, locks and stale items | [references/status.md](references/status.md) |
+| `/work flow [IN-NNN \| WI-NNN] [period]`, flow measures, how work is flowing, throughput or cycle time | Read-only flow velocity, flow time, flow load and distribution, read from the work records, with what they cannot measure | [references/flow.md](references/flow.md) |
 | `/work next [WI-NNN]`, what is next or ready to pick up | Read-only presentation of the next eligible task with context | [references/next.md](references/next.md) |
 | `/work dispatch WI-NNN [workers]`, fan out or run in parallel | Publish plan, mirror issues if configured, launch and refill workers | [references/dispatch.md](references/dispatch.md) |
 | `/work initiative <goal>`, group work items or open `IN-NNN` | Create a lightweight initiative and register member work items | [references/initiative.md](references/initiative.md) |
