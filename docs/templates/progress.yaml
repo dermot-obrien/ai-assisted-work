@@ -136,6 +136,8 @@ deliverables:
                                # register, e.g. DLV-012. Null when no register is
                                # configured, or when this product has no standard type.
     name: "{What will exist at the end}"
+    element_ref: null          # Optional string. The building block, service or context
+                               # this product changes, named with that element's own id.
     why_needed: "{Why this work item cannot be done without it}"
     depends_on: []             # Deliverable IDs on THIS work item that must exist first
     quality_criteria: |        # How a reviewer decides this is good enough. Inherited
