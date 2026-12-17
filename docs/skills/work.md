@@ -365,6 +365,8 @@ The scope is every work item, an initiative or one work item. The period is a qu
 
 It also names what the records cannot measure: flow efficiency and an activity's own flow time, because the records hold no start or wait times; delivery performance, which the pipeline holds; and outcome measures, which are owned where the outcomes are. A record missing a field a measure needs is listed with the field to set.
 
+With `coordination: github`, it reads the records from the base branch, because that is the canonical state, and takes flow load and waiting from base combined with the claim branches and the activity pull requests.
+
 ## Initiative: `/work initiative`
 
 Was `aaw-start-initiative`.

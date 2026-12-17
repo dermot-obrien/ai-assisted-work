@@ -28,6 +28,12 @@ Read each work item's `progress.yaml` and, where `artifacts.history` names one, 
 
 Flow load and waiting are read now, not for a past period, because the files keep a status and not its history. Say so when the period ends before today.
 
+## With `coordination: github`
+
+Workers on separate branches change `progress.yaml` on their own branches, and canonical state is what has merged onto base ([github.md](github.md)). So run `git fetch` and read each `progress.yaml` and `history.yaml` from the base branch, not from the checkout, for every measure. An activity branch's copy can count unmerged work as completed and miss work that other workers merged.
+
+For flow load and waiting now, combine base with the claims and the pull requests as [github.md](github.md#reading-state) reads them: run `node <skill-dir>/bin/claim.mjs list WI-NNN --json`, and inspect activity pull requests where GitHub access allows. An activity `pending` on base with a live claim counts as in progress, and one with a pull request ready for review counts as in review. Say in the report that load and waiting combine base with claims and pull requests, and name any work item whose pull requests could not be read.
+
 ## What is not measured
 
 - Flow efficiency, the share of flow time spent working rather than waiting. The records do not hold when an activity started, waited or resumed, so it cannot be read. Report waiting now in its place, and name the gap.
