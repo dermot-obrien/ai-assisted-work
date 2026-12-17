@@ -833,5 +833,6 @@ If scope changes after work has started:
 - the `/work progress` skill - Executing work items (Implementation phase)
 - the `/work status` skill - Checking work item and initiative status
 - the `/work next` skill - Identifying the next task to work on
+- the `/work flow` skill - Reading flow velocity, flow time, flow load and distribution from the work records
 - [architecture-work.md](architecture-work.md) - **Architecture work type guidance** (deliverables, diagrams, ADRs)
 - `skills/<name>/assets/templates/` - template files, bundled with the skill that writes them
