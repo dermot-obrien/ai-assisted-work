@@ -91,7 +91,8 @@ shared primitives as `progress.yaml` holds them. It is the bottom layer. The del
 ```
 
 - A Deliverable is what a work item produces. A product, registered so consumers can use it
-  and raise feature requests against it, belongs to the delivery layer.
+  and raise feature requests against it, belongs to the delivery layer. A deliverable may
+  name the building block, service or context it changes with `element_ref`, an optional string.
 - WorkType is open: `development`, `architecture`, `consultancy` and `mixed` stay valid, a
   layer contributes `<prefix>:<value>`, and a workspace `x-<value>`.
 - From `schema_version: 3`, every activity names the deliverable it `produces`.

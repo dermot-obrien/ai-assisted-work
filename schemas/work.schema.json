@@ -136,6 +136,10 @@
           "$ref": "#/$defs/NullableString"
         },
         "name": { "type": "string", "minLength": 1 },
+        "element_ref": {
+          "description": "The building block, service or context this deliverable changes, named with that element's own identifier. Optional string.",
+          "$ref": "#/$defs/NullableString"
+        },
         "why_needed": { "$ref": "#/$defs/NullableString" },
         "depends_on": {
           "description": "Deliverables on the same work item that must exist first: the product flow.",

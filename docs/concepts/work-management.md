@@ -299,6 +299,8 @@ a branch + a changelog line); a **change** creates a light `progress.yaml` + bri
 
 Even a "decision to do nothing" is a deliverable - document the analysis and rationale. Deliverables are tracked at the activity level, not individual tasks.
 
+A deliverable may name the building block, service or context it changes with `element_ref`, an optional string. The value is that element's own identifier.
+
 **Deliverable ID Convention:**
 
 | Entity | Format | Example |
