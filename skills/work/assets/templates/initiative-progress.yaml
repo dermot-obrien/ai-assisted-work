@@ -1,5 +1,7 @@
 initiative_id: IN-NNN
 title: "{Initiative title}"
+vision: null                  # future state this initiative is working towards
+priority: null                # where it stands against other work
 status: proposed              # proposed | active | on_hold | completed | done | cancelled
 owner: null
 created: "{ISO-8601}"
