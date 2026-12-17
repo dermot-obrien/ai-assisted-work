@@ -363,7 +363,7 @@ spans several planning periods, not an initiative, and the skill says so rather 
    | File | Holds |
    |------|-------|
    | `scope.md` | The goal, success criteria, horizon, the work items table, why it exists, scope boundaries |
-   | `progress.yaml` | `initiative_id`, `title`, `status: proposed`, owner, dates, `work_items`, optional `root_work_item` |
+   | `progress.yaml` | `initiative_id`, `title`, `status: proposed`, owner, dates, `work_items`, optional `vision` and `priority`, optional `root_work_item` |
 
 3. Registration. For each existing work item named, it sets `initiative_id` in that work
    item's own `progress.yaml`, which is the source of truth, and adds it to the initiative's
