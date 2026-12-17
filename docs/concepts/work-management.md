@@ -32,6 +32,8 @@ So: an **Initiative** (multi-quarter) ladders to several Objectives; an **Epic**
 
 This layer is optional and additive: work items function with or without it, and it carries no domain or tenant vocabulary (a host context maps its own Strategic Themes, value areas, etc. onto Objectives/KRs). Records live alongside work items, e.g. `objectives/OBJ-NNN/`. Templates ship with the `work` skill, at `skills/work/assets/templates/objective-progress.yaml` and `cadence.yaml`, beside the initiative templates, because an Objective is a strategic container like an Initiative.
 
+The sprint cadence already exists as an optional `SP-NNN`. It stays optional. Its goal may cite outcome measure ids `OC-NNN-Mn` in `measure_ids`. A cadence may list the evidence due, as control ids `C-NNN`, in `evidence_due`, and may record capacity held back in `capacity_held_back`. A budget check belongs in delivery-planning. A catalogue need not exist.
+
 ## Work Items
 
 A **work item** is a bounded unit of work with a clear outcome or deliverable. A work item has the following characteristics:
@@ -160,6 +162,10 @@ Work items can be progressed in parallel by assigning, locking and progressing a
 ### Activities
 
 An **activity** is the unit of work assignment. A worker claims and locks an activity and works through its tasks sequentially.
+
+An activity changes one context where it can. That is guidance, not a schema constraint.
+
+An epic may record its platform as `platform`, a `PL-NNN`, for reporting. Work items are otherwise unchanged. An epic may list the bounded contexts its flows change in `context_ids`, as short ids, and may set `changes_published_language` to flag that it changes a language another team has published. An epic may list the control ids it must evidence in `evidence_control_ids`, each a `C-NNN`. An activity may list the control ids of the enforcement point it builds in `enforcement_control_ids`. An activity may carry the capability `CAP-NNN` in `capability`, the architecture building block `ABB-NNN` in `architecture_building_block`, the solution building block `SBB-NNN` in `solution_building_block`, and the control ids it changes in `control_ids`. Every one of these fields is optional. A catalogue need not exist.
 
 - Tasks within an activity are done in order
 - Tasks have no dependencies outside their activity
