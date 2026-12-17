@@ -8,7 +8,7 @@ Read-only. Never write to `progress.yaml`, never claim an activity, never clear 
 |---|---|
 | none | Active and `idle` work items under `work_items_path` (omit `done`, `abandoned` and `archive/` unless the user asks for all/history), grouped by `initiative_id` (nest epics under `parent_work_item_id` workstreams; unlinked items under Standalone) |
 | `WI-NNN` | One work item in detail: level, bounded/ongoing, parent, status, period, dates, intent and "Where things stand" from `scope.md`, products with `state` and `approval`, definition of done (`N of M accepted`), activity progress and graph, activities/tasks with holder/completer |
-| `IN-NNN` | One initiative under `initiatives_path`: status, goal, horizon, root WI and member work items. Derive membership from each WI's `initiative_id` back-pointer (canonical); flag drift if the initiative's `work_items` cache disagrees |
+| `IN-NNN` | One initiative under `initiatives_path`: status, goal, horizon, vision and priority when set, root WI and member work items. Derive membership from each WI's `initiative_id` back-pointer (canonical); flag drift if the initiative's `work_items` cache disagrees |
 
 ## Reporting rules
 

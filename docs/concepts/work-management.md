@@ -687,6 +687,8 @@ If the config is missing, fall back to `./change/work-items/` in the artefact re
 
 An **initiative** is a strategic container that groups related Work Items toward a shared goal. Initiatives are optional — Work Items function identically with or without a parent Initiative.
 
+An initiative may carry a vision and a priority. `vision` is the future state it is working towards. `priority` is where it stands against other work, in the organisation's own words. Both are optional strings on the initiative's `progress.yaml`.
+
 ### When to Use Initiatives
 
 - When multiple Work Items share a strategic goal spanning more than a quarter
