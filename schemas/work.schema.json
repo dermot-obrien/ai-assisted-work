@@ -358,6 +358,14 @@
       "properties": {
         "initiative_id": { "$ref": "#/$defs/InitiativeId" },
         "title": { "type": "string", "minLength": 1 },
+        "vision": {
+          "description": "The future state this initiative is working towards. Optional.",
+          "$ref": "#/$defs/NullableString"
+        },
+        "priority": {
+          "description": "Where this initiative stands against other work, in the organisation's own words. Optional.",
+          "$ref": "#/$defs/NullableString"
+        },
         "status": { "$ref": "#/$defs/InitiativeStatus" },
         "owner": { "$ref": "#/$defs/NullableString" },
         "created": { "$ref": "#/$defs/Timestamp" },
