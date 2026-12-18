@@ -5,8 +5,8 @@ An initiative (`IN-NNN`) is a lightweight strategic container grouping related w
 ## Phase 1: Scoping (read-only)
 
 1. Record the user's strategic goal verbatim.
-2. Clarify: strategic goal, time horizon (in the organisation's calendar), measurable success criteria (reject vague criteria like "improve reliability"), in/out of scope, and existing work items to link.
-3. Summarise Goal, Time Horizon, Success Criteria and Work Items, and get explicit confirmation before writing files.
+2. Clarify: strategic goal, time horizon (in the organisation's calendar), measurable success criteria (reject vague criteria like "improve reliability"), in/out of scope, existing work items to link, and, when the user states them, the vision and the priority.
+3. Summarise Goal, Time Horizon, Success Criteria, Work Items and, when stated, Vision and Priority, and get explicit confirmation before writing files.
 
 ## Phase 2: Creation
 
@@ -14,7 +14,7 @@ An initiative (`IN-NNN`) is a lightweight strategic container grouping related w
 2. Scan `IN-*/` folders and assign the next zero-padded `IN-{NNN}`.
 3. Create `{initiatives_path}/IN-{NNN}-{kebab-title}/` with:
    - `scope.md`: Header (`# IN-NNN Title`), Goal (verbatim/clear strategic outcome), Success Criteria (measurable checklist), Time Horizon, Work Items table (`ID | Title | Status | Link`), Context (why it exists), Scope (In / Out).
-   - `progress.yaml` from [assets/templates/initiative-progress.yaml](../assets/templates/initiative-progress.yaml): set `initiative_id`, `title`, `status: proposed`, `owner`, `created`/`updated` (ISO-8601 UTC), `target_start`, `target_end`, `work_items`, and optional `root_work_item`.
+   - `progress.yaml` from [assets/templates/initiative-progress.yaml](../assets/templates/initiative-progress.yaml): set `initiative_id`, `title`, `status: proposed`, `owner`, `created`/`updated` (ISO-8601 UTC), `target_start`, `target_end`, `work_items`, optional `vision` and `priority`, and optional `root_work_item`.
 4. Register existing work items: set `initiative_id: IN-NNN` in each work item's own `progress.yaml` (canonical source of truth), then mirror in the initiative's `work_items` array (convenience cache; back-pointer always wins on drift).
 5. Present the created initiative, location, registered WIs and next step (`/work start` with `initiative_id: IN-NNN`).
 
@@ -24,3 +24,4 @@ Orthogonal to the work hierarchy: Objectives (`OBJ-NNN`, quarterly) hold measura
 
 - Use [assets/templates/objective-progress.yaml](../assets/templates/objective-progress.yaml) and [assets/templates/cadence.yaml](../assets/templates/cadence.yaml).
 - Record links on the work item via `advances_kr_ids` (source of truth; `advanced_by_work_item_ids` on the objective is a cache).
+- A cadence stays optional. Its goal may cite outcome measure ids (`OC-NNN-Mn`) in `measure_ids`. It may list the evidence due, as control ids (`C-NNN`), in `evidence_due`, and may record capacity held back in `capacity_held_back`. A budget check belongs in delivery-planning. A catalogue need not exist.

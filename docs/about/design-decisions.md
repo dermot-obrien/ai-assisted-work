@@ -727,6 +727,38 @@ Two details matter. A push of a commit the remote already has reports success ("
 
 ---
 
+## DD-19: Capability Tiers: Plan High, Specify Down, Escalate Up
+
+> Status: implemented in work 3.10.0. The detail is in [Capability tiers](../concepts/capability-tiers.md); the flow is `references/tiers.md` in the work skill.
+
+### Context
+
+Agents now come in clearly different capabilities and costs. A highly capable model can plan and decide; a cheaper, faster one is reliable only when nothing is left to interpret. Run everything at the top and judgement is paid for on every line; run everything at the bottom and the cheap model guesses. AAW's three levels of work (work item, activity, task) already separate planning from doing, but nothing says how much judgement each level needs, when a task is exact enough to hand down, or what an agent does when it meets a gap.
+
+### Decision
+
+- **Three numbered passes over every work item**, each started with one line, `Run /work pass <n> on WI-NNN as a <tier> worker, id <id>.`, given to one agent or to a pool. The numbers (0 plan, 1 specify, 2 execute) are set in one table. Pool agents find their work by the tier each activity waits for, and avoid each other through the existing branch claims. A `high` plan pass sets scope, products, the activity graph and a tier per task. A `medium` specify pass goes through every activity end to end, does the tasks that need judgement or are quicker to do than to specify, writes the rest out to the low standard, and hands the activity down. A `low` execute pass has one agent per activity work all its specified tasks. An 80/20 heuristic guides how far to push work down: about 80% done by the low tier, about 20% by the tiers that reason and plan. It is guidance only; nothing measures or records it.
+- **Three tiers, named by capability, never by model.** `high` plans (scope, products, activity graph, decisions, final quality checks), `medium` specifies and interprets at activity level, `low` executes exact specs. A workspace maps its current models to tiers in `.aaw-config.yaml`. Activities and tasks carry an optional `capability_tier`; untiered work behaves as today.
+- **A spec standard for the low tier.** Ordered steps, every value given or copied from a named source, the files read and written listed, and a mechanical `done_when` check (a command and its expected result). No step asks the executor to describe, summarise, decide or choose.
+- **An explicit rule for when to stop pushing down.** A task is specified for the tier below only when its spec is no more than half the output it describes, counted over every task that shares the spec (`push_down_ratio`, default 0.5). Otherwise the tier that found it does it.
+- **Escalation at every tier.** An agent stops as soon as the work needs judgement its tier does not carry, marks the task `escalated` with `escalated_to` the next tier, records the question in the work item's `escalations` list, and hands the activity up. The tier above respecifies it and sends it back down, does it, or escalates again; `high` escalates to the owner through the existing `actor: human`.
+- **Passes and escalations are claim handovers.** With `coordination: github`, `claim.mjs handover` (down after the specify pass, up to escalate) ends the holder's lease at once, and only a worker at or above the named tier may take the claim branch over, keeping the commits and the pull request. A worker that states its tier may claim only an activity whose `capability_tier` on the base branch is that tier.
+
+### Rationale
+
+- Judgement is spent once, where the plan is made, and the volume of the doing runs where it is cheapest. The 80/20 heuristic gives planners a shared sense of how far to push without spending tokens measuring it.
+- Tiers outlive models: when a model changes, one configuration line changes; when a cheaper model gets better, plans move work down and the escalation counts show whether that held.
+- A mechanical `done_when` means nobody judges a low-tier result, and a mechanical set of escalation triggers means the executor never has to judge whether to guess.
+- Escalations land in the record, so a spec that keeps failing is visible as a planning defect, and the fix goes into the spec for every task that shares it.
+
+### Consequences
+
+- The schema gains optional fields on tasks, activities and the work item, and an `escalated` status. Older files stay valid.
+- The planning, progress, next and dispatch flows learn tiers, and `/work pass` is a new flow; `claim.mjs` gains `--tier`, `handover`, `escalate`, a tier-gated `claim` and `takeover`; a new `bin/done.mjs` runs a task's `done_when`; the work check gains tier findings. The scripts read `progress.yaml` with a small YAML reader of their own, `bin/yaml-lite.mjs`, so the skill still installs with no dependencies.
+- Specs for the low tier are longer and more exact. The stop-pushing-down rule keeps that cost from exceeding the saving.
+
+---
+
 ## Decision Log
 
 | ID | Decision | Date | Status |
@@ -744,3 +776,4 @@ Two details matter. A push of a commit the remote already has reports success ("
 | DD-11 | Skill Bundles, Versioned Skill Identifiers and a Layered Ontology | 2026-09 | Accepted; manifest, checks and work module implemented |
 | DD-17 | Standalone Skills, AI-Assisted Work as a Bundle | 2026-10 | Implemented (4.0.0); framework scaffolding removed (5.0.0); `thread` repository pending |
 | DD-18 | Coordination Through GitHub: Plan in the Repository, Claims as Branches | 2026-10 | Implemented (work 3.2.0) |
+| DD-19 | Capability Tiers: Plan High, Specify Down, Escalate Up | 2026-12 | Implemented (work 3.10.0) |

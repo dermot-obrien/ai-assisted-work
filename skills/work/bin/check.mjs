@@ -9,7 +9,9 @@
  * Checks that the locations .aaw-config.yaml names resolve, or their defaults when it is absent:
  * work_items_path, initiatives_path where set, and deliverables_register where set; and that
  * coordination, issues and integration_merge hold known values, with work items inside the
- * repository when coordination is github.
+ * repository when coordination is github. With capability tiers, it also checks each open work item:
+ * a low-tier task has steps, writes and done_when, an activity is not tiered below its open tasks,
+ * and escalations are recorded and resolved (docs/concepts/capability-tiers.md).
  *
  * Exit 0: correct (warnings may be printed). Exit 1: problems, one line each.
  * Exit 2: usage or environment error. Offline and read-only.
@@ -20,6 +22,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseYaml } from "./yaml-lite.mjs";
 
 const major = Number(process.versions.node.split(".")[0]);
 if (major < 18) {
@@ -59,6 +62,72 @@ function topLevel(text) {
     out[m[1]] = v === "null" || v === "~" ? null : v;
   }
   return out;
+}
+
+const TIERS = ["low", "medium", "high"];
+const OPEN = (s) => !["completed", "skipped", "abandoned"].includes(s);
+// Words that ask the reader to judge. A low-tier step names what to do, not what to weigh.
+const JUDGEMENT = /\b(describe|summari[sz]e|decide|choose|assess|design|improve|appropriate|as needed|where relevant|if necessary)\b/i;
+
+/** Capability-tier findings for one work item's progress.yaml (DD-19). Untiered items have none. */
+function tierFindings(name, text) {
+  if (!/\b(capability_tier|escalated_to|escalations):/.test(text) && !/status:\s*escalated\b/.test(text)) return;
+  let doc;
+  try {
+    doc = parseYaml(text);
+  } catch (e) {
+    warnings.push(`${name}: progress.yaml could not be read in full (${e.message}), so its capability tiers were not checked.`);
+    return;
+  }
+  const rank = (t) => TIERS.indexOf(t);
+  const escalations = Array.isArray(doc?.escalations) ? doc.escalations : [];
+  const openFor = (id) => escalations.some((e) => e && !e.resolved_at && (e.task_id === id || (e.activity_id === id && !e.task_id)));
+  const tierOk = (where, t) => {
+    if (t === undefined || t === null || TIERS.includes(t)) return true;
+    problems.push(`${name}: ${where} capability_tier ${t} is not high, medium or low.`);
+    return false;
+  };
+  const escalated = (where, x) => {
+    if (x.status !== "escalated") {
+      if (x.escalated_to) problems.push(`${name}: ${where} is ${x.status} but keeps escalated_to.`);
+      return;
+    }
+    if (!x.escalated_to) problems.push(`${name}: ${where} is escalated without escalated_to. Name the tier it went up to.`);
+    if (!openFor(x.id) && !(x.tasks || []).some((t) => t && openFor(t.id))) {
+      problems.push(`${name}: ${where} is escalated with no open entry in escalations. Record the question there.`);
+    }
+  };
+  for (const a of Array.isArray(doc?.activities) ? doc.activities : []) {
+    if (!a || typeof a !== "object") continue;
+    tierOk(a.id, a.capability_tier);
+    escalated(a.id, a);
+    if (!OPEN(a.status) && escalations.some((e) => e && !e.resolved_at && e.activity_id === a.id)) {
+      problems.push(`${name}: ${a.id} is ${a.status} with an open escalation. Resolve the escalation first.`);
+    }
+    for (const t of Array.isArray(a.tasks) ? a.tasks : []) {
+      if (!t || typeof t !== "object" || !tierOk(t.id, t.capability_tier)) continue;
+      escalated(t.id, t);
+      if (!OPEN(t.status)) continue;
+      if (t.capability_tier && a.capability_tier && rank(a.capability_tier) < rank(t.capability_tier) && t.status !== "escalated") {
+        problems.push(`${name}: ${a.id} waits for ${a.capability_tier}, below its open ${t.capability_tier} task ${t.id}. Raise the activity's tier or respecify the task.`);
+      }
+      // A low task needs its spec once its activity waits for low, which is after the specify pass.
+      if ((t.capability_tier || a.capability_tier) !== "low" || a.capability_tier !== "low") continue;
+      const missing = ["steps", "writes", "done_when"].filter((k) => !(Array.isArray(t[k]) ? t[k].length : t[k]));
+      if (missing.length) problems.push(`${name}: ${t.id} is low tier without ${missing.join(", ")}. A low-tier task needs all three.`);
+      const vague = (Array.isArray(t.steps) ? t.steps : []).filter((s) => typeof s === "string" && JUDGEMENT.test(s));
+      if (vague.length) warnings.push(`${name}: ${t.id} has a low-tier step that asks for judgement ("${vague[0].slice(0, 60)}"). Name the action, or raise the tier.`);
+    }
+  }
+  if (doc.status === "review" && escalations.some((e) => e && !e.resolved_at)) {
+    problems.push(`${name}: in review with an open escalation. Resolve it first.`);
+  }
+  for (const e of escalations) {
+    if (!e || typeof e !== "object") continue;
+    if (TIERS.includes(e.from_tier) && TIERS.includes(e.to_tier) && rank(e.to_tier) <= rank(e.from_tier)) {
+      problems.push(`${name}: escalation ${e.id} goes from ${e.from_tier} to ${e.to_tier}, which is not up.`);
+    }
+  }
 }
 
 const configFile = path.join(root, ".aaw-config.yaml");
@@ -123,6 +192,23 @@ if (!existsSync(configFile)) {
       warnings.push(`.aaw-config.yaml: coordination github, but ${root} is not the root of a git checkout. Claims are branches on its remote.`);
     }
   }
+  if (existsSync(configFile) && /^capability_tiers:/m.test(readFileSync(configFile, "utf8"))) {
+    let tiers;
+    try {
+      tiers = parseYaml(readFileSync(configFile, "utf8")).capability_tiers;
+    } catch (e) {
+      warnings.push(`.aaw-config.yaml: could not be read in full (${e.message}), so capability_tiers was not checked.`);
+    }
+    if (tiers && typeof tiers === "object") {
+      for (const k of Object.keys(tiers)) {
+        if (![...TIERS, "push_down_ratio"].includes(k)) problems.push(`.aaw-config.yaml: capability_tiers.${k} is not high, medium, low or push_down_ratio.`);
+      }
+      const r = tiers.push_down_ratio;
+      if (r !== undefined && r !== null && !(typeof r === "number" && r > 0 && r <= 1)) {
+        problems.push(`.aaw-config.yaml: capability_tiers.push_down_ratio ${r} is not a number above 0 and at most 1.`);
+      }
+    } else if (tiers !== undefined && tiers !== null) problems.push(".aaw-config.yaml: capability_tiers is a mapping of tier to model, with push_down_ratio.");
+  }
   if (cfg.mode && !["local-fs", "cloud"].includes(cfg.mode)) {
     problems.push(`.aaw-config.yaml: mode ${cfg.mode} is not local-fs or cloud.`);
   }
@@ -150,6 +236,7 @@ if (!existsSync(configFile)) {
         ].filter(Boolean).join("; ");
         warnings.push(`${entry.name}: ${why}; /work progress will offer an upgrade via references/migrate.md.`);
       }
+      tierFindings(entry.name, text);
       const completedActivities = (text.match(/^\s{2,4}status:\s*completed\b/gm) || []).length;
       if (completedActivities > COMPACT_THRESHOLD) {
         warnings.push(`${entry.name}: ${completedActivities} completed activities in progress.yaml; consider compacting older entries to history.yaml.`);

@@ -7,7 +7,7 @@ Work is organised into four levels, from strategic to operational:
 | Level | Term | Agile Equivalent | Time Horizon | Contains |
 |-------|------|-------------------|--------------|----------|
 | 4 (highest) | **Initiative** | Initiative (Jira Plans, Linear) | Multi-quarter | Work Items |
-| 3 | **Work Item** | Epic | ≤ 1 quarter | Activities |
+| 3 | **Work Item** | Epic | One or more quarters, one slice committed per quarter | Activities |
 | 2 | **Activity** | Story | ≤ 1 sprint (2 weeks) | Tasks |
 | 1 (lowest) | **Task** | Task | ≤ 1 day | — |
 
@@ -26,9 +26,13 @@ An optional, **context-free** outcome layer so work can ladder to measurable goa
 
 **Linkage (orthogonal):** Objective -> Key Results. A **Work Item** (or Activity) declares `advances_kr_ids: [KR-...]` — the KRs it moves (many-to-many). A **Cadence** carries a `goal` + `advances_kr_ids`, and pulls specific Activities/Tasks from in-flight Work Items for that period.
 
-So: an **Initiative** (multi-quarter) ladders to several Objectives; an **Epic** (Work Item, <= quarter) advances **one** quarter's KRs; a **sprint/week goal** is a *step that advances* a KR — it is **not** the Objective (keep them distinct).
+So: an **Initiative** (multi-quarter) ladders to several Objectives; an **Epic** (Work Item, which may span quarters) advances each quarter's KRs through the slice committed in that quarter; a **sprint/week goal** is a *step that advances* a KR — it is **not** the Objective (keep them distinct).
+
+**Measures owned elsewhere:** where another system already defines the outcome measures, such as an architecture continuum's outcome measures (`OC-NNN-Mn`), a Key Result cites one with `measure_ref` and adds the period and the owner. Its baseline, target and current then come from that measure, so the two never disagree.
 
 This layer is optional and additive: work items function with or without it, and it carries no domain or tenant vocabulary (a host context maps its own Strategic Themes, value areas, etc. onto Objectives/KRs). Records live alongside work items, e.g. `objectives/OBJ-NNN/`. Templates ship with the `work` skill, at `skills/work/assets/templates/objective-progress.yaml` and `cadence.yaml`, beside the initiative templates, because an Objective is a strategic container like an Initiative.
+
+The sprint cadence already exists as an optional `SP-NNN`. It stays optional. Its goal may cite outcome measure ids `OC-NNN-Mn` in `measure_ids`. A cadence may list the evidence due, as control ids `C-NNN`, in `evidence_due`, and may record capacity held back in `capacity_held_back`. A budget check belongs in delivery-planning. A catalogue need not exist.
 
 ## Work Items
 
@@ -158,6 +162,10 @@ Work items can be progressed in parallel by assigning, locking and progressing a
 ### Activities
 
 An **activity** is the unit of work assignment. A worker claims and locks an activity and works through its tasks sequentially.
+
+An activity changes one context where it can. That is guidance, not a schema constraint.
+
+An epic may record its platform as `platform`, a `PL-NNN`, for reporting. Work items are otherwise unchanged. An epic may list the bounded contexts its flows change in `context_ids`, as short ids, and may set `changes_published_language` to flag that it changes a language another team has published. An epic may list the control ids it must evidence in `evidence_control_ids`, each a `C-NNN`. An activity may list the control ids of the enforcement point it builds in `enforcement_control_ids`. An activity may carry the capability `CAP-NNN` in `capability`, the architecture building block `ABB-NNN` in `architecture_building_block`, the solution building block `SBB-NNN` in `solution_building_block`, and the control ids it changes in `control_ids`. Every one of these fields is optional. A catalogue need not exist.
 
 - Tasks within an activity are done in order
 - Tasks have no dependencies outside their activity
@@ -296,6 +304,8 @@ a branch + a changelog line); a **change** creates a light `progress.yaml` + bri
 3. **Both**
 
 Even a "decision to do nothing" is a deliverable - document the analysis and rationale. Deliverables are tracked at the activity level, not individual tasks.
+
+A deliverable may name the building block, service or context it changes with `element_ref`, an optional string. The value is that element's own identifier.
 
 **Deliverable ID Convention:**
 
@@ -685,6 +695,8 @@ If the config is missing, fall back to `./change/work-items/` in the artefact re
 
 An **initiative** is a strategic container that groups related Work Items toward a shared goal. Initiatives are optional — Work Items function identically with or without a parent Initiative.
 
+An initiative may carry a vision and a priority. `vision` is the future state it is working towards. `priority` is where it stands against other work, in the organisation's own words. Both are optional strings on the initiative's `progress.yaml`.
+
 ### When to Use Initiatives
 
 - When multiple Work Items share a strategic goal spanning more than a quarter
@@ -821,5 +833,6 @@ If scope changes after work has started:
 - the `/work progress` skill - Executing work items (Implementation phase)
 - the `/work status` skill - Checking work item and initiative status
 - the `/work next` skill - Identifying the next task to work on
+- the `/work flow` skill - Reading flow velocity, flow time, flow load and distribution from the work records
 - [architecture-work.md](architecture-work.md) - **Architecture work type guidance** (deliverables, diagrams, ADRs)
 - `skills/<name>/assets/templates/` - template files, bundled with the skill that writes them

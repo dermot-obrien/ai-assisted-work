@@ -18,6 +18,8 @@
 # === IDENTITY ===
 initiative_id: IN-NNN
 title: "{Initiative Title}"
+vision: null                # Optional. The future state this initiative is working towards.
+priority: null              # Optional. Where it stands against other work, in the organisation's own words.
 status: proposed            # proposed | active | on_hold | completed | done | cancelled
 owner: null                 # Person or agent responsible for strategic direction
 

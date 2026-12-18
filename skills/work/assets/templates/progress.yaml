@@ -13,6 +13,10 @@ parent_work_item_id: null
 initiative_id: null
 planning_period: null
 advances_kr_ids: []
+platform: null                # epic: PL-NNN, for reporting
+context_ids: []               # epic: short ids of the bounded contexts its flows change
+changes_published_language: null  # epic: true when it changes a language another team has published
+evidence_control_ids: []      # epic: C-NNN it must evidence
 
 created: "{ISO-8601}"
 updated: "{ISO-8601}"
@@ -21,6 +25,7 @@ deliverables:
   - id: WI-NNN-D1
     type: null
     name: "{Product name}"
+    element_ref: null         # building block, service or context this product changes
     why_needed: "{Why needed}"
     depends_on: []
     quality_criteria: "{Testable criteria}"
@@ -34,8 +39,14 @@ activities:
   - id: WI-NNN-A1
     title: "{Activity title}"
     produces: WI-NNN-D1
-    status: pending           # pending | in_progress | awaiting_human | completed | blocked | skipped
+    capability: null              # CAP-NNN
+    architecture_building_block: null  # ABB-NNN
+    solution_building_block: null # SBB-NNN
+    enforcement_control_ids: []   # C-NNN of the enforcement point this activity builds
+    control_ids: []               # C-NNN this activity changes
+    status: pending           # pending | in_progress | awaiting_human | completed | blocked | escalated | skipped
     actor: any                # agent | human | any
+    # capability_tier: medium # high | medium | low
     depends_on: []
     completed_by: null
     completed_at: null
@@ -44,14 +55,16 @@ activities:
     tasks:
       - id: WI-NNN-A1-T1
         title: "{Task title}"
-        status: pending       # pending | in_progress | completed | blocked | skipped | awaiting_human
+        status: pending       # pending | in_progress | completed | blocked | escalated | skipped | awaiting_human
         actor: agent
+        # capability_tier: low  # low also needs reads, writes, steps, done_when
         completed_by: null
         completed_at: null
         notes: null
         deliverables: []
 
 blockers: []
+escalations: []
 
 artifacts:
   scope: "./scope.md"
