@@ -46,7 +46,7 @@ node .ai-assisted-work/bin/skills.mjs install work
 You should see:
 
 ```
-installed work 3.10.2 from bundle ai-assisted-work (.claude/skills linked)
+installed work 3.11.0 from bundle ai-assisted-work (.claude/skills linked)
 ```
 
 without the part in brackets when there is no `.claude/`. The workspace now has the skill in `.agents/skills/`, and `.agents/skills.lock.json`, which records where they came from.

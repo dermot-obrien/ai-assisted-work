@@ -146,7 +146,8 @@ Details worth knowing:
   complete but a product is not yet `accepted`, the work item goes to `review`, not `done`.
 - Audit. Each claim, task and completion is appended to `changelog.log` as one JSON line.
 - Separate checkouts. With `coordination: github` the claim is the branch `wi/<activity>` on
-  the remote instead of a lock file, each task is a commit, and the activity lands as a pull
+  the remote instead of a lock file, each task starts and ends with a pushed commit (long tasks
+  also push work-in-progress checkpoints), and the activity lands as a pull
   request. See [Dispatch](#dispatch-work-dispatch).
 
 ### What it writes
@@ -317,9 +318,10 @@ Lock files work only for workers on one filesystem. In separate checkouts, a wor
 activity `WI-012-A3` by creating the branch `wi/WI-012-A3` on the remote with
 `bin/claim.mjs`, which pushes so that the server refuses it if the branch already exists. One
 worker wins; the others get exit code 3 and choose another activity. Every push renews the
-claim; an expired one is taken over on top of its commits. Each task is a commit that updates
-only that activity's block in `progress.yaml`, and the activity is done when its pull request
-merges. See [claim.mjs](../reference/commands.md#claimmjs) and
+claim; an expired one is taken over on top of its commits. Each task starts with a status-only
+commit and ends with a commit, both updating only that activity's block in `progress.yaml`, and a
+long task pushes work-in-progress checkpoints between them, so a stopped worker is resumed from
+its last checkpoint. The activity is done when its pull request merges. See [claim.mjs](../reference/commands.md#claimmjs) and
 [DD-18](../about/design-decisions.md#dd-18-coordination-through-github-plan-in-the-repository-claims-as-branches).
 
 ### Configuration

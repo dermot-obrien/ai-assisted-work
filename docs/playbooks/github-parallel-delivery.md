@@ -10,7 +10,7 @@ pull requests and issues. The design behind it is
 The work skill plans the feature as a work item: the products it will leave behind, and the
 activities that produce them. The plan is committed to the repository. Each activity becomes a
 branch, `wi/WI-012-A3`, and one pull request; creating that branch on the remote is how a worker
-claims the activity, and git guarantees only one worker can. Each task is a commit. Issues
+claims the activity, and git guarantees only one worker can. Each task starts and ends with a pushed commit, with checkpoints inside long tasks. Issues
 mirror the plan for people. Several agents, each in its own checkout, claim and work activities
 in parallel, and the work item is done when every activity's pull request has merged.
 
@@ -89,7 +89,7 @@ are a view of it for people, never the place agents coordinate.
    ├─ 4. Each worker, in a loop                    (in parallel)
    │       read progress.yaml from the base
    │       claim.mjs claim WI-012-A2  ── exit 3? pick another
-   │       commit per task, push, draft PR "Closes #142"
+   │       per task: start commit, wip checkpoints, end commit; push each; draft PR "Closes #142"
    │       last commit: activity completed, product state set; PR ready
    │
    ├─ 5. Review and merge                          (people; or agents into an integration branch)
