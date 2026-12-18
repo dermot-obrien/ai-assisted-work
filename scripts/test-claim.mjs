@@ -12,7 +12,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawn, spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -151,6 +151,74 @@ test("a claim from an integration branch, and usage errors", () => {
     assert.equal(f.run(f.dirs[1], "claim", "WI-012-A9", "--base", "no-such-branch").status, 1);
     assert.equal(f.run(f.dirs[1], "claim", "A1").status, 2);
     assert.equal(f.run(f.dirs[1], "frobnicate").status, 2);
+  } finally {
+    f.done();
+  }
+});
+
+/** Puts a progress.yaml on the remote's main, with the given activities and their tiers. */
+function seedTiers(f, tiers) {
+  const dir = path.join(f.dirs[0], "change", "work-items", "WI-012-rate-limits");
+  mkdirSync(dir, { recursive: true });
+  const acts = Object.entries(tiers).map(([id, t]) => `  - id: ${id}\n    title: "Activity ${id}"\n    status: pending\n    capability_tier: ${t}\n`).join("");
+  writeFileSync(path.join(dir, "progress.yaml"), `work_item_id: WI-012\ntitle: Rate limits\nstatus: in_progress\nactivities:\n${acts}`);
+  execFileSync("git", ["-C", f.dirs[0], "add", "-A"], { env: ENV });
+  execFileSync("git", ["-C", f.dirs[0], "commit", "-qm", "plan"], { env: ENV });
+  execFileSync("git", ["-C", f.dirs[0], "push", "--quiet", "origin", "HEAD:main"], { env: ENV, stdio: "ignore" });
+}
+
+test("a worker that states its tier claims only an activity at that tier", () => {
+  const f = fixture();
+  try {
+    seedTiers(f, { "WI-012-A1": "low", "WI-012-A2": "medium" });
+    const refused = f.json(f.dirs[1], "claim", "WI-012-A1", "--worker", "m1", "--tier", "medium");
+    assert.equal(refused.status, 3);
+    assert.equal(refused.data.reason, "tier");
+    assert.equal(refused.data.activity_tier, "low");
+    const ok = f.json(f.dirs[1], "claim", "WI-012-A2", "--worker", "m1", "--tier", "medium");
+    assert.equal(ok.status, 0, JSON.stringify(ok.data));
+    assert.equal(ok.data.holder_tier, "medium");
+    assert.equal(f.run(f.dirs[1], "claim", "WI-012-A1", "--worker", "x").status, 0, "a worker with no tier is not gated");
+    assert.equal(f.run(f.dirs[1], "claim", "WI-012-A3", "--tier", "huge").status, 2);
+  } finally {
+    f.done();
+  }
+});
+
+test("handover ends the lease at once, and only a worker at or above the tier takes it over", () => {
+  const f = fixture();
+  try {
+    seedTiers(f, { "WI-012-A1": "medium" });
+    f.run(f.dirs[0], "claim", "WI-012-A1", "--worker", "m1", "--tier", "medium");
+    assert.equal(f.run(f.dirs[1], "handover", "WI-012-A1", "--worker", "other", "--to", "low", "--reason", "x").status, 3, "only the holder hands over");
+    assert.equal(f.run(f.dirs[0], "handover", "WI-012-A1", "--worker", "m1", "--to", "low").status, 2, "a reason is needed");
+    const h = f.json(f.dirs[0], "handover", "WI-012-A1", "--worker", "m1", "--to", "low", "--reason", "tasks specified");
+    assert.equal(h.status, 0, JSON.stringify(h.data));
+    const l = f.json(f.dirs[1], "list", "WI-012").data.claims[0];
+    assert.equal(l.handed_to, "low");
+    assert.equal(l.expired, true);
+    assert.match(f.run(f.dirs[1], "list", "WI-012").out, /handed down to low/);
+    assert.equal(f.json(f.dirs[1], "takeover", "WI-012-A1", "--worker", "nobody").data.reason, "tier", "no tier stated");
+    const t = f.json(f.dirs[1], "takeover", "WI-012-A1", "--worker", "l1", "--tier", "low");
+    assert.equal(t.status, 0, JSON.stringify(t.data));
+    assert.equal(f.json(f.dirs[1], "list", "WI-012").data.claims[0].handed_to, null, "the new claim is live");
+  } finally {
+    f.done();
+  }
+});
+
+test("escalate hands up one tier by default, and a lower tier cannot take it over", () => {
+  const f = fixture();
+  try {
+    seedTiers(f, { "WI-012-A1": "low" });
+    f.run(f.dirs[0], "claim", "WI-012-A1", "--worker", "l1", "--tier", "low");
+    assert.equal(f.run(f.dirs[0], "escalate", "WI-012-A1", "--worker", "l1", "--tier", "low", "--to", "low", "--reason", "x").status, 2, "escalate goes up");
+    const e = f.json(f.dirs[0], "escalate", "WI-012-A1", "--worker", "l1", "--tier", "low", "--reason", "the spec does not say which file");
+    assert.equal(e.status, 0, JSON.stringify(e.data));
+    assert.equal(e.data.to_tier, "medium");
+    assert.match(f.run(f.dirs[1], "list").out, /escalated to medium/);
+    assert.equal(f.json(f.dirs[1], "takeover", "WI-012-A1", "--worker", "l2", "--tier", "low").data.reason, "tier");
+    assert.equal(f.run(f.dirs[1], "takeover", "WI-012-A1", "--worker", "h1", "--tier", "high").status, 0, "a higher tier may take it");
   } finally {
     f.done();
   }

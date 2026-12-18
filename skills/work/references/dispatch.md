@@ -1,6 +1,6 @@
 # Dispatch
 
-Run a planned work item across parallel workers in separate checkouts using [github.md](github.md). Syntax: `/work dispatch WI-NNN [workers]` (defaults to available activities, capped at 5; never more than 10).
+Run a planned work item across parallel workers in separate checkouts using [github.md](github.md). Syntax: `/work dispatch WI-NNN [--pass 1|2] [workers]` (defaults to available activities, capped at 5; never more than 10).
 
 ## Preconditions
 
@@ -39,6 +39,8 @@ Run /work progress WI-NNN with coordination: github. Your worker id is <id>.
 Base: <base branch>. Claim with the work skill's bin/claim.mjs. Work activities until
 none is available to you, then stop and report what you finished and what is blocked.
 ```
+
+With `--pass <n>`, launch workers only for activities waiting for that pass's tier, on the model `capability_tiers` maps to it, with the pass start line from [tiers.md](tiers.md) as the prompt.
 
 ## 4. Watch, refill and close
 
