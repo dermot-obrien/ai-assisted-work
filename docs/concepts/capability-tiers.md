@@ -99,7 +99,7 @@ escalations:
     from_tier: low
     to_tier: medium
     trigger: missing_input      # judgement | missing_input | check_failed | out_of_scope | conflict
-    question: "The spec says take the Purpose paragraph from the platforms page, which has none for PL-015."
+    question: "The spec says take the Purpose paragraph from the platforms page, which has none for PL-003."
     raised_by: agent-012-3
     raised_at: "2026-12-18T02:10:00Z"
     resolved_by: null
