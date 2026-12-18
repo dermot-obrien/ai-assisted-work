@@ -47,7 +47,8 @@ Give the same line to as many agents as there are activities to share: a pool of
 
 How an agent knows which work is its pass's, and how a pool avoids collisions:
 
-- An activity's `capability_tier` says which tier it waits for. A pass-1 agent considers only activities at `medium`; a pass-2 agent only those at `low`. Dependencies still apply: an activity whose `depends_on` is not complete is skipped.
+- An activity's `capability_tier` says which tier it waits for. A pass-1 agent considers only activities at `medium`; a pass-2 agent only those at `low`. An `escalated` activity waits for the tier in `escalated_to`. Dependencies still apply: an activity whose `depends_on` is not complete is skipped.
+- With `coordination: github`, a handover or escalation is on the activity's claim branch, not yet on base, so an agent also reads `claim.mjs list WI-NNN` for activities handed down or escalated to its tier, and takes them over.
 - Within an activity, a task's `capability_tier` says who does it. A pass-1 agent does the `medium` tasks and specifies the `low` ones; a pass-2 agent does only the `low` ones and escalates if it meets anything else.
 - Collisions are prevented by the claims AAW already has. Every agent claims through `bin/claim.mjs`; the branch `wi/<activity-id>` can be created, or taken over after a handover, by exactly one worker, and the rest get exit 3 and pick another activity. With `coordination: files`, the lock file does the same in one checkout.
 - A pass can run while another is still going: an activity handed down in pass 1 is ready for pass 2 at once. Starting pass 2 early just means fewer activities are waiting for it.
