@@ -198,6 +198,7 @@ activities:
   - id: WI-021-A3
     title: Shipped too early
     status: completed
+    escalated_to: high
 escalations:
   - {id: WI-021-E1, activity_id: WI-021-A3, from_tier: medium, to_tier: low, question: Which?}
 `);
@@ -211,6 +212,7 @@ escalations:
     assert.match(r.out, /WI-021-A2 is escalated without escalated_to/);
     assert.match(r.out, /WI-021-A2 is escalated with no open entry in escalations/);
     assert.match(r.out, /WI-021-A3 is completed with an open escalation/);
+    assert.match(r.out, /WI-021-A3 is completed but keeps escalated_to/);
     assert.match(r.out, /escalation WI-021-E1 goes from medium to low/);
     assert.doesNotMatch(r.out, /WI-021-A5-T1/, "a low task is specified in pass 1, so it may be bare before");
   } finally {
