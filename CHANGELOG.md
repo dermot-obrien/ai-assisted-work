@@ -11,6 +11,7 @@ Adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - work 3.4.1: an epic is a bounded bet on an outcome and may span planning periods. Each period commits a slice of it sized to land in that period, and `planning_period` names the period of the current slice. The three-month limit on an epic is removed from the schema's description, the concepts page, the README, the templates and the examples.
 
 ### Fixed
+- work 3.10.2: an activity is found by `escalated_to` only while it is `escalated`, and the tier that resolves an escalation clears `escalated_to`, so a resolved or completed activity is not taken up again; `bin/check.mjs` reports an activity or task that keeps `escalated_to` after it leaves `escalated`. From a review finding on PR 95.
 - work 3.10.1: an activity escalated to a tier, or handed to it on its claim branch (`claim.mjs list` with `coordination: github`), is now found by that tier's pass, where before only `pending` activities on base were; `bin/done.mjs` expands `~`, `{tenant}` and `{repo}` in `work_items_path` as the check does. From review findings on PR 94.
 
 ### Added

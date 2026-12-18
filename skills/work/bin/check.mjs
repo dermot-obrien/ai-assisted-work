@@ -88,7 +88,10 @@ function tierFindings(name, text) {
     return false;
   };
   const escalated = (where, x) => {
-    if (x.status !== "escalated") return;
+    if (x.status !== "escalated") {
+      if (x.escalated_to) problems.push(`${name}: ${where} is ${x.status} but keeps escalated_to.`);
+      return;
+    }
     if (!x.escalated_to) problems.push(`${name}: ${where} is escalated without escalated_to. Name the tier it went up to.`);
     if (!openFor(x.id) && !(x.tasks || []).some((t) => t && openFor(t.id))) {
       problems.push(`${name}: ${where} is escalated with no open entry in escalations. Record the question there.`);
