@@ -17,7 +17,7 @@ Walk `activities` in order:
 1. Keep activities with `status` `pending` or `in_progress`.
 2. Drop any whose `depends_on` includes an activity not `completed` or `skipped`.
 3. Drop any held by another worker under a non-expired lock in `locks/` (or in `coordination: github`, run `git fetch`, read `progress.yaml` from base and run `bin/claim.mjs list WI-NNN` per [github.md](github.md)).
-4. Drop human-only activities if reporting for an agent, or flag `actor: human` clearly.
+4. Drop human-only activities if reporting for an agent, or flag `actor: human` clearly. For a tier, drop activities at another `capability_tier`.
 5. Take the first `pending` task in the first remaining activity.
 
 If nothing is eligible, explain specifically what blocks each remaining activity (unmet dependency, live lock/claim, unresolved blocker, or empty plan).

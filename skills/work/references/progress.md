@@ -46,6 +46,7 @@ Pick the first activity that is:
 - Every `depends_on` activity is `completed`
 - No unresolved blocker in `blockers:`
 - Actor-compatible: skip activities with `actor: human` or where every task is `actor: human`
+- Tier-compatible: when running a pass, `capability_tier` is your tier ([tiers.md](tiers.md))
 
 If nothing is available, list the exact reason per activity (locked with holder/expiry, blocked on dependency/blocker, awaiting human, completed).
 

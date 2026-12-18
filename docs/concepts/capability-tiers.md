@@ -1,6 +1,6 @@
-# Capability Tiers (proposed)
+# Capability Tiers
 
-> Status: proposed in DD-19. Nothing here is in the `work` skill, the schema or the scripts yet. This page is the proposal to review; the field names, rules and defaults are what the implementation would follow once it is accepted.
+> Status: implemented in work 3.10.0 and work-ontology 1.2.0 (DD-19). The flow an agent follows is `references/tiers.md` in the work skill; this page is the background and the reasoning.
 
 Agents differ in what they can be trusted to work out for themselves. A highly capable model can plan, weigh options and decide; a less capable one is fast and cheap, and reliable only when nothing is left to interpret. AAW already has three levels of work: the work item, its activities and their tasks. Capability tiers line those levels up with three kinds of agent and three passes over each work item, so that judgement is spent once, high up, and the bulk of the doing runs at the lowest tier that can do it exactly. The aim is 80/20: about 80% of the work done by the low tier because it is fully specified, and about 20% by the tiers that reason and plan.
 
@@ -59,7 +59,7 @@ A new optional field, `capability_tier: high | medium | low`, on activities and 
 - On a task it is the tier expected to do the task. A task without one takes its activity's tier.
 - On an activity it is the tier the activity waits for next. It starts at the tier of the first pass that has work in it (usually `medium`), moves down to `low` when the specify pass hands it down, and moves up when a task is escalated. The check reports an activity tiered below any of its open tasks.
 - An activity or task without a tier is untiered: any agent may take it, exactly as today. Existing work items are unaffected.
-- An agent takes activities waiting for its own tier, and never one waiting for a higher tier. A higher tier may take a lower-tier activity only when the owner or the dispatch says so, because doing low-tier work at a higher tier spends what the 80/20 heuristic saves.
+- An agent takes activities waiting for its own tier, and never one waiting for a higher tier. `claim.mjs claim --tier <tier>` refuses any other. A higher tier may take a lower-tier activity only when the owner or the dispatch says so, by claiming without `--tier`, because doing low-tier work at a higher tier spends what the 80/20 heuristic saves.
 
 ## The low-tier spec standard
 
@@ -69,7 +69,7 @@ A task may be marked `low` only when its spec meets all of these. Each is someth
 2. Values: every value the task writes is in the spec, or is copied from a source named by path and heading or line. The spec never asks the executor to describe, summarise, decide, choose, assess, design or improve.
 3. Files: every file the task reads is in `reads`, and every file it may change is in `writes`. Changing any other file is a stop.
 4. Done when: `done_when` names a command and its expected result (see below), so nobody judges whether the task is right.
-5. Stops: the conditions that end the task early are written down, beyond the standard escalation triggers below.
+5. Stops: the conditions that end the task early are written down in `stop_if`, beyond the standard escalation triggers below.
 
 ```yaml
 - id: WI-012-A3-T2
@@ -86,7 +86,7 @@ A task may be marked `low` only when its spec meets all of these. Each is someth
   status: pending
 ```
 
-`expect` takes one of: `exit <n>`, `stdout empty`, `stdout equals <text>`, `stdout contains <text>`. A task can list several checks; all must hold. `bin/done.mjs <task-id>` runs them and exits 0 only when every one holds. The commands come from a reviewed plan in the repository, never from anything the executor reads along the way.
+`expect` takes one of: `exit <n>`, `stdout empty`, `stdout equals <text>`, `stdout contains <text>`. A task can give a list of checks under `done_when`; all must hold. `bin/done.mjs <task-id>` runs them and exits 0 only when every one holds. The commands come from a reviewed plan in the repository, never from anything the executor reads along the way.
 
 The medium standard is lighter: the activity names its product and quality criteria, its inputs, the decisions it rests on, and a `done_when` check where one exists. Judgement within that frame is the medium tier's job.
 
@@ -167,20 +167,23 @@ With `coordination: github`, moving an activity between passes is a tier-gated h
 - `claim.mjs takeover` succeeds on a handed-over claim without waiting for expiry, but only for a worker whose `--tier` is at or above `Work-Handover-To`. A lower-tier worker is refused with exit 3, as for a live claim. Dispatch starts the cheapest model that qualifies.
 - `claim.mjs list` shows "handed down to low" or "escalated to medium", with the reason, beside the holder.
 
-`claim.mjs` stays free of a YAML parser: it records tiers and enforces the handover. Which activity an agent may claim in the first place is decided by the `/work progress` flow from `progress.yaml`; the tier recorded in each claim commit lets a review see any breach.
+- `claim.mjs claim --tier <tier>` reads the activity's `capability_tier` from `progress.yaml` on the base branch, and refuses with exit 3 when it is another tier. A worker that states no tier is not gated, so untiered work and owner overrides behave as before.
+
+The scripts read `progress.yaml` with `bin/yaml-lite.mjs`, a small reader for the YAML a work item uses, so the skill keeps no dependencies. It refuses anchors, aliases and tags rather than misread them.
 
 ## Checks
 
-The work check gains these, for active work items:
+The work check reports these, for open work items that use tiers:
 
 | Finding | Level |
 |---|---|
-| A `low` task without `steps`, `writes` or `done_when` | error |
+| A `low` task without `steps`, `writes` or `done_when`, once its activity waits for `low` (before that, the specify pass has not written it yet) | error |
 | An activity tiered below one of its open tasks | error |
 | A task or activity `escalated` without `escalated_to`, or without an open entry in `escalations` | error |
 | An escalation whose `to_tier` is not above its `from_tier` | error |
-| A work item in `review` or `done` with an open escalation | error |
+| A work item in `review`, or an activity completed, skipped or abandoned, with an open escalation | error |
 | A `low` task whose steps use a judgement word: describe, summarise, decide, choose, assess, design, improve, appropriate, as needed, where relevant, if necessary | warning |
+| `capability_tiers` in `.aaw-config.yaml` with a key other than the three tiers and `push_down_ratio`, or a ratio outside 0 to 1 | error |
 
 ## Mapping models to tiers
 
@@ -217,13 +220,12 @@ Run through the three passes, the plan pass sets those tiers, the specify pass w
 
 Three things show up in a breakdown like this. Most of the cost sits in a few medium activities. Several low-tier candidates fall short only because one value is described rather than given, so the cheapest fix is often to the spec. And the escalation triggers make the gaps visible the first time a low-tier agent meets them, instead of leaving them to be guessed.
 
-## What changes in AAW if this is accepted
+## What changed in AAW
 
-- Schema: `capability_tier`, `escalated_to`, `reads`, `writes`, `steps` and `done_when` on tasks; `capability_tier` and `escalated_to` on activities; `escalated` added to the task and activity status lists; an `escalations` list and an `Escalation` definition on the work item. All optional; older files stay valid.
-- Planning flow: becomes the plan pass; tiers each activity and task.
-- A specify pass in the progress flow for medium-tier workers: specify to the low standard, apply the stop-pushing-down rule, hand down.
-- Progress and next flows: take activities by tier; fail fast on the triggers; escalate.
-- `/work pass <n>` (new flow) and dispatch with `--pass <n>`, starting each worker on its tier's model.
-- `bin/claim.mjs`: `--tier`, `handover` and `escalate`, tier-gated `takeover`, tiers in `list`.
+- Schema (work-ontology 1.2.0): `capability_tier`, `escalated_to`, `reads`, `writes`, `steps` and `done_when` on tasks; `capability_tier` and `escalated_to` on activities; `escalated` added to the task and activity status lists; an `escalations` list and an `Escalation` definition on the work item. All optional; older files stay valid.
+- `/work pass <n>` (new flow, `references/tiers.md`): the three passes, the low standard, the stop-pushing-down rule and escalation.
+- Planning flow: is the plan pass; tiers each activity and task.
+- Progress and next flows: take activities by tier. Dispatch takes `--pass <n>` and starts each worker on its tier's model.
+- `bin/claim.mjs`: `--tier`, a tier-gated `claim` and `takeover`, `handover` and `escalate`, tiers in `list`.
 - `bin/done.mjs` (new) and the work check findings above.
-- Flow measures: escalations by tier and trigger, read from the `escalations` list the work item already keeps.
+- Not yet: flow measures of escalations by tier and trigger. The `escalations` list already holds what they need.

@@ -1,6 +1,6 @@
 # work
 
-Work items, activities, tasks and initiatives held in plain files: triage, scope, plan, execute, report. One skill with seven flows; until version 3.0.0 the first five were five skills (`aaw-start-work`, `aaw-progress-work`, `aaw-work-status`, `aaw-next-task`, `aaw-start-initiative`). Source: [skills/work/](../../skills/work/SKILL.md).
+Work items, activities, tasks and initiatives held in plain files: triage, scope, plan, execute, report. One skill with eight flows; until version 3.0.0 the first five were five skills (`aaw-start-work`, `aaw-progress-work`, `aaw-work-status`, `aaw-next-task`, `aaw-start-initiative`). Source: [skills/work/](../../skills/work/SKILL.md).
 
 | Flow | Was |
 |---|---|
@@ -11,6 +11,7 @@ Work items, activities, tasks and initiatives held in plain files: triage, scope
 | [`/work initiative`](#initiative-work-initiative) | `aaw-start-initiative` |
 | [`/work dispatch`](#dispatch-work-dispatch) | new in 3.2.0 |
 | [`/work flow`](#flow-work-flow) | new in 3.9.0 |
+| [`/work pass`](#pass-work-pass) | new in 3.10.0 |
 
 ## Start: `/work start`
 
@@ -366,6 +367,41 @@ The scope is every work item, an initiative or one work item. The period is a qu
 It also names what the records cannot measure: flow efficiency and an activity's own flow time, because the records hold no start or wait times; delivery performance, which the pipeline holds; and outcome measures, which are owned where the outcomes are. A record missing a field a measure needs is listed with the field to set.
 
 With `coordination: github`, it reads the records from the base branch, because that is the canonical state, and takes flow load and waiting from base combined with the claim branches and the activity pull requests.
+
+## Pass: `/work pass`
+
+New in 3.10.0.
+
+Run one pass over a work item at one capability tier: plan high, specify down, escalate up. Tiers name what an agent can be trusted to work out, never a model; `.aaw-config.yaml` maps models to tiers. Background: [Capability tiers](../concepts/capability-tiers.md) and DD-19. Source: [skills/work/references/tiers.md](../../skills/work/references/tiers.md).
+
+### Use it when
+
+You want judgement spent once, by the most capable agent, and the bulk of the doing run by the cheapest agent that can do it exactly. Give each agent one line:
+
+```
+Run /work pass 0 on add rate limiting to the public API.
+Run /work pass 1 on WI-012 as a medium worker, id agent-012-1.
+Run /work pass 2 on WI-012 as a low worker, id agent-012-7.
+```
+
+### What it does
+
+| Pass | Tier | Does |
+|---|---|---|
+| 0 plan | `high` | Scopes and plans the work item, and sets `capability_tier` on every activity and task |
+| 1 specify | `medium` | Per activity: does the tasks that need judgement, writes the rest out to the low standard (steps, reads, writes, `done_when`), or does them when the spec would cost about as much as the work, then hands the activity down |
+| 2 execute | `low` | Per activity: follows each task's steps and checks it with `bin/done.mjs` |
+
+Any agent stops and escalates the moment the work needs more judgement than its tier: the task becomes `escalated`, the question goes in the work item's `escalations` list, and the tier above respecifies it, does it, or escalates again. About 80% of the work done at `low` is the aim, as a heuristic that nothing measures.
+
+### Scripts
+
+| Script | Does |
+|---|---|
+| `bin/claim.mjs claim --tier <tier>` | Claims only an activity waiting for that tier |
+| `bin/claim.mjs handover` and `escalate` | Ends the lease and names the tier that may take the activity over |
+| `bin/done.mjs <task>` | Runs a task's `done_when` checks; exit 0 when all hold |
+| `bin/check.mjs` | Reports unspecified low tasks, mis-tiered activities and unresolved escalations |
 
 ## Initiative: `/work initiative`
 
