@@ -727,6 +727,37 @@ Two details matter. A push of a commit the remote already has reports success ("
 
 ---
 
+## DD-19: Capability Tiers: Plan High, Specify Down, Escalate Up
+
+> Status: proposed. Not implemented. The detail is in [Capability tiers](../concepts/capability-tiers.md).
+
+### Context
+
+Agents now come in clearly different capabilities and costs. A highly capable model can plan and decide; a cheaper, faster one is reliable only when nothing is left to interpret. Run everything at the top and judgement is paid for on every line; run everything at the bottom and the cheap model guesses. AAW's three levels of work (work item, activity, task) already separate planning from doing, but nothing says how much judgement each level needs, when a task is exact enough to hand down, or what an agent does when it meets a gap.
+
+### Decision
+
+- **Three tiers, named by capability, never by model.** `high` plans (scope, products, activity graph, decisions, final quality checks), `medium` specifies and interprets at activity level, `low` executes exact specs. A workspace maps its current models to tiers in `.aaw-config.yaml`. Activities and tasks carry an optional `capability_tier`; untiered work behaves as today.
+- **A spec standard for the low tier.** Ordered steps, every value given or copied from a named source, the files read and written listed, and a mechanical `done_when` check (a command and its expected result). No step asks the executor to describe, summarise, decide or choose.
+- **An explicit rule for when to stop pushing down.** A task is specified for the tier below only when its spec is no more than half the output it describes, counted over every task that shares the spec (`push_down_ratio`, default 0.5). Otherwise the tier that found it does it.
+- **Escalation at every tier.** An agent stops as soon as the work needs judgement its tier does not carry, marks the task `escalated` with `escalated_to` the next tier, records the question in the work item's `escalations` list, and hands the activity up. The tier above respecifies it and sends it back down, does it, or escalates again; `high` escalates to the owner through the existing `actor: human`.
+- **Escalation is a claim handover.** With `coordination: github`, `claim.mjs escalate` ends the holder's lease at once, and only a worker at or above the escalated tier may take the claim branch over, keeping the commits and the pull request.
+
+### Rationale
+
+- Judgement is spent once, where the plan is made, and the volume of the doing runs where it is cheapest.
+- Tiers outlive models: when a model changes, one configuration line changes; when a cheaper model gets better, plans move work down and the escalation counts show whether that held.
+- A mechanical `done_when` means nobody judges a low-tier result, and a mechanical set of escalation triggers means the executor never has to judge whether to guess.
+- Escalations land in the record, so a spec that keeps failing is visible as a planning defect, and the fix goes into the spec for every task that shares it.
+
+### Consequences
+
+- The schema gains optional fields on tasks, activities and the work item, and an `escalated` status. Older files stay valid.
+- The planning, progress, next and dispatch flows learn tiers; `claim.mjs` gains `--tier`, `escalate` and a tier-gated `takeover`; a new `bin/done.mjs` runs a task's `done_when`; the work check gains tier findings.
+- Specs for the low tier are longer and more exact. The stop-pushing-down rule keeps that cost from exceeding the saving.
+
+---
+
 ## Decision Log
 
 | ID | Decision | Date | Status |
@@ -744,3 +775,4 @@ Two details matter. A push of a commit the remote already has reports success ("
 | DD-11 | Skill Bundles, Versioned Skill Identifiers and a Layered Ontology | 2026-09 | Accepted; manifest, checks and work module implemented |
 | DD-17 | Standalone Skills, AI-Assisted Work as a Bundle | 2026-10 | Implemented (4.0.0); framework scaffolding removed (5.0.0); `thread` repository pending |
 | DD-18 | Coordination Through GitHub: Plan in the Repository, Claims as Branches | 2026-10 | Implemented (work 3.2.0) |
+| DD-19 | Capability Tiers: Plan High, Specify Down, Escalate Up | 2026-12 | Proposed |
