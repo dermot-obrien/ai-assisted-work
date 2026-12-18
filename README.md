@@ -71,6 +71,7 @@ Inspired by the [BMAD Method](https://github.com/bmad-code-org/BMAD-METHOD), whi
 |------|--------|
 | [Quick start](docs/quick-start.md) | From nothing to a first work item in ten minutes |
 | [Concepts](docs/concepts/index.md) | The ideas, in the order you need them |
+| [Playbooks](docs/index.md#playbooks) | Agile and PI planning, weekly status reporting, personal and life work, and parallel delivery through GitHub |
 | [Installing the skills](DEPLOYMENT.md) | `skills.mjs`, `.agents/skills.json`, updating and removing |
 | [Installing in each agent](docs/integration/index.md) | Where each agent looks, user-level installs, hooks, customising |
 | [Skills](docs/skills/index.md) | A page per skill |

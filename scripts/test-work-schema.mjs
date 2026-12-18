@@ -99,6 +99,16 @@ delete x.ongoing;
 expect("a schema version 3 work item remains accepted", x, "WorkItem", true);
 
 x = clone();
+x.deliverables[0].id = "D058";
+x.activities[0].produces = "D058";
+expect("a backlog-scoped deliverable id (D058) is accepted", x, "WorkItem", true);
+
+x = clone();
+x.deliverables[0].id = "D-058";
+x.activities[0].produces = "D-058";
+expect("a hyphenated backlog-scoped deliverable id (D-058) is accepted", x, "WorkItem", true);
+
+x = clone();
 delete x.platform;
 delete x.context_ids;
 delete x.changes_published_language;

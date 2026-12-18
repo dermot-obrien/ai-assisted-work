@@ -46,7 +46,7 @@ node .ai-assisted-work/bin/skills.mjs install work
 You should see:
 
 ```
-installed work 3.3.0 from bundle ai-assisted-work (.claude/skills linked)
+installed work 3.10.2 from bundle ai-assisted-work (.claude/skills linked)
 ```
 
 without the part in brackets when there is no `.claude/`. The workspace now has the skill in `.agents/skills/`, and `.agents/skills.lock.json`, which records where they came from.
@@ -69,13 +69,14 @@ PowerShell:
 ```powershell
 New-Item -ItemType Directory -Force change/work-items/WI-001-onboarding-checklist | Out-Null
 @'
-schema_version: 3
+schema_version: 4
 version: 1
 work_item_id: WI-001
 title: "Onboarding checklist"
 type: mixed
 status: in_progress
 work_item_level: epic
+ongoing: false
 deliverables:
   - id: WI-001-D1
     name: "Onboarding checklist for new team members"
@@ -113,13 +114,14 @@ bash:
 ```bash
 mkdir -p change/work-items/WI-001-onboarding-checklist
 cat > change/work-items/WI-001-onboarding-checklist/progress.yaml <<'EOF'
-schema_version: 3
+schema_version: 4
 version: 1
 work_item_id: WI-001
 title: "Onboarding checklist"
 type: mixed
 status: in_progress
 work_item_level: epic
+ongoing: false
 deliverables:
   - id: WI-001-D1
     name: "Onboarding checklist for new team members"
