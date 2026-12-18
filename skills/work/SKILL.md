@@ -5,7 +5,7 @@ license: CC-BY-4.0
 compatibility: "Reads optional .aaw-config.yaml at the workspace root; falls back to defaults. bin/check.mjs, bin/claim.mjs and bin/done.mjs need Node.js 18+."
 metadata:
   author: dermot-obrien
-  version: "3.10.0"
+  version: "3.10.1"
 ---
 
 # Work
@@ -52,6 +52,6 @@ Optional `.aaw-config.yaml` at the workspace root. Defaults apply when absent:
 - `initiatives_path`: `./change/initiatives/`
 - `deliverables_register`: unset (optional catalogue of deliverable types)
 - `coordination`: `files` (`github` for separate checkouts, with optional `base_branch`, `coordination_remote: origin`, `issues: none|github`, `integration_merge: human|agent`)
-- `capability_tiers`: unset (`high`, `medium`, `low`, `push_down_ratio: 0.5`)
+- `capability_tiers`: unset (tier models, `push_down_ratio: 0.5`)
 
 Verify paths and workspace hygiene with `node <skill-dir>/bin/check.mjs` from the workspace root.

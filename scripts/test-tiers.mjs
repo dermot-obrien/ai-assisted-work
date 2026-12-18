@@ -11,7 +11,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -127,6 +127,12 @@ ${LOW_TASK}      - id: WI-021-A1-T2
     assert.equal(w.run("done.mjs", "WI-021-A1-T3").status, 2, "no done_when");
     assert.equal(w.run("done.mjs", "WI-021-A1-T9").status, 2);
     assert.equal(w.run("done.mjs", "nonsense").status, 2);
+    // A work_items_path with {repo} and {tenant} is expanded as check.mjs expands it.
+    const repo = path.basename(w.root);
+    mkdirSync(path.join(w.root, "state", repo, "acme"), { recursive: true });
+    renameSync(path.join(w.root, "change", "work-items", "WI-021-sample"), path.join(w.root, "state", repo, "acme", "WI-021-sample"));
+    writeFileSync(path.join(w.root, ".aaw-config.yaml"), "tenant: acme\nwork_items_path: ./state/{repo}/{tenant}/\n");
+    assert.equal(w.run("done.mjs", "WI-021-A1-T1").status, 0);
   } finally {
     w.done();
   }
