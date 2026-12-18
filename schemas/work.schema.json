@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "pkg:generic/dermot-obrien/ai-assisted-work/work-ontology@1.1.0",
+  "$id": "pkg:generic/dermot-obrien/ai-assisted-work/work-ontology@1.2.0",
   "title": "Work ontology",
   "description": "The work layer of the layered ontology in DD-11: WorkItem, Activity, Task, Initiative, Deliverable, Stakeholder and the shared primitives, as they are written on disk (progress.yaml, snake_case). The source of truth for these concepts. Higher layers reference these definitions by $ref, using the module's identifier without its version (pkg:generic/dermot-obrien/ai-assisted-work/work-ontology#/$defs/WorkItem), and extend them with allOf, never copy them. Objects are open, so a layer adds fields without redefining a type. A Deliverable is what a work item produces; a registered product that consumers use and raise feature requests against belongs to the delivery layer, not to this one.",
   "$comment": "packages/protocol/src/schema.ts is checked against this file by scripts/check-protocol-schema.mjs. The progress.yaml templates are tested against it by scripts/test-work-schema.mjs.",
@@ -34,6 +34,11 @@
       "description": "{work_item_id}-B{N}, such as WI-001-B1.",
       "type": "string",
       "pattern": "^[A-Z][A-Z0-9]*-[0-9]+-B[0-9]+$"
+    },
+    "EscalationId": {
+      "description": "{work_item_id}-E{N}, such as WI-001-E1.",
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9]*-[0-9]+-E[0-9]+$"
     },
     "Timestamp": {
       "description": "An ISO-8601 timestamp, or null where not yet set.",
@@ -128,10 +133,10 @@
       "enum": ["scoping", "discovery", "planning", "in_progress", "idle", "blocked", "review", "abandoned", "done"]
     },
     "ActivityStatus": {
-      "enum": ["pending", "in_progress", "awaiting_human", "completed", "blocked", "skipped", "abandoned"]
+      "enum": ["pending", "in_progress", "awaiting_human", "completed", "blocked", "escalated", "skipped", "abandoned"]
     },
     "TaskStatus": {
-      "enum": ["pending", "in_progress", "completed", "blocked", "skipped", "awaiting_human", "abandoned"]
+      "enum": ["pending", "in_progress", "completed", "blocked", "escalated", "skipped", "awaiting_human", "abandoned"]
     },
     "InitiativeStatus": {
       "enum": ["proposed", "active", "on_hold", "completed", "done", "cancelled"]
@@ -146,6 +151,23 @@
     },
     "Actor": {
       "enum": ["agent", "human", "any"]
+    },
+    "CapabilityTier": {
+      "description": "How much judgement work needs, named by capability, never by model: high plans and judges, medium specifies and analyses, low follows a written spec and checks it mechanically. Which model fills a tier is configuration (capability_tiers in .aaw-config.yaml).",
+      "enum": ["high", "medium", "low"]
+    },
+    "DoneWhen": {
+      "description": "A mechanical check that a task is done: a command to run from the repository root and what it must give. No judgement.",
+      "type": "object",
+      "required": ["run", "expect"],
+      "properties": {
+        "run": { "type": "string", "minLength": 1 },
+        "expect": {
+          "description": "exit <n>, stdout empty, stdout equals <text> or stdout contains <text>.",
+          "type": "string",
+          "pattern": "^(exit [0-9]+|stdout empty|stdout (equals|contains) .+)$"
+        }
+      }
     },
     "FileChangeAction": {
       "enum": ["created", "modified", "deleted"]
@@ -223,6 +245,38 @@
           "description": "Deliverable ids this task contributes to.",
           "type": "array",
           "items": { "type": "string" }
+        },
+        "capability_tier": {
+          "description": "The tier that does this task. Optional: a task without one is untiered.",
+          "$ref": "#/$defs/CapabilityTier"
+        },
+        "escalated_to": {
+          "description": "With status escalated: the tier the task was handed up to.",
+          "anyOf": [{ "$ref": "#/$defs/CapabilityTier" }, { "type": "null" }]
+        },
+        "reads": {
+          "description": "Paths or globs the task reads. Required at low tier.",
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "writes": {
+          "description": "The only paths the task may change. Required at low tier.",
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "steps": {
+          "description": "Numbered steps with no judgement in them. Required at low tier.",
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "stop_if": {
+          "description": "Conditions on which the worker stops and escalates rather than guess.",
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "done_when": {
+          "description": "The check, or checks, that say the task is done. All must hold. Required at low tier.",
+          "anyOf": [{ "$ref": "#/$defs/DoneWhen" }, { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/DoneWhen" } }]
         }
       }
     },
@@ -272,6 +326,14 @@
           "type": "array",
           "items": { "$ref": "#/$defs/ControlId" }
         },
+        "capability_tier": {
+          "description": "The tier the activity waits for next. It moves down when a pass hands the activity down, and up when it is escalated. Optional.",
+          "$ref": "#/$defs/CapabilityTier"
+        },
+        "escalated_to": {
+          "description": "With status escalated: the tier the activity was handed up to.",
+          "anyOf": [{ "$ref": "#/$defs/CapabilityTier" }, { "type": "null" }]
+        },
         "tasks": { "type": "array", "items": { "$ref": "#/$defs/Task" } }
       }
     },
@@ -287,6 +349,28 @@
         "raised_by": { "$ref": "#/$defs/NullableString" },
         "resolved_at": { "$ref": "#/$defs/Timestamp" },
         "resolution": { "$ref": "#/$defs/NullableString" }
+      }
+    },
+    "Escalation": {
+      "description": "Work handed up a tier because it needs more judgement than the tier holding it. The worker raises it as soon as it sees the need, rather than guess.",
+      "type": "object",
+      "required": ["id", "activity_id", "from_tier", "to_tier", "question"],
+      "properties": {
+        "id": { "$ref": "#/$defs/EscalationId" },
+        "activity_id": { "$ref": "#/$defs/ActivityId" },
+        "task_id": { "anyOf": [{ "$ref": "#/$defs/TaskId" }, { "type": "null" }] },
+        "from_tier": { "$ref": "#/$defs/CapabilityTier" },
+        "to_tier": { "$ref": "#/$defs/CapabilityTier" },
+        "trigger": { "enum": ["judgement", "missing_input", "check_failed", "out_of_scope", "conflict"] },
+        "question": { "description": "What the higher tier must decide.", "type": "string", "minLength": 1 },
+        "raised_at": { "$ref": "#/$defs/Timestamp" },
+        "raised_by": { "$ref": "#/$defs/NullableString" },
+        "resolved_at": { "$ref": "#/$defs/Timestamp" },
+        "resolved_by": { "$ref": "#/$defs/NullableString" },
+        "resolution": {
+          "description": "respecified: written down again for the lower tier. done_at_tier: done by the higher tier. escalated: handed up again.",
+          "anyOf": [{ "enum": ["respecified", "done_at_tier", "escalated"] }, { "type": "null" }]
+        }
       }
     },
     "WorkItemArtifacts": {
@@ -404,6 +488,7 @@
         },
         "activities": { "type": "array", "items": { "$ref": "#/$defs/Activity" } },
         "blockers": { "type": "array", "items": { "$ref": "#/$defs/Blocker" } },
+        "escalations": { "type": "array", "items": { "$ref": "#/$defs/Escalation" } },
         "artifacts": { "$ref": "#/$defs/WorkItemArtifacts" }
       },
       "if": {
