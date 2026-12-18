@@ -18,6 +18,7 @@
 
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { homedir } from "node:os";
 import path from "node:path";
 import { parseYaml } from "./yaml-lite.mjs";
 
@@ -45,14 +46,19 @@ function out(result, text, code) {
 
 function findProgress(wi) {
   const cfgPath = path.join(process.cwd(), ".aaw-config.yaml");
-  let dir = "./change/work-items/";
+  let cfg = {};
   if (existsSync(cfgPath)) {
     try {
-      dir = parseYaml(readFileSync(cfgPath, "utf8"))?.work_items_path || dir;
+      cfg = parseYaml(readFileSync(cfgPath, "utf8")) || {};
     } catch {
-      // A config this reader cannot parse keeps the default; check.mjs reports the config.
+      // A config this reader cannot parse keeps the defaults; check.mjs reports the config.
     }
   }
+  // The same expansion check.mjs applies: ~, {tenant} and {repo}.
+  const dir = String(cfg.work_items_path || "./change/work-items/")
+    .replace(/^~(?=\/|\\|$)/, homedir())
+    .replace(/\{tenant\}/g, cfg.tenant || "local")
+    .replace(/\{repo\}/g, path.basename(process.cwd()));
   const items = path.resolve(process.cwd(), dir);
   if (!existsSync(items)) return null;
   const folder = readdirSync(items, { withFileTypes: true }).find((e) => e.isDirectory() && (e.name === wi || e.name.startsWith(`${wi}-`)));

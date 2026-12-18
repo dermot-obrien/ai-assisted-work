@@ -41,7 +41,7 @@ Resolve `work_items_path` from `.aaw-config.yaml` (default `./change/work-items/
 ### Step 2: Find an available activity
 
 Pick the first activity that is:
-- `status: pending`
+- `status: pending`, or waiting for your pass ([tiers.md](tiers.md))
 - Not locked, or lock has `expires < now` verified against the system clock (for expired locks on `in_progress` activities, read [recovery.md](recovery.md))
 - Every `depends_on` activity is `completed`
 - No unresolved blocker in `blockers:`
