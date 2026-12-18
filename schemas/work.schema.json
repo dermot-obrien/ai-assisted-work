@@ -274,7 +274,10 @@
           "type": "array",
           "items": { "type": "string" }
         },
-        "done_when": { "$ref": "#/$defs/DoneWhen" }
+        "done_when": {
+          "description": "The check, or checks, that say the task is done. All must hold. Required at low tier.",
+          "anyOf": [{ "$ref": "#/$defs/DoneWhen" }, { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/DoneWhen" } }]
+        }
       }
     },
     "Activity": {
