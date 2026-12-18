@@ -152,7 +152,7 @@ escalations:
 The tier that picks it up has three answers:
 
 - `respecified`: it answers the question in the spec, sets the task back to `pending` and `escalated_to: null`, and the activity goes back down to its own tier. This is the usual answer, and it fixes the spec for every later task that shares it.
-- `done_at_tier`: the stop-pushing-down rule says the fix is not worth specifying, so it does the task itself.
+- `done_at_tier`: the stop-pushing-down rule says the fix is not worth specifying, so it does the task itself and clears `escalated_to` on the task and, once no escalation on it is open, the activity.
 - `escalated`: it needs more judgement still, and escalates again, from medium to high or from high to the owner.
 
 Escalations are part of the plan's evidence. A spec that keeps escalating is a planning defect, and `/work flow` can count escalations by trigger and tier.
@@ -181,6 +181,7 @@ The work check reports these, for open work items that use tiers:
 | A `low` task without `steps`, `writes` or `done_when`, once its activity waits for `low` (before that, the specify pass has not written it yet) | error |
 | An activity tiered below one of its open tasks | error |
 | A task or activity `escalated` without `escalated_to`, or without an open entry in `escalations` | error |
+| A task or activity that keeps `escalated_to` once it is no longer `escalated` | error |
 | An escalation whose `to_tier` is not above its `from_tier` | error |
 | A work item in `review`, or an activity completed, skipped or abandoned, with an open escalation | error |
 | A `low` task whose steps use a judgement word: describe, summarise, decide, choose, assess, design, improve, appropriate, as needed, where relevant, if necessary | warning |
