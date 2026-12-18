@@ -20,18 +20,37 @@ The rule that runs through all three is push down, escalate up. A tier pushes wo
 
 ## Three passes over a work item
 
-Each tier makes one explicit pass, run on that tier's model.
+Each tier makes one explicit pass, run on that tier's model. The passes have a number and a name, set in this table and nowhere else; the flow accepts either, so `/work pass 1` and `/work pass specify` are the same.
 
-| Pass | Tier | Covers | Leaves behind |
-|---|---|---|---|
-| 1. Plan | `high` | The whole work item | Scope, the product breakdown, the activity graph and the decisions of record. Every activity specified to the medium standard, tasks named and ordered, and each task given the tier that is expected to do it |
-| 2. Specify | `medium` | Every activity, end to end | For each activity: its medium tasks done, and its low tasks written out to the low standard. Where the stop-pushing-down rule says a task is quicker to do than to specify, the medium agent does it. The activity is then handed down to `low`, or completed if nothing is left |
-| 3. Execute | `low` | The residue: every task specified to the low standard | One low agent claims a handed-down activity and works all of its low tasks in order, checking each with its `done_when`. Anything the spec does not answer is escalated, never guessed |
+| Pass | Name | Tier | Covers | Leaves behind |
+|---|---|---|---|---|
+| 0 | plan | `high` | The whole work item | Scope, the product breakdown, the activity graph and the decisions of record. Every activity specified to the medium standard, tasks named and ordered, and each task given the tier that is expected to do it |
+| 1 | specify | `medium` | Every activity, end to end | For each activity: its medium tasks done, and its low tasks written out to the low standard. Where the stop-pushing-down rule says a task is quicker to do than to specify, the medium agent does it. The activity is then handed down to `low`, or completed if nothing is left |
+| 2 | execute | `low` | The residue: every task specified to the low standard | One low agent claims a handed-down activity and works all of its low tasks in order, checking each with its `done_when`. Anything the spec does not answer is escalated, never guessed |
 
 - The specify pass covers every activity, so no task reaches the low tier unspecified. An activity's execute pass can start as soon as its own specify pass is done; it need not wait for the whole work item.
 - The plan pass orders each activity's tasks so the judgement comes first. A medium task that needs the output of a low task in the same activity is a planning defect: split the activity.
 - Escalations run the passes backwards for one task at a time (see Escalation below). The owner's decisions and acceptances stay `actor: human`, outside the passes.
 - A small work item may not earn three passes. The plan pass may mark an activity `medium` and fully worked at that tier when the push-down rule says nothing in it is worth specifying.
+
+## Starting a pass
+
+The owner starts each pass with one line, and an agent given that line needs nothing else: the flow `/work pass` holds the rest, the way a work item's HANDOVER "Start here" does today.
+
+| Pass | The line the owner gives | What the agent does |
+|---|---|---|
+| 0 plan | `Run /work pass 0 on <request or WI-NNN>.` | Runs `/work start` to scope and plan the work item, tiers every activity and task, estimates the low-tier share, and stops for the owner's approval of the plan. One agent; nothing to claim yet |
+| 1 specify | `Run /work pass 1 on WI-NNN as a medium worker, id <id>.` | Loops: picks an activity waiting for `medium`, claims it, does its medium tasks, writes its low tasks out to the low standard (or does them where the stop-pushing-down rule says so), then hands it down to `low` or completes it. Stops when no activity waits for `medium` |
+| 2 execute | `Run /work pass 2 on WI-NNN as a low worker, id <id>.` | Loops: picks an activity waiting for `low`, takes it over (or claims it, if it was planned `low` in pass 0 and has no branch yet), works its tasks in order, runs each `done_when`, and completes it. On any escalation trigger it escalates and moves on. Stops when no activity waits for `low` |
+
+Give the same line to as many agents as there are activities to share: a pool of medium agents for pass 1, a farm of low agents for pass 2. Each needs its own id. `/work dispatch WI-NNN --pass <n> [workers]` starts them, each on the model mapped to the pass's tier.
+
+How an agent knows which work is its pass's, and how a pool avoids collisions:
+
+- An activity's `capability_tier` says which tier it waits for. A pass-1 agent considers only activities at `medium`; a pass-2 agent only those at `low`. Dependencies still apply: an activity whose `depends_on` is not complete is skipped.
+- Within an activity, a task's `capability_tier` says who does it. A pass-1 agent does the `medium` tasks and specifies the `low` ones; a pass-2 agent does only the `low` ones and escalates if it meets anything else.
+- Collisions are prevented by the claims AAW already has. Every agent claims through `bin/claim.mjs`; the branch `wi/<activity-id>` can be created, or taken over after a handover, by exactly one worker, and the rest get exit 3 and pick another activity. With `coordination: files`, the lock file does the same in one checkout.
+- A pass can run while another is still going: an activity handed down in pass 1 is ready for pass 2 at once. Starting pass 2 early just means fewer activities are waiting for it.
 
 ## Recording the tier
 
@@ -215,7 +234,7 @@ Three things show up in a breakdown like this. Most of the cost sits in a few me
 - Planning flow: becomes the plan pass; tiers each activity and task, and estimates the low-tier share.
 - A specify pass in the progress flow for medium-tier workers: specify to the low standard, apply the stop-pushing-down rule, hand down.
 - Progress and next flows: take activities by tier; fail fast on the triggers; escalate; record `completed_tier` and the `Work-Tier` trailer.
-- Dispatch: runs the passes, starting each worker on its tier's model.
+- `/work pass <n>` (new flow) and dispatch with `--pass <n>`, starting each worker on its tier's model.
 - `bin/claim.mjs`: `--tier`, `handover` and `escalate`, tier-gated `takeover`, tiers in `list`.
 - `bin/done.mjs` (new) and the work check findings above.
 - Flow measures: the low-tier share against `low_share_target`; escalations by tier and trigger; spec estimates against diffs.
