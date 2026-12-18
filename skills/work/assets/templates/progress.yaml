@@ -44,8 +44,9 @@ activities:
     solution_building_block: null # SBB-NNN
     enforcement_control_ids: []   # C-NNN of the enforcement point this activity builds
     control_ids: []               # C-NNN this activity changes
-    status: pending           # pending | in_progress | awaiting_human | completed | blocked | skipped
+    status: pending           # pending | in_progress | awaiting_human | completed | blocked | escalated | skipped
     actor: any                # agent | human | any
+    # capability_tier: medium # with capability tiers: high | medium | low, the tier it waits for next
     depends_on: []
     completed_by: null
     completed_at: null
@@ -54,14 +55,16 @@ activities:
     tasks:
       - id: WI-NNN-A1-T1
         title: "{Task title}"
-        status: pending       # pending | in_progress | completed | blocked | skipped | awaiting_human
+        status: pending       # pending | in_progress | completed | blocked | escalated | skipped | awaiting_human
         actor: agent
+        # capability_tier: low  # a low task also needs reads, writes, steps and done_when: {run, expect}
         completed_by: null
         completed_at: null
         notes: null
         deliverables: []
 
 blockers: []
+escalations: []                 # work handed up a tier: references/tiers.md
 
 artifacts:
   scope: "./scope.md"
