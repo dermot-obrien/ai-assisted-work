@@ -63,9 +63,10 @@ status: scoping               # scoping | discovery | planning | in_progress | b
 #                schedule. It accretes scope and may be long-running or never-ending.
 #                Decomposed into epics. Sets no parent_work_item_id; its parent is
 #                the Initiative.
-#   epic       : a bounded slice sized to land inside one planning period, three
-#                months at most. Decomposed into activities at story granularity.
-#                Anything that cannot land in one period is a workstream, not an epic.
+#   epic       : a bounded bet on an outcome, which may span planning periods.
+#                Each period commits a slice of it sized to land in that period.
+#                Decomposed into activities at story granularity. A subject with
+#                no end is a workstream, not an epic.
 # Task-level work is not promoted above the activity that owns it.
 work_item_level: epic         # workstream | epic
 parent_work_item_id: null     # For an epic, the workstream it belongs to. null = hangs
@@ -73,11 +74,21 @@ parent_work_item_id: null     # For an epic, the workstream it belongs to. null 
                               # lane's epics are sequential phases rather than parallel
                               # subjects. A workstream never sets this.
 initiative_id: null           # Optional parent Initiative ID (e.g., IN-001). null = standalone.
-planning_period: null         # The period this epic lands in, in whatever calendar the
-                              # organisation uses (e.g. "Q1-FY27", "2026-H1"). Epic-only.
+planning_period: null         # The period the epic's current slice is committed to, in
+                              # whatever calendar the organisation uses (e.g. "Q1-FY27",
+                              # "2026-H1"). Moves on each period while the epic runs;
+                              # earlier slices stay on their period's card. Epic-only.
 advances_kr_ids: []           # Optional OKR layer: the KR-NNN Key Results this work item
                               # advances. Empty unless the workspace runs objectives; see
                               # the objective and cadence templates in aaw-start-initiative.
+platform: null                # Optional, epic. The platform as PL-NNN, for reporting.
+                              # Work items are otherwise unchanged. A catalogue need not exist.
+context_ids: []               # Optional, epic. Short ids of the bounded contexts its flows
+                              # change. A catalogue need not exist.
+changes_published_language: null  # Optional, epic. True when it changes a language another
+                              # team has published.
+evidence_control_ids: []      # Optional, epic. The control ids, C-NNN, it must evidence.
+                              # A catalogue need not exist.
 
 # === QUARTER PLANNING (optional, epic-only) ===
 # Read by the quarter-planning skill, where the workspace binds `workItemsDir`, for an
@@ -133,6 +144,8 @@ deliverables:
                                # register, e.g. DLV-012. Null when no register is
                                # configured, or when this product has no standard type.
     name: "{What will exist at the end}"
+    element_ref: null          # Optional string. The building block, service or context
+                               # this product changes, named with that element's own id.
     why_needed: "{Why this work item cannot be done without it}"
     depends_on: []             # Deliverable IDs on THIS work item that must exist first
     quality_criteria: |        # How a reviewer decides this is good enough. Inherited
@@ -203,6 +216,12 @@ activities:
                                # activity contributes to. An activity that produces
                                # nothing is invalid - split it, fold it into another,
                                # or name the product it was really for.
+    capability: null           # Optional. The capability, CAP-NNN, this activity carries.
+    architecture_building_block: null  # Optional. The architecture building block, ABB-NNN.
+    solution_building_block: null      # Optional. The solution building block, SBB-NNN.
+    enforcement_control_ids: []  # Optional. C-NNN of the enforcement point it builds.
+    control_ids: []            # Optional. C-NNN this activity changes.
+                               # A catalogue need not exist for any of these.
     request_ids: []            # Optional feature-request layer: the requests (e.g. FRQ-004)
                                # this story builds part of. A request is assigned to its
                                # epic in the workspace's request register first; stories

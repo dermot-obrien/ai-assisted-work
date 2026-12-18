@@ -26,7 +26,7 @@ const registry = new Registry();
 const WORK = registry.addFile(path.join(ROOT, "schemas/work.schema.json"));
 const def = (name) => registry.resolve(`${WORK}#/$defs/${name}`, null);
 
-const fill = (text) => text.replace(/\b(WI|IN|OBJ|KR|MS)-NNN\b/g, "$1-001");
+const fill = (text) => text.replace(/\b(WI|IN|OBJ|KR|MS|SP)-NNN\b/g, "$1-001");
 const load = (rel) => parse(fill(readFileSync(path.join(ROOT, rel), "utf8")));
 
 let failed = 0;
@@ -46,6 +46,7 @@ const templates = [
   ["skills/work/assets/templates/progress.yaml", "WorkItem"],
   ["skills/work/assets/templates/initiative-progress.yaml", "Initiative"],
   ["skills/work/assets/templates/objective-progress.yaml", "Objective"],
+  ["skills/work/assets/templates/cadence.yaml", "Cadence"],
 ];
 for (const [file, name] of templates) expect(`${file} matches $defs/${name}`, load(file), name, true);
 
@@ -106,6 +107,64 @@ x = clone();
 x.deliverables[0].id = "D-058";
 x.activities[0].produces = "D-058";
 expect("a hyphenated backlog-scoped deliverable id (D-058) is accepted", x, "WorkItem", true);
+
+x = clone();
+delete x.platform;
+delete x.context_ids;
+delete x.changes_published_language;
+delete x.evidence_control_ids;
+delete x.activities[0].capability;
+delete x.activities[0].architecture_building_block;
+delete x.activities[0].solution_building_block;
+delete x.activities[0].enforcement_control_ids;
+delete x.activities[0].control_ids;
+expect("a work item that omits the optional reporting fields is accepted", x, "WorkItem", true);
+
+x = clone();
+x.platform = "PL-001";
+x.context_ids = ["orders", "BC-001"];
+x.changes_published_language = true;
+x.evidence_control_ids = ["C-12"];
+x.activities[0].capability = "CAP-045";
+x.activities[0].architecture_building_block = "ABB-009";
+x.activities[0].solution_building_block = "SBB-004";
+x.activities[0].enforcement_control_ids = ["C-3"];
+x.activities[0].control_ids = ["C-3", "C-10"];
+expect("optional platform, context, control and building-block ids are accepted", x, "WorkItem", true);
+
+x = clone();
+x.platform = "the identity platform";
+expect("a platform that is not PL-NNN is refused", x, "WorkItem", false);
+
+x = clone();
+x.context_ids = ["orders service"];
+expect("a bounded context id that is not a short id is refused", x, "WorkItem", false);
+
+x = clone();
+x.evidence_control_ids = ["CTRL-1"];
+expect("a control id that is not C-NNN is refused", x, "WorkItem", false);
+
+x = clone();
+x.activities[0].capability = "identity";
+expect("a capability that is not CAP-NNN is refused", x, "WorkItem", false);
+
+const cadence = load("skills/work/assets/templates/cadence.yaml");
+const cadenceClone = () => JSON.parse(JSON.stringify(cadence));
+let c = cadenceClone();
+delete c.measure_ids;
+delete c.evidence_due;
+delete c.capacity_held_back;
+expect("a cadence that omits the optional fields is accepted", c, "Cadence", true);
+
+c = cadenceClone();
+c.measure_ids = ["OC-001-M2"];
+c.evidence_due = ["C-4"];
+c.capacity_held_back = "two people for onboarding";
+expect("a cadence may cite measures, list evidence due and record capacity held back", c, "Cadence", true);
+
+c = cadenceClone();
+c.measure_ids = ["OC-001"];
+expect("an outcome measure id without its measure number is refused", c, "Cadence", false);
 
 console.log(failed ? `\n${failed} failure(s).` : "\nwork.schema.json: all cases pass.");
 process.exit(failed ? 1 : 0);

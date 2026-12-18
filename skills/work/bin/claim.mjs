@@ -15,10 +15,15 @@
  *
  *   claim.mjs claim    <WI-NNN-AN> [--base <branch>] [--worker <id>] [--human] [--lease <min>] [--checkout]
  *   claim.mjs list     [<WI-NNN>]
- *   claim.mjs takeover <WI-NNN-AN> [--worker <id>] [--checkout]     an expired claim only
+ *   claim.mjs takeover <WI-NNN-AN> [--worker <id>] [--checkout]     an expired or handed-over claim
+ *   claim.mjs handover <WI-NNN-AN> --to <tier> --reason <text>      ends the lease for another tier
+ *   claim.mjs escalate <WI-NNN-AN> --reason <text> [--to <tier>]    handover to a higher tier
  *   claim.mjs release  <WI-NNN-AN> [--worker <id>]                  deletes the claim branch
  *
- * Common options: --remote <name> (default coordination_remote, then origin), --json.
+ * Common options: --remote <name> (default coordination_remote, then origin), --tier <high|medium|low>
+ * (default WORK_WORKER_TIER), --json. With capability tiers (docs/concepts/capability-tiers.md), a
+ * worker that states its tier may claim only an activity whose capability_tier on the base branch
+ * is that tier, and may take over a handed-over claim only at or above the tier it was handed to.
  * Exit 0: done. Exit 3: held by another worker, still live, or lost a race; pick other work.
  * Exit 1: a problem (no remote, git failed). Exit 2: usage. Needs git and Node.js 18+.
  */
@@ -27,17 +32,22 @@ import { spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { parseYaml } from "./yaml-lite.mjs";
 
 const USAGE = `usage:
   claim.mjs claim    <WI-NNN-AN> [--base <branch>] [--worker <id>] [--human] [--lease <minutes>] [--checkout]
   claim.mjs list     [<WI-NNN>]
   claim.mjs takeover <WI-NNN-AN> [--worker <id>] [--checkout]
+  claim.mjs handover <WI-NNN-AN> --to <tier> --reason <text> [--worker <id>]
+  claim.mjs escalate <WI-NNN-AN> --reason <text> [--to <tier>] [--worker <id>]
   claim.mjs release  <WI-NNN-AN> [--worker <id>]
-options: --remote <name>  --json`;
+options: --remote <name>  --tier <high|medium|low>  --json`;
 
 const PREFIX = "wi/";
 const ACTIVITY = /^WI-\d{3,}-A\d+$/;
 const WORK_ITEM = /^WI-\d{3,}$/;
+const TIERS = ["low", "medium", "high"];
+const rank = (t) => TIERS.indexOf(t);
 
 function fail(code, message) {
   if (message) console.error(message);
@@ -53,7 +63,7 @@ if (argv.length === 0 || ["-h", "--help"].includes(argv[0])) {
 }
 const command = argv[0];
 const opts = { flags: new Set(), values: {}, positional: [] };
-const VALUED = new Set(["--base", "--worker", "--lease", "--remote"]);
+const VALUED = new Set(["--base", "--worker", "--lease", "--remote", "--tier", "--to", "--reason"]);
 for (let i = 1; i < argv.length; i++) {
   const a = argv[i];
   if (VALUED.has(a)) {
@@ -63,7 +73,10 @@ for (let i = 1; i < argv.length; i++) {
   else opts.positional.push(a);
 }
 const json = opts.flags.has("json");
-if (!["claim", "list", "takeover", "release"].includes(command)) fail(2, `unknown command ${command}\n${USAGE}`);
+if (!["claim", "list", "takeover", "handover", "escalate", "release"].includes(command)) fail(2, `unknown command ${command}\n${USAGE}`);
+const tier = opts.values.tier || process.env.WORK_WORKER_TIER || null;
+if (tier && !TIERS.includes(tier)) fail(2, `--tier is high, medium or low, not ${tier}`);
+if (opts.values.to && !TIERS.includes(opts.values.to)) fail(2, `--to is high, medium or low, not ${opts.values.to}`);
 
 // ---------- configuration ----------
 
@@ -144,19 +157,42 @@ function readClaim(activity, sha) {
   const type = claim?.trailers["Work-Holder-Type"] || "agent";
   const lease = Number(claim?.trailers["Work-Lease-Minutes"] ?? (type === "human" ? 480 : 60));
   const lastActivity = head.time;
-  const expires = lastActivity + lease * 60000;
+  // A handover after the claim ends the lease at once and names the tier that may take it.
+  const claimAt = commits.indexOf(claim);
+  const hand = commits.find((c, k) => c.trailers["Work-Handover-To"] && (claimAt < 0 || k < claimAt));
+  const holderTier = claim?.trailers["Work-Holder-Tier"] || null;
+  const expires = hand ? hand.time : lastActivity + lease * 60000;
   return {
     activity,
     branch: PREFIX + activity,
     sha,
     holder: claim?.trailers["Work-Holder"] || null,
     holder_type: type,
+    holder_tier: holderTier,
+    handed_to: hand ? hand.trailers["Work-Handover-To"] : null,
+    handover_reason: hand ? hand.trailers["Work-Handover-Reason"] || null : null,
     acquired: claim ? iso(claim.time) : null,
     last_commit: iso(lastActivity),
     lease_minutes: lease,
     expires: iso(expires),
-    expired: expires <= now(),
+    expired: Boolean(hand) || expires <= now(),
   };
+}
+
+/** The capability_tier of an activity in the work item's progress.yaml at a commit, or null. */
+function activityTier(activity, sha) {
+  const wi = activity.replace(/-A\d+$/, "");
+  const files = git(["ls-tree", "-r", "--name-only", sha]).out.split("\n");
+  const file = files.find((f) => f.endsWith("/progress.yaml") && new RegExp(`(^|/)${wi}(-[^/]*)?/progress\\.yaml$`).test(f));
+  if (!file) return { file: null, tier: null };
+  let doc;
+  try {
+    doc = parseYaml(git(["show", `${sha}:${file}`]).out);
+  } catch (e) {
+    fail(1, `${file} on the base branch could not be read for the activity's tier: ${e.message}`);
+  }
+  const a = (doc?.activities || []).find((x) => x && x.id === activity);
+  return { file, tier: a?.capability_tier || null };
 }
 
 function identityEnv(worker) {
@@ -179,6 +215,7 @@ function claimCommit(activity, parent, worker, type, lease, extra = []) {
     `Work-Claim: ${activity}`,
     `Work-Holder: ${worker}`,
     `Work-Holder-Type: ${type}`,
+    ...(tier ? [`Work-Holder-Tier: ${tier}`] : []),
     `Work-Lease-Minutes: ${lease}`,
     `Work-Nonce: ${randomBytes(8).toString("hex")}`,
     ...extra,
@@ -215,6 +252,10 @@ function report(result, text, code = 0) {
 
 function describeHeld(c) {
   const age = minutes(now() - Date.parse(c.last_commit));
+  if (c.handed_to) {
+    const how = c.holder_tier && rank(c.handed_to) > rank(c.holder_tier) ? "escalated" : "handed down";
+    return `${c.activity} was ${how} to ${c.handed_to} by ${c.holder || "an unknown worker"} on ${c.branch}${c.handover_reason ? `: ${c.handover_reason}` : ""}. A ${c.handed_to} worker or higher may take it over now.`;
+  }
   return `${c.activity} is held by ${c.holder || "an unknown worker"} (${c.holder_type}) on ${c.branch}: claimed ${c.acquired || "at an unknown time"}, last commit ${age} min ago, lease ${c.lease_minutes} min, ${c.expired ? "EXPIRED" : `live until ${c.expires}`}`;
 }
 
@@ -244,6 +285,16 @@ if (command === "claim") {
   const baseSha = remoteSha(base);
   if (!baseSha) fail(1, `the base branch ${base} is not on ${remote}. Push it first, or pass --base.`);
   fetchRef(base);
+  if (tier) {
+    const t = activityTier(activity, baseSha);
+    if (t.tier && t.tier !== tier) {
+      report(
+        { claimed: false, reason: "tier", activity, activity_tier: t.tier, worker_tier: tier, file: t.file },
+        `not claimed: ${activity} waits for a ${t.tier} worker (capability_tier in ${t.file} on ${base}), and you are ${tier}. Pick work at your tier.`,
+        3,
+      );
+    }
+  }
   const sha = claimCommit(activity, baseSha, who, type, lease, [`Work-Base: ${base}`]);
   const pushed = pushLeased(branch, sha, null);
   if (!pushed.ok) {
@@ -257,6 +308,7 @@ if (command === "claim") {
   }
   if (opts.flags.has("checkout")) checkout(branch, sha);
   const result = { claimed: true, activity, branch, sha, base, holder: who, holder_type: type, lease_minutes: lease, acquired: iso(now()) };
+  if (tier) result.holder_tier = tier;
   report(result, `claimed ${activity} on ${branch} (${sha.slice(0, 7)}) from ${base} for ${who}, lease ${lease} min, renewed by every commit you push${opts.flags.has("checkout") ? `\nchecked out ${branch}` : `\nnext: git fetch ${remote} ${branch} && git switch ${branch}`}`);
 }
 
@@ -289,6 +341,13 @@ if (command === "takeover") {
   fetchRef(branch);
   const c = readClaim(activity, observed);
   if (!c.expired) report({ taken_over: false, reason: "live", ...c }, `not taken over: ${describeHeld(c)}`, 3);
+  if (c.handed_to && (!tier || rank(tier) < rank(c.handed_to))) {
+    report(
+      { taken_over: false, reason: "tier", worker_tier: tier, ...c },
+      `not taken over: ${describeHeld(c)} ${tier ? `You are ${tier}.` : "State your tier with --tier."}`,
+      3,
+    );
+  }
   const type = opts.flags.has("human") ? "human" : "agent";
   const lease = Number(opts.values.lease ?? (type === "human" ? 480 : 60));
   // Built on the observed head, so the previous worker's commits are kept for the recovery.
@@ -300,7 +359,46 @@ if (command === "takeover") {
   if (opts.flags.has("checkout")) checkout(branch, sha);
   report(
     { taken_over: true, activity, branch, sha, holder: who, previous: c },
-    `took over ${activity} on ${branch} (${sha.slice(0, 7)}) from ${c.holder || "an unknown worker"}, whose lease expired ${c.expires}. Follow the recovery protocol: verify the completed tasks before resuming.`,
+    c.handed_to
+      ? `took over ${activity} on ${branch} (${sha.slice(0, 7)}), handed to ${c.handed_to} by ${c.holder || "an unknown worker"}. Read the handover reason and the activity's tasks before you start.`
+      : `took over ${activity} on ${branch} (${sha.slice(0, 7)}) from ${c.holder || "an unknown worker"}, whose lease expired ${c.expires}. Follow the recovery protocol: verify the completed tasks before resuming.`,
+  );
+}
+
+if (command === "handover" || command === "escalate") {
+  const activity = needActivity();
+  const branch = PREFIX + activity;
+  const who = worker();
+  const reason = opts.values.reason;
+  if (!reason) fail(2, `--reason is needed: say in a line why the work moves\n${USAGE}`);
+  const observed = remoteSha(branch);
+  if (!observed) fail(3, `${activity} has no claim on ${remote}: claim it first`);
+  fetchRef(branch);
+  const c = readClaim(activity, observed);
+  if (c.holder !== who) report({ handed_over: false, reason: "not_holder", ...c }, `not handed over: ${describeHeld(c)}. Only the holder hands over.`, 3);
+  if (c.handed_to) report({ handed_over: false, reason: "already", ...c }, `not handed over: ${describeHeld(c)}`, 3);
+  const from = tier || c.holder_tier;
+  let to = opts.values.to;
+  if (command === "escalate") {
+    if (!from) fail(2, "escalate needs your tier: pass --tier or set WORK_WORKER_TIER");
+    to = to || TIERS[rank(from) + 1];
+    if (!to) fail(2, `${from} is the top tier: nothing to escalate to. Raise a blocker for a human instead.`);
+    if (rank(to) <= rank(from)) fail(2, `escalate goes up: ${to} is not above ${from}`);
+  } else if (!to) fail(2, `--to <tier> is needed\n${USAGE}`);
+  const message = [
+    `chore(${activity}): ${command === "escalate" ? "escalate" : "hand over"} to ${to}`,
+    "",
+    `Work-Handover-To: ${to}`,
+    `Work-Handover-Reason: ${reason.replace(/\s+/g, " ")}`,
+    `Work-Holder: ${who}`,
+    `Work-Nonce: ${randomBytes(8).toString("hex")}`,
+  ].join("\n");
+  const sha = git(["commit-tree", `${observed}^{tree}`, "-p", observed, "-m", message], { env: identityEnv(who) }).out;
+  const pushed = pushLeased(branch, sha, observed);
+  if (!pushed.ok) report({ handed_over: false, reason: "changed", activity }, `not handed over: ${branch} changed while you looked.`, 3);
+  report(
+    { handed_over: true, activity, branch, sha, from_tier: from, to_tier: to, reason },
+    `${command === "escalate" ? "escalated" : "handed"} ${activity} to ${to} on ${branch} (${sha.slice(0, 7)}): your lease has ended, and a ${to} worker may take it over now. Record the move in progress.yaml.`,
   );
 }
 

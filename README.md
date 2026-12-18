@@ -13,7 +13,7 @@ Until version 4.0.0 this repository was a framework: an `aaw` command, an instal
 
 | Skill | Version | Does |
 |-------|---------|------|
-| [`work`](docs/skills/work.md) | 3.4.0 | Work items, activities, tasks and initiatives in plain files: [`/work start`](docs/skills/work.md#start-work-start) triages, discovers and plans, [`/work progress`](docs/skills/work.md#progress-work-progress) executes under a lock, [`/work status`](docs/skills/work.md#status-work-status), [`/work next`](docs/skills/work.md#next-work-next), [`/work initiative`](docs/skills/work.md#initiative-work-initiative), [`/work dispatch`](docs/skills/work.md#dispatch-work-dispatch) runs a plan with parallel agents through branches and pull requests ([playbook](docs/playbooks/github-parallel-delivery.md)) |
+| [`work`](docs/skills/work.md) | 3.10.2 | Work items, activities, tasks and initiatives in plain files: [`/work start`](docs/skills/work.md#start-work-start) triages, discovers and plans, [`/work progress`](docs/skills/work.md#progress-work-progress) executes under a lock, [`/work status`](docs/skills/work.md#status-work-status), [`/work next`](docs/skills/work.md#next-work-next), [`/work flow`](docs/skills/work.md#flow-work-flow) reads flow measures from the records, [`/work pass`](docs/skills/work.md#pass-work-pass) plans, specifies and executes by capability tier, [`/work initiative`](docs/skills/work.md#initiative-work-initiative), [`/work dispatch`](docs/skills/work.md#dispatch-work-dispatch) runs a plan with parallel agents through branches and pull requests ([playbook](docs/playbooks/github-parallel-delivery.md)) |
 
 Skills that were first published here live in repositories of their own and are not listed in `bundle.json`: `markdown-deck` ([markdown-deck](https://github.com/dermot-obrien/markdown-deck)), `model` ([diagram-model](https://github.com/dermot-obrien/diagram-model)), `pattern`, `use-case` and `cross-reference` ([architecture-pattern](https://github.com/dermot-obrien/architecture-pattern)) and `quarter-planning` ([delivery-planning](https://github.com/dermot-obrien/delivery-planning)). A workspace declares them by repository, as below.
 
@@ -61,7 +61,7 @@ Then open `demo` in your agent, start a new chat and type:
 
 The [quick start](docs/quick-start.md) goes further: a small work item you write by hand and hand to your agent.
 
-The work hierarchy is initiative, work item, activity, task. A work item is either a `workstream` (a durable subject that may never end) or an `epic` (a slice that lands within one planning period, three months at most). An agile team can read epic, story and task. Planning is product-based, after PRINCE2: every activity names the product it advances.
+The work hierarchy is initiative, work item, activity, task. A work item is either a `workstream` (a durable subject that may never end) or an `epic` (a bounded bet on an outcome, which may span planning periods; each period commits a slice of it sized to land in that period). An agile team can read epic, story and task. Planning is product-based, after PRINCE2: every activity names the product it advances.
 
 Inspired by the [BMAD Method](https://github.com/bmad-code-org/BMAD-METHOD), which is the better choice if you want to align specifically to agile methods.
 

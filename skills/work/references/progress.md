@@ -36,16 +36,17 @@ Never write `locks/`, `changelog.log` or the `progress.yaml` version header in `
 
 ### Step 1: Load context
 
-Resolve `work_items_path` from `.aaw-config.yaml` (default `./change/work-items/`). Read in order: `progress.yaml` (note `version` and `deliverables` quality criteria), `scope.md`, and optional `plan.md`, `discovery.md`, `notes.md`, `changes.md` or `agents.md` only when relevant. Do not load raw files from `inputs/` unless the current task explicitly references one.
+Resolve `work_items_path` from `.aaw-config.yaml` (default `./change/work-items/`). Read in order: `progress.yaml` (note `version`, `deliverables` quality criteria, and, when set, the epic's platform, context ids, published-language flag and evidence control ids, and the activity's capability, building blocks and control ids), `scope.md`, and optional `plan.md`, `discovery.md`, `notes.md`, `changes.md` or `agents.md` only when relevant. Do not load raw files from `inputs/` unless the current task explicitly references one. A catalogue need not exist for those ids.
 
 ### Step 2: Find an available activity
 
 Pick the first activity that is:
-- `status: pending`
+- `status: pending`, or waiting for your pass ([tiers.md](tiers.md))
 - Not locked, or lock has `expires < now` verified against the system clock (for expired locks on `in_progress` activities, read [recovery.md](recovery.md))
 - Every `depends_on` activity is `completed`
 - No unresolved blocker in `blockers:`
 - Actor-compatible: skip activities with `actor: human` or where every task is `actor: human`
+- Tier-compatible: when running a pass, `capability_tier` is your tier ([tiers.md](tiers.md))
 
 If nothing is available, list the exact reason per activity (locked with holder/expiry, blocked on dependency/blocker, awaiting human, completed).
 

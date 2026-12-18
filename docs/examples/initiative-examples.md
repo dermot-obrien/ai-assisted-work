@@ -58,13 +58,14 @@ Phase 2 (Creation):
 Then, via /work start:
   WI-040 (workstream) Identity and access      — durable, accretes scope
     WI-041 (epic, Q1-FY27) Federation baseline — bounded, one period
-    WI-042 (epic, Q2-FY27) Agent identity      — bounded, one period
+    WI-042 (epic, Q2-FY27) Agent identity      — bounded, slices in Q2 and Q3
   WI-043 (workstream) Observability            — durable
     WI-044 (epic, Q1-FY27) Trace collection    — bounded
 ```
 
-The workstreams never finish; they accrue epics quarter by quarter, and each epic delivers a
-capability increment. The epics are what get planned, sized and closed.
+The workstreams never finish; they accrue epics, and an epic can run for more than one
+quarter. Each quarter commits a slice of each running epic, and the slice delivers a capability
+increment. The slices are what get planned and sized; the epics are what get closed.
 
 ## When not to create one
 

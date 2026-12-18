@@ -1,6 +1,6 @@
 # work
 
-Work items, activities, tasks and initiatives held in plain files: triage, scope, plan, execute, report. One skill with six flows; until version 3.0.0 the first five were five skills (`aaw-start-work`, `aaw-progress-work`, `aaw-work-status`, `aaw-next-task`, `aaw-start-initiative`). Source: [skills/work/](../../skills/work/SKILL.md).
+Work items, activities, tasks and initiatives held in plain files: triage, scope, plan, execute, report. One skill with eight flows; until version 3.0.0 the first five were five skills (`aaw-start-work`, `aaw-progress-work`, `aaw-work-status`, `aaw-next-task`, `aaw-start-initiative`). Source: [skills/work/](../../skills/work/SKILL.md).
 
 | Flow | Was |
 |---|---|
@@ -10,6 +10,8 @@ Work items, activities, tasks and initiatives held in plain files: triage, scope
 | [`/work next`](#next-work-next) | `aaw-next-task` |
 | [`/work initiative`](#initiative-work-initiative) | `aaw-start-initiative` |
 | [`/work dispatch`](#dispatch-work-dispatch) | new in 3.2.0 |
+| [`/work flow`](#flow-work-flow) | new in 3.9.0 |
+| [`/work pass`](#pass-work-pass) | new in 3.10.0 |
 
 ## Start: `/work start`
 
@@ -194,7 +196,9 @@ You want to know what is in flight, how something is tracking, or what is blocke
   the rest under Standalone.
 - One work item: level, status, period, the intent from `scope.md`, the products and their
   states, the definition of done (how many products are accepted), a progress bar, the
-  activity graph, and every activity and task with who holds or completed it.
+  activity graph, and every activity and task with who holds or completed it. When set, it
+  also shows the epic's platform, context ids, published-language flag and evidence control
+  ids, and each activity's capability, building blocks and control ids.
 - One initiative: its goal, horizon, success criteria and member work items.
 
 Product state and activity progress are reported separately, because every activity can be
@@ -336,6 +340,73 @@ merges. See [claim.mjs](../reference/commands.md#claimmjs) and
 - [Playbook: parallel delivery through GitHub](../playbooks/github-parallel-delivery.md)
 - [/work progress](#progress-work-progress), which each worker runs
 
+## Flow: `/work flow`
+
+New in 3.9.0.
+
+Read flow measures from the work records: how much work finishes in a period, how long an epic takes, how much is open now, what kind of work it is, and what is waiting. It reads and reports; it never writes. Source: [skills/work/references/flow.md](../../skills/work/references/flow.md).
+
+### Use it when
+
+You want to see where work waits or how fast it moves:
+
+```
+/work flow
+/work flow IN-003 2027-Q1
+/work flow WI-017 SP-012
+```
+
+The scope is every work item, an initiative or one work item. The period is a quarter, a month, a cadence or two dates, and the last 90 days when none is given.
+
+### What it reports
+
+| Measure | Read as |
+|---|---|
+| Flow velocity | Activities completed and epics done in the period |
+| Flow time | Days from an epic's `created` to its latest activity's `completed_at`, median and longest |
+| Flow load | Epics and activities open now |
+| Flow distribution | Completed activities by the epic's `type`, and by `capability` and `platform` where set |
+| Waiting now | Blocked and awaiting-human work, and open blockers |
+
+It also names what the records cannot measure: flow efficiency and an activity's own flow time, because the records hold no start or wait times; delivery performance, which the pipeline holds; and outcome measures, which are owned where the outcomes are. A record missing a field a measure needs is listed with the field to set.
+
+With `coordination: github`, it reads the records from the base branch, because that is the canonical state, and takes flow load and waiting from base combined with the claim branches and the activity pull requests.
+
+## Pass: `/work pass`
+
+New in 3.10.0.
+
+Run one pass over a work item at one capability tier: plan high, specify down, escalate up. Tiers name what an agent can be trusted to work out, never a model; `.aaw-config.yaml` maps models to tiers. Background: [Capability tiers](../concepts/capability-tiers.md) and DD-19. Source: [skills/work/references/tiers.md](../../skills/work/references/tiers.md).
+
+### Use it when
+
+You want judgement spent once, by the most capable agent, and the bulk of the doing run by the cheapest agent that can do it exactly. Give each agent one line:
+
+```
+Run /work pass 0 on add rate limiting to the public API.
+Run /work pass 1 on WI-012 as a medium worker, id agent-012-1.
+Run /work pass 2 on WI-012 as a low worker, id agent-012-7.
+```
+
+### What it does
+
+| Pass | Tier | Does |
+|---|---|---|
+| 0 plan | `high` | Scopes and plans the work item, and sets `capability_tier` on every activity and task |
+| 1 specify | `medium` | Per activity: does the tasks that need judgement, writes the rest out to the low standard (steps, reads, writes, `done_when`), or does them when the spec would cost about as much as the work, then hands the activity down |
+| 2 execute | `low` | Per activity: follows each task's steps and checks it with `bin/done.mjs` |
+
+Any agent stops and escalates the moment the work needs more judgement than its tier: the task becomes `escalated`, the question goes in the work item's `escalations` list, and the tier above respecifies it, does it, or escalates again. About 80% of the work done at `low` is the aim, as a heuristic that nothing measures.
+
+### Scripts
+
+| Script | Does |
+|---|---|
+| `bin/claim.mjs claim --tier <tier>` | Claims only an activity waiting for that tier |
+| `bin/claim.mjs handover` and `escalate` | Ends the lease and names the tier that may take the activity over |
+| `bin/done.mjs <task>` | Runs a task's `done_when` checks; exit 0 when all hold |
+| `bin/check.mjs` | Reports unspecified low tasks, mis-tiered activities and unresolved escalations |
+
 ## Initiative: `/work initiative`
 
 Was `aaw-start-initiative`.
@@ -353,8 +424,8 @@ Several work items serve one goal and you want them tracked together:
 /work initiative group WI-004, WI-007 and WI-009 under the data migration
 ```
 
-If the thing asked for is itself bounded and fits in one planning period, it is an epic, not
-an initiative, and the skill says so rather than creating a container with one member.
+If the thing asked for is itself one bounded bet on an outcome, it is an epic, even if it
+spans several planning periods, not an initiative, and the skill says so rather than creating a container with one member.
 
 ### What it does
 
@@ -367,7 +438,7 @@ an initiative, and the skill says so rather than creating a container with one m
    | File | Holds |
    |------|-------|
    | `scope.md` | The goal, success criteria, horizon, the work items table, why it exists, scope boundaries |
-   | `progress.yaml` | `initiative_id`, `title`, `status: proposed`, owner, dates, `work_items`, optional `root_work_item` |
+   | `progress.yaml` | `initiative_id`, `title`, `status: proposed`, owner, dates, `work_items`, optional `vision` and `priority`, optional `root_work_item` |
 
 3. Registration. For each existing work item named, it sets `initiative_id` in that work
    item's own `progress.yaml`, which is the source of truth, and adds it to the initiative's
@@ -382,8 +453,9 @@ Initiative statuses: `proposed`, `active`, `on_hold`, `completed`, `done`, `canc
 
 On request, it also creates objectives (`OBJ-NNN`), key results (`KR-NNN`) and cadences such
 as sprints (`SP-NNN`). A work item records the key results it advances in `advances_kr_ids`;
-the objective's list of work items is a cache. Nothing changes for a workspace that does not
-use it.
+the objective's list of work items is a cache. A cadence's goal may cite outcome measure ids
+(`OC-NNN-Mn`), and a cadence may list the evidence due as control ids and record capacity
+held back. Nothing changes for a workspace that does not use it.
 
 ### Configuration
 

@@ -5,14 +5,14 @@
   },
   "metadata": {
     "description": "AI-Assisted Work standalone Agent Skills.",
-    "version": "3.4.0"
+    "version": "3.10.2"
   },
   "plugins": [
     {
       "name": "work",
       "source": "./",
       "description": "Manage work items, activities, tasks and initiatives in plain files.",
-      "version": "3.4.0",
+      "version": "3.10.2",
       "skills": ["./skills/work"],
       "license": "CC-BY-4.0 AND Apache-2.0"
     }
