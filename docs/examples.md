@@ -4,7 +4,7 @@ Where to find worked examples and the templates the skills fill in.
 
 ## Start small
 
-The [quick start](quick-start.md) builds a two-activity work item, `WI-001 Onboarding checklist`, by hand in step 5. It is the smallest `progress.yaml` the skill accepts at `schema_version: 3`: one product, one agent activity, and one human activity that waits on it.
+The [quick start](quick-start.md) builds a two-activity work item, `WI-001 Onboarding checklist`, by hand in step 5. It is the smallest `progress.yaml` the skill accepts at `schema_version: 4`: one product, one agent activity, and one human activity that waits on it.
 
 ## A real work item
 
@@ -39,6 +39,7 @@ Every field is explained in a comment where it appears. The installed skill unde
 | [D01-template.md](templates/deliverables/D01-template.md) | A deliverable |
 | [initiative-progress.yaml](templates/initiative-progress.yaml), [initiative-scope.md](templates/initiative-scope.md) | An initiative |
 | [objective-progress.yaml](templates/objective-progress.yaml), [cadence.yaml](templates/cadence.yaml) | The optional OKR layer |
+| [weekly-checkin-page.md](templates/weekly-checkin-page.md) | Low-friction Confluence check-in template for weekly team and personal reporting |
 
 ## Configuration examples
 

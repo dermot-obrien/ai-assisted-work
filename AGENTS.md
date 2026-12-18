@@ -17,3 +17,7 @@ These instructions are for any agent, in any tool. This repository holds the `wo
 ## Writing style
 
 No em dashes as sentence punctuation, no bold inside a sentence, British spelling.
+
+## Public repository privacy
+
+This is a public repository. Keep all examples, playbooks, templates, tests and skill instructions strictly generic and agnostic: never include personal names (outside author/copyright metadata), personal vault folder names, employers, clients, currencies, jurisdictions or any detail traceable to the author's personal or work life.
