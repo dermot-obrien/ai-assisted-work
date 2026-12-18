@@ -125,7 +125,7 @@ The installed skills are copies. An edit made to a copy is lost at the next inst
 
 - [Work management](work-management.md): the full reference, including recovery
 - [Agent boundaries](agent-boundaries.md): what agents may decide alone
-- [Capability tiers](capability-tiers.md) (proposed): planning high, specifying down to exact tasks, escalating up
+- [Capability tiers](capability-tiers.md): planning high, specifying down to exact tasks, escalating up
 - [Development work](development-work.md) and [Architecture work](architecture-work.md)
 - [Architect cognitive load](architect-cognitive-load.md): the motivation
 - [Design decisions](../about/design-decisions.md): why it is built this way

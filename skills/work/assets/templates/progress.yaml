@@ -46,7 +46,7 @@ activities:
     control_ids: []               # C-NNN this activity changes
     status: pending           # pending | in_progress | awaiting_human | completed | blocked | escalated | skipped
     actor: any                # agent | human | any
-    # capability_tier: medium # with capability tiers: high | medium | low, the tier it waits for next
+    # capability_tier: medium # high | medium | low
     depends_on: []
     completed_by: null
     completed_at: null
@@ -57,14 +57,14 @@ activities:
         title: "{Task title}"
         status: pending       # pending | in_progress | completed | blocked | escalated | skipped | awaiting_human
         actor: agent
-        # capability_tier: low  # a low task also needs reads, writes, steps and done_when: {run, expect}
+        # capability_tier: low  # low also needs reads, writes, steps, done_when
         completed_by: null
         completed_at: null
         notes: null
         deliverables: []
 
 blockers: []
-escalations: []                 # work handed up a tier: references/tiers.md
+escalations: []
 
 artifacts:
   scope: "./scope.md"
