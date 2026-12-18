@@ -737,15 +737,16 @@ Agents now come in clearly different capabilities and costs. A highly capable mo
 
 ### Decision
 
+- **Three passes over every work item.** A `high` plan pass sets scope, products, the activity graph and a tier per task. A `medium` specify pass goes through every activity end to end, does the tasks that need judgement or are quicker to do than to specify, writes the rest out to the low standard, and hands the activity down. A `low` execute pass has one agent per activity work all its specified tasks. Target: about 80% of the work, in lines changed, done by the low tier (`low_share_target`, default 0.8), read from a `Work-Tier` commit trailer and reported by `/work flow`; spec writing counts against the higher tiers.
 - **Three tiers, named by capability, never by model.** `high` plans (scope, products, activity graph, decisions, final quality checks), `medium` specifies and interprets at activity level, `low` executes exact specs. A workspace maps its current models to tiers in `.aaw-config.yaml`. Activities and tasks carry an optional `capability_tier`; untiered work behaves as today.
 - **A spec standard for the low tier.** Ordered steps, every value given or copied from a named source, the files read and written listed, and a mechanical `done_when` check (a command and its expected result). No step asks the executor to describe, summarise, decide or choose.
 - **An explicit rule for when to stop pushing down.** A task is specified for the tier below only when its spec is no more than half the output it describes, counted over every task that shares the spec (`push_down_ratio`, default 0.5). Otherwise the tier that found it does it.
 - **Escalation at every tier.** An agent stops as soon as the work needs judgement its tier does not carry, marks the task `escalated` with `escalated_to` the next tier, records the question in the work item's `escalations` list, and hands the activity up. The tier above respecifies it and sends it back down, does it, or escalates again; `high` escalates to the owner through the existing `actor: human`.
-- **Escalation is a claim handover.** With `coordination: github`, `claim.mjs escalate` ends the holder's lease at once, and only a worker at or above the escalated tier may take the claim branch over, keeping the commits and the pull request.
+- **Passes and escalations are claim handovers.** With `coordination: github`, `claim.mjs handover` (down after the specify pass, up to escalate) ends the holder's lease at once, and only a worker at or above the named tier may take the claim branch over, keeping the commits and the pull request.
 
 ### Rationale
 
-- Judgement is spent once, where the plan is made, and the volume of the doing runs where it is cheapest.
+- Judgement is spent once, where the plan is made, and the volume of the doing runs where it is cheapest. An explicit share target makes that measurable per work item instead of a hope.
 - Tiers outlive models: when a model changes, one configuration line changes; when a cheaper model gets better, plans move work down and the escalation counts show whether that held.
 - A mechanical `done_when` means nobody judges a low-tier result, and a mechanical set of escalation triggers means the executor never has to judge whether to guess.
 - Escalations land in the record, so a spec that keeps failing is visible as a planning defect, and the fix goes into the spec for every task that shares it.

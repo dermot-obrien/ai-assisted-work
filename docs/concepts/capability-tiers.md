@@ -2,7 +2,7 @@
 
 > Status: proposed in DD-19. Nothing here is in the `work` skill, the schema or the scripts yet. This page is the proposal to review; the field names, rules and defaults are what the implementation would follow once it is accepted.
 
-Agents differ in what they can be trusted to work out for themselves. A highly capable model can plan, weigh options and decide; a less capable one is fast and cheap, and reliable only when nothing is left to interpret. AAW already has three levels of work: the work item, its activities and their tasks. Capability tiers line those levels up with three kinds of agent, so that judgement is spent once, high up, and the bulk of the doing runs at the lowest tier that can do it exactly.
+Agents differ in what they can be trusted to work out for themselves. A highly capable model can plan, weigh options and decide; a less capable one is fast and cheap, and reliable only when nothing is left to interpret. AAW already has three levels of work: the work item, its activities and their tasks. Capability tiers line those levels up with three kinds of agent and three passes over each work item, so that judgement is spent once, high up, and the bulk of the doing runs at the lowest tier that can do it exactly. The aim is 80/20: about 80% of the work done by the low tier because it is fully specified, and about 20% by the tiers that reason and plan.
 
 The framework names tiers, never models. Models change every few months; what each tier is trusted to do does not. A workspace maps its current models to tiers in `.aaw-config.yaml`.
 
@@ -18,15 +18,30 @@ A person sits above `high`: decisions only the owner can make stay `actor: human
 
 The rule that runs through all three is push down, escalate up. A tier pushes work down as far as the spec allows, and an agent at any tier stops the moment the work needs more judgement than its tier carries, and hands it back up.
 
+## Three passes over a work item
+
+Each tier makes one explicit pass, run on that tier's model.
+
+| Pass | Tier | Covers | Leaves behind |
+|---|---|---|---|
+| 1. Plan | `high` | The whole work item | Scope, the product breakdown, the activity graph and the decisions of record. Every activity specified to the medium standard, tasks named and ordered, and each task given the tier that is expected to do it |
+| 2. Specify | `medium` | Every activity, end to end | For each activity: its medium tasks done, and its low tasks written out to the low standard. Where the stop-pushing-down rule says a task is quicker to do than to specify, the medium agent does it. The activity is then handed down to `low`, or completed if nothing is left |
+| 3. Execute | `low` | The residue: every task specified to the low standard | One low agent claims a handed-down activity and works all of its low tasks in order, checking each with its `done_when`. Anything the spec does not answer is escalated, never guessed |
+
+- The specify pass covers every activity, so no task reaches the low tier unspecified. An activity's execute pass can start as soon as its own specify pass is done; it need not wait for the whole work item.
+- The plan pass orders each activity's tasks so the judgement comes first. A medium task that needs the output of a low task in the same activity is a planning defect: split the activity.
+- Escalations run the passes backwards for one task at a time (see Escalation below). The owner's decisions and acceptances stay `actor: human`, outside the passes.
+- A small work item may not earn three passes. The plan pass may mark an activity `medium` and fully worked at that tier when the push-down rule says nothing in it is worth specifying.
+
 ## Recording the tier
 
 A new optional field, `capability_tier: high | medium | low`, on activities and tasks.
 
-- A task without a tier takes its activity's tier.
-- An activity's tier is at least the highest tier of its tasks, because one worker holds one activity. The check reports an activity tiered below one of its tasks.
+- On a task it is the tier expected to do the task. A task without one takes its activity's tier.
+- On an activity it is the tier the activity waits for next. It starts at the tier of the first pass that has work in it (usually `medium`), moves down to `low` when the specify pass hands it down, and moves up when a task is escalated. The check reports an activity tiered below any of its open tasks.
+- When a task completes, `completed_tier` records the tier of the agent that did it. That is what the 80/20 measure counts, and it differs from `capability_tier` when a task was escalated or done early by a higher tier.
 - An activity or task without a tier is untiered: any agent may take it, exactly as today. Existing work items are unaffected.
-- An agent takes the activities at its own tier first, and lower-tier activities only when none at its tier is available. It never takes one above its tier.
-- Inside an activity it holds, a worker may hand its lower-tier tasks to a lower-tier sub-agent in the same checkout. It stays the holder and answers for the result; the sub-agent's escalations come back to it.
+- An agent takes activities waiting for its own tier, and never one waiting for a higher tier. A higher tier may take a lower-tier activity only when the owner or the dispatch says so, because doing low-tier work at a higher tier spends the budget the 80/20 target protects.
 
 ## The low-tier spec standard
 
@@ -69,6 +84,19 @@ Specifying a task for the tier below costs output too. A tier does a task itself
 - A planner records the estimate when it is close: `spec_lines` and `output_lines` on the task. `/work flow` can later compare the estimate with the diff, so the ratio can be tuned from evidence.
 
 This plays the part the two-minute rule plays in Getting Things Done: an explicit threshold below which planning the work costs more than doing it.
+
+## The 80/20 target
+
+About 80% of a work item's work should be done by the low tier, and about 20% by the medium and high tiers. The target is a workspace setting, `capability_tiers.low_share_target`, default `0.8`. It is a target to plan towards and review against, not a gate: the stop-pushing-down rule still decides each task.
+
+The measure is the low-tier share of output, counted in lines changed, because counting tasks rewards splitting them:
+
+- Every task commit carries a `Work-Tier: <tier>` trailer, the tier of the agent that made it. Specs count too: the lines the specify pass writes into `progress.yaml` are medium-tier output, so writing exact specs is charged to the 20% it costs.
+- `/work flow WI-NNN` reports the share: lines changed by low-tier commits over lines changed by all task commits on the work item, with the medium and high shares beside it.
+- Where work items are not in git (`coordination: files` with work items outside the repository), the share falls back to `output_lines` on completed tasks by `completed_tier`, and to a plain count of tasks by `completed_tier` where those are not recorded. The report says which it used.
+- Before any work starts, the plan pass can estimate the share from `output_lines` on tasks by `capability_tier`. The work check warns when the estimate is below the target, which is the cheapest time to fix it.
+
+When the two rules pull apart, the answer is usually in the plan rather than in either rule. A work item below target is often a set of small edits that each fail the stop-pushing-down rule alone. Grouped under one shared spec, they pass it, and the work moves down. Escalation counts read beside the share show whether pushing down held: a high low-tier share with many escalations means the specs are too thin.
 
 ## Escalation: fail fast at every tier
 
@@ -121,14 +149,14 @@ Escalations are part of the plan's evidence. A spec that keeps escalating is a p
 
 With `coordination: files`, the holder records the escalation in `progress.yaml` first and then deletes its lock, as the release order already requires.
 
-With `coordination: github`, escalation is a tier-gated handover of the claim branch, so the next holder keeps the commits and the draft pull request:
+With `coordination: github`, moving an activity between passes is a tier-gated handover of the claim branch, in either direction, so the next holder keeps the commits and the draft pull request. One activity has one branch and one pull request across all its passes.
 
 - `claim.mjs claim` takes `--tier <high|medium|low>` (or `WORK_WORKER_TIER`) and records it in the claim commit as `Work-Holder-Tier`.
-- `claim.mjs escalate WI-NNN-AN --to <tier> --reason <text>` is for the holder only. It pushes a commit carrying `Work-Escalated-To` and `Work-Escalation-Reason`, which ends the holder's lease at once.
-- `claim.mjs takeover` succeeds on an escalated claim without waiting for expiry, but only for a worker whose `--tier` is at or above `Work-Escalated-To`. A lower-tier worker is refused with exit 3, as for a live claim.
-- `claim.mjs list` shows "escalated to medium" and the reason beside the holder.
+- `claim.mjs handover WI-NNN-AN --to <tier> --reason <text>` is for the holder only. It pushes a commit carrying `Work-Handover-To` and `Work-Handover-Reason`, which ends the holder's lease at once. The specify pass uses it to hand an activity down (`--to low`); any tier uses it to escalate (`--to` a higher tier). `claim.mjs escalate` is the same command with the next tier up as the default.
+- `claim.mjs takeover` succeeds on a handed-over claim without waiting for expiry, but only for a worker whose `--tier` is at or above `Work-Handover-To`. A lower-tier worker is refused with exit 3, as for a live claim. Dispatch starts the cheapest model that qualifies.
+- `claim.mjs list` shows "handed down to low" or "escalated to medium", with the reason, beside the holder.
 
-`claim.mjs` stays free of a YAML parser: it records tiers and enforces the escalation handover. Which activity an agent may claim in the first place is decided by the `/work progress` flow from `progress.yaml`; the tier recorded in each claim commit lets a review see any breach.
+`claim.mjs` stays free of a YAML parser: it records tiers and enforces the handover. Which activity an agent may claim in the first place is decided by the `/work progress` flow from `progress.yaml`; the tier recorded in each claim commit lets a review see any breach.
 
 ## Checks
 
@@ -137,7 +165,9 @@ The work check gains these, for active work items:
 | Finding | Level |
 |---|---|
 | A `low` task without `steps`, `writes` or `done_when` | error |
-| An activity tiered below one of its tasks | error |
+| An activity tiered below one of its open tasks | error |
+| A completed task without `completed_tier`, on a tiered work item | error |
+| A planned low-tier share, from `output_lines`, below `low_share_target` | warning |
 | A task or activity `escalated` without `escalated_to`, or without an open entry in `escalations` | error |
 | An escalation whose `to_tier` is not above its `from_tier` | error |
 | A work item in `review` or `done` with an open escalation | error |
@@ -154,6 +184,7 @@ capability_tiers:
   medium: <your mid-range model>
   low: <your fastest, cheapest model>
   push_down_ratio: 0.5
+  low_share_target: 0.8
 ```
 
 When a model changes, the workspace changes one line. When a new model is strong enough to move work down a tier, the plan's tiers are what change, and the escalation counts show whether the move held.
@@ -174,14 +205,17 @@ An epic adds a capability catalogue to an architecture repository: renumber the 
 | Integrate | `low`, owner step `human` | Add a binding line and table rows, run the stage tool and compare with the expected stages. A mismatch is an escalation, not a fix |
 | Final quality check | `high`, assigned by the owner | Judging the whole against the plan |
 
+Run through the three passes, the plan pass sets those tiers, the specify pass writes the capability pages' shared spec and the README text and does the decision records, parser fix and building-block pages itself, and the execute pass does the renumber, the bindings, the capability pages, the integration steps and every check run.
+
 Three things show up in a breakdown like this. Most of the cost sits in a few medium activities. Several low-tier candidates fall short only because one value is described rather than given, so the cheapest fix is often to the spec. And the escalation triggers make the gaps visible the first time a low-tier agent meets them, instead of leaving them to be guessed.
 
 ## What changes in AAW if this is accepted
 
-- Schema: `capability_tier`, `escalated_to`, `reads`, `writes`, `steps`, `done_when`, `spec_lines` and `output_lines` on tasks; `capability_tier` and `escalated_to` on activities; `escalated` added to the task and activity status lists; an `escalations` list and an `Escalation` definition on the work item. All optional; older files stay valid.
-- Planning flow: tier each activity and task; apply the spec standard and the stop-pushing-down rule.
-- Progress and next flows: take activities by tier; fail fast on the triggers; escalate.
-- Dispatch: start each worker on its tier's model.
-- `bin/claim.mjs`: `--tier`, `escalate`, tier-gated `takeover`, tiers in `list`.
+- Schema: `capability_tier`, `completed_tier`, `escalated_to`, `reads`, `writes`, `steps`, `done_when`, `spec_lines` and `output_lines` on tasks; `capability_tier` and `escalated_to` on activities; `escalated` added to the task and activity status lists; an `escalations` list and an `Escalation` definition on the work item. All optional; older files stay valid.
+- Planning flow: becomes the plan pass; tiers each activity and task, and estimates the low-tier share.
+- A specify pass in the progress flow for medium-tier workers: specify to the low standard, apply the stop-pushing-down rule, hand down.
+- Progress and next flows: take activities by tier; fail fast on the triggers; escalate; record `completed_tier` and the `Work-Tier` trailer.
+- Dispatch: runs the passes, starting each worker on its tier's model.
+- `bin/claim.mjs`: `--tier`, `handover` and `escalate`, tier-gated `takeover`, tiers in `list`.
 - `bin/done.mjs` (new) and the work check findings above.
-- Flow measures: escalations by tier and trigger; spec estimates against diffs.
+- Flow measures: the low-tier share against `low_share_target`; escalations by tier and trigger; spec estimates against diffs.
