@@ -28,11 +28,11 @@ An optional, **context-free** outcome layer so work can ladder to measurable goa
 
 So: an **Initiative** (multi-quarter) ladders to several Objectives; an **Epic** (Work Item, which may span quarters) advances each quarter's KRs through the slice committed in that quarter; a **sprint/week goal** is a *step that advances* a KR — it is **not** the Objective (keep them distinct).
 
-**Measures owned elsewhere:** where another system already defines the outcome measures, such as an architecture continuum's outcome measures (`OC-NNN-Mn`), a Key Result cites one with `measure_ref` and adds the period and the owner. Its baseline, target and current then come from that measure, so the two never disagree.
+**Measures owned elsewhere:** where another system already defines the outcome measures, a Key Result cites one with `measure_ref` and adds the period and the owner. Its baseline, target and current then come from that measure, so the two never disagree.
 
 This layer is optional and additive: work items function with or without it, and it carries no domain or tenant vocabulary (a host context maps its own Strategic Themes, value areas, etc. onto Objectives/KRs). Records live alongside work items, e.g. `objectives/OBJ-NNN/`. Templates ship with the `work` skill, at `skills/work/assets/templates/objective-progress.yaml` and `cadence.yaml`, beside the initiative templates, because an Objective is a strategic container like an Initiative.
 
-The sprint cadence already exists as an optional `SP-NNN`. It stays optional. Its goal may cite outcome measure ids `OC-NNN-Mn` in `measure_ids`. A cadence may list the evidence due, as control ids `C-NNN`, in `evidence_due`, and may record capacity held back in `capacity_held_back`. A budget check belongs in delivery-planning. A catalogue need not exist.
+The sprint cadence already exists as an optional `SP-NNN`. It stays optional. Its goal may cite outcome measure ids in `measure_ids`. A cadence may list the evidence due, as control ids `C-NNN`, in `evidence_due`, and may record capacity held back in `capacity_held_back`. A budget check belongs in delivery-planning. A catalogue need not exist.
 
 ## Work Items
 
@@ -305,7 +305,7 @@ a branch + a changelog line); a **change** creates a light `progress.yaml` + bri
 
 Even a "decision to do nothing" is a deliverable - document the analysis and rationale. Deliverables are tracked at the activity level, not individual tasks.
 
-A deliverable may name the building block, service or context it changes with `element_ref`, an optional string. The value is that element's own identifier.
+A deliverable may name the component, service or context it changes with `element_ref`, an optional string. The value is that element's own identifier.
 
 **Deliverable ID Convention:**
 
