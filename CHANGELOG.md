@@ -8,6 +8,9 @@ Adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## Unreleased
 
 ### Fixed
+- work 3.12.3: the cadence templates no longer create `evidence_due`, deprecated in work-ontology 1.4.0, and the initiative reference and docs leave it to a framework's profile (DD-20).
+
+### Fixed
 - work 3.12.2: the flow and initiative references no longer name an outcome measure's form or a planning bundle (DD-20).
 
 ### Changed

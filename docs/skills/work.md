@@ -455,8 +455,7 @@ Initiative statuses: `proposed`, `active`, `on_hold`, `completed`, `done`, `canc
 On request, it also creates objectives (`OBJ-NNN`), key results (`KR-NNN`) and cadences such
 as sprints (`SP-NNN`). A work item records the key results it advances in `advances_kr_ids`;
 the objective's list of work items is a cache. A cadence's goal may cite outcome measure ids,
-and a cadence may list the evidence due as control ids and record capacity
-held back. Nothing changes for a workspace that does not use it.
+and a cadence may record capacity held back. Nothing changes for a workspace that does not use it.
 
 ### Configuration
 
