@@ -5,7 +5,7 @@ license: CC-BY-4.0
 compatibility: "Reads optional .aaw-config.yaml at the workspace root; falls back to defaults. bin/check.mjs, bin/claim.mjs and bin/done.mjs need Node.js 18+."
 metadata:
   author: dermot-obrien
-  version: "3.12.1"
+  version: "3.12.2"
 ---
 
 # Work
