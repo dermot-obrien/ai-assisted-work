@@ -7,6 +7,10 @@ Adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
+## [work 3.11.0] - 2026-12-19
+
+Released as the `work--v3.11.0` tag, gathering work 3.4.1 to 3.11.0.
+
 ### Changed
 - work 3.4.1: an epic is a bounded bet on an outcome and may span planning periods. Each period commits a slice of it sized to land in that period, and `planning_period` names the period of the current slice. The three-month limit on an epic is removed from the schema's description, the concepts page, the README, the templates and the examples.
 
