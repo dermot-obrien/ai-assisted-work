@@ -5,7 +5,7 @@ license: CC-BY-4.0
 compatibility: "Reads optional .aaw-config.yaml at the workspace root; falls back to defaults. bin/check.mjs, bin/claim.mjs and bin/done.mjs need Node.js 18+."
 metadata:
   author: dermot-obrien
-  version: "3.11.0"
+  version: "3.12.0"
 ---
 
 # Work
@@ -30,7 +30,7 @@ Read the flow reference before acting, and load secondary references only when t
 ## Model
 
 - Hierarchy: Initiative (`IN-NNN`), Work Item / Epic (`WI-NNN`, bounded or `ongoing: true`; optional `workstream` for formal multi-epic lanes), Activity / Story (`WI-NNN-A1`), Task (`WI-NNN-A1-T1`).
-- Optional reporting, all omitable, and none looked up in a catalogue: an epic may record `platform` (`PL-NNN`), `context_ids` (short ids), `changes_published_language` and `evidence_control_ids` (`C-NNN`); an activity may carry `capability` (`CAP-NNN`), `architecture_building_block` (`ABB-NNN`), `solution_building_block` (`SBB-NNN`), `enforcement_control_ids` and `control_ids`; a cadence (`SP-NNN`) may cite `measure_ids` (`OC-NNN-Mn`), list `evidence_due` and record `capacity_held_back`. An activity changes one context where it can. That is guidance, not a schema constraint.
+- Optional reporting, all omitable, and none looked up in a catalogue: a cadence (`SP-NNN`) may cite `measure_ids` (`OC-NNN-Mn`) and record `capacity_held_back`. Frameworks above this one add their own fields to the same files, through a profile the workspace composes; the work skill keeps whatever it finds. The architecture fields (`platform`, `context_ids`, `changes_published_language` and `evidence_control_ids` on an epic; `capability`, `architecture_building_block`, `solution_building_block`, `enforcement_control_ids` and `control_ids` on an activity; `evidence_due` on a cadence) are deprecated in work-ontology 1.4.0 and leave this schema in 2.0.0, defined from then on by the profile that adds them, under the same names ([DD-20](https://github.com/dermot-obrien/ai-assisted-work/blob/main/docs/about/design-decisions.md#dd-20-the-work-layer-names-no-other-frameworks-concepts)).
 - Products: every activity names `produces: WI-NNN-D{N}`. A bounded epic is `done` when every product is `accepted`; an ongoing epic rests in `idle` between increments.
 - Files: `{work_items_path}/WI-NNN-<kebab-title>/` has a two-file core: living `scope.md` (agent cold-start brief) and `progress.yaml` (source of truth), plus optional `inputs/` (raw external files), `discovery.md`, `decisions.md`, `plan.md`, `history.yaml`, `deliverables/` and `locks/`.
 

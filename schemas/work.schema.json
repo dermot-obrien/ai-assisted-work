@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "pkg:generic/dermot-obrien/ai-assisted-work/work-ontology@1.3.0",
+  "$id": "pkg:generic/dermot-obrien/ai-assisted-work/work-ontology@1.4.0",
   "title": "Work ontology",
   "description": "The work layer of the layered ontology in DD-11: WorkItem, Activity, Task, Initiative, Deliverable, Stakeholder and the shared primitives, as they are written on disk (progress.yaml, snake_case). The source of truth for these concepts. Higher layers reference these definitions by $ref, using the module's identifier without its version (pkg:generic/dermot-obrien/ai-assisted-work/work-ontology#/$defs/WorkItem), and extend them with allOf, never copy them. Objects are open, so a layer adds fields without redefining a type. A Deliverable is what a work item produces; a registered product that consumers use and raise feature requests against belongs to the delivery layer, not to this one.",
   "$comment": "packages/protocol/src/schema.ts is checked against this file by scripts/check-protocol-schema.mjs. The progress.yaml templates are tested against it by scripts/test-work-schema.mjs.",
@@ -52,12 +52,14 @@
       "type": ["string", "null"]
     },
     "PlatformId": {
-      "description": "A platform id, PL-NNN, recorded for reporting. A catalogue need not exist.",
+      "description": "Deprecated with the architecture fields that use it (work-ontology 1.4.0). A platform id, PL-NNN, recorded for reporting. A catalogue need not exist.",
+      "deprecated": true,
       "type": "string",
       "pattern": "^PL-[0-9]+$"
     },
     "ControlId": {
-      "description": "A control id, C-NNN. A catalogue need not exist.",
+      "description": "Deprecated with the architecture fields that use it (work-ontology 1.4.0). A control id, C-NNN. A catalogue need not exist.",
+      "deprecated": true,
       "type": "string",
       "pattern": "^C-[0-9]+$"
     },
@@ -67,17 +69,20 @@
       "pattern": "^OC-[0-9]+-M[0-9]+$"
     },
     "CapabilityId": {
-      "description": "A capability id, CAP-NNN. A catalogue need not exist.",
+      "description": "Deprecated with the architecture fields that use it (work-ontology 1.4.0). A capability id, CAP-NNN. A catalogue need not exist.",
+      "deprecated": true,
       "type": "string",
       "pattern": "^CAP-[0-9]+$"
     },
     "ArchitectureBuildingBlockId": {
-      "description": "An architecture building block id, ABB-NNN. A catalogue need not exist.",
+      "description": "Deprecated with the architecture fields that use it (work-ontology 1.4.0). An architecture building block id, ABB-NNN. A catalogue need not exist.",
+      "deprecated": true,
       "type": "string",
       "pattern": "^ABB-[0-9]+$"
     },
     "SolutionBuildingBlockId": {
-      "description": "A solution building block id, SBB-NNN. A catalogue need not exist.",
+      "description": "Deprecated with the architecture fields that use it (work-ontology 1.4.0). A solution building block id, SBB-NNN. A catalogue need not exist.",
+      "deprecated": true,
       "type": "string",
       "pattern": "^SBB-[0-9]+$"
     },
@@ -305,24 +310,29 @@
           "$ref": "#/$defs/NullableString"
         },
         "capability": {
-          "description": "The capability, CAP-NNN, this activity carries. Optional. A catalogue need not exist.",
+          "description": "Deprecated in work-ontology 1.4.0, to be removed in 2.0.0: an architecture field, which a framework above this one defines. A workspace that records it composes that framework's profile, which keeps the field's name and form. Was: The capability, CAP-NNN, this activity carries. Optional. A catalogue need not exist.",
+          "deprecated": true,
           "anyOf": [{ "$ref": "#/$defs/CapabilityId" }, { "type": "null" }]
         },
         "architecture_building_block": {
-          "description": "The architecture building block, ABB-NNN, this activity carries. Optional. A catalogue need not exist.",
+          "description": "Deprecated in work-ontology 1.4.0, to be removed in 2.0.0: an architecture field, which a framework above this one defines. A workspace that records it composes that framework's profile, which keeps the field's name and form. Was: The architecture building block, ABB-NNN, this activity carries. Optional. A catalogue need not exist.",
+          "deprecated": true,
           "anyOf": [{ "$ref": "#/$defs/ArchitectureBuildingBlockId" }, { "type": "null" }]
         },
         "solution_building_block": {
-          "description": "The solution building block, SBB-NNN, this activity carries. Optional. A catalogue need not exist.",
+          "description": "Deprecated in work-ontology 1.4.0, to be removed in 2.0.0: an architecture field, which a framework above this one defines. A workspace that records it composes that framework's profile, which keeps the field's name and form. Was: The solution building block, SBB-NNN, this activity carries. Optional. A catalogue need not exist.",
+          "deprecated": true,
           "anyOf": [{ "$ref": "#/$defs/SolutionBuildingBlockId" }, { "type": "null" }]
         },
         "enforcement_control_ids": {
-          "description": "The control ids, C-NNN, of the enforcement point this activity builds. Optional. A catalogue need not exist.",
+          "description": "Deprecated in work-ontology 1.4.0, to be removed in 2.0.0: an architecture field, which a framework above this one defines. A workspace that records it composes that framework's profile, which keeps the field's name and form. Was: The control ids, C-NNN, of the enforcement point this activity builds. Optional. A catalogue need not exist.",
+          "deprecated": true,
           "type": "array",
           "items": { "$ref": "#/$defs/ControlId" }
         },
         "control_ids": {
-          "description": "The control ids, C-NNN, this activity changes. Optional. A catalogue need not exist.",
+          "description": "Deprecated in work-ontology 1.4.0, to be removed in 2.0.0: an architecture field, which a framework above this one defines. A workspace that records it composes that framework's profile, which keeps the field's name and form. Was: The control ids, C-NNN, this activity changes. Optional. A catalogue need not exist.",
+          "deprecated": true,
           "type": "array",
           "items": { "$ref": "#/$defs/ControlId" }
         },
@@ -462,20 +472,24 @@
           "items": { "type": "string" }
         },
         "platform": {
-          "description": "An epic may record its platform as PL-NNN, for reporting. Optional. Work items are otherwise unchanged. A catalogue need not exist.",
+          "description": "Deprecated in work-ontology 1.4.0, to be removed in 2.0.0: an architecture field, which a framework above this one defines. A workspace that records it composes that framework's profile, which keeps the field's name and form. Was: An epic may record its platform as PL-NNN, for reporting. Optional. Work items are otherwise unchanged. A catalogue need not exist.",
+          "deprecated": true,
           "anyOf": [{ "$ref": "#/$defs/PlatformId" }, { "type": "null" }]
         },
         "context_ids": {
-          "description": "The short ids of the bounded contexts this epic's flows change. Optional. A catalogue need not exist.",
+          "description": "Deprecated in work-ontology 1.4.0, to be removed in 2.0.0: an architecture field, which a framework above this one defines. A workspace that records it composes that framework's profile, which keeps the field's name and form. Was: The short ids of the bounded contexts this epic's flows change. Optional. A catalogue need not exist.",
+          "deprecated": true,
           "type": "array",
           "items": { "$ref": "#/$defs/ShortId" }
         },
         "changes_published_language": {
-          "description": "True when this epic changes a language another team has published. Optional.",
+          "description": "Deprecated in work-ontology 1.4.0, to be removed in 2.0.0: an architecture field, which a framework above this one defines. A workspace that records it composes that framework's profile, which keeps the field's name and form. Was: True when this epic changes a language another team has published. Optional.",
+          "deprecated": true,
           "anyOf": [{ "type": "boolean" }, { "type": "null" }]
         },
         "evidence_control_ids": {
-          "description": "The control ids, C-NNN, this epic must evidence. Optional. A catalogue need not exist.",
+          "description": "Deprecated in work-ontology 1.4.0, to be removed in 2.0.0: an architecture field, which a framework above this one defines. A workspace that records it composes that framework's profile, which keeps the field's name and form. Was: The control ids, C-NNN, this epic must evidence. Optional. A catalogue need not exist.",
+          "deprecated": true,
           "type": "array",
           "items": { "$ref": "#/$defs/ControlId" }
         },
@@ -606,7 +620,8 @@
         "advances_kr_ids": { "type": "array", "items": { "type": "string" } },
         "pulls_activity_ids": { "type": "array", "items": { "type": "string" } },
         "evidence_due": {
-          "description": "The evidence due this cadence, as control ids, C-NNN. Optional. A catalogue need not exist.",
+          "description": "Deprecated in work-ontology 1.4.0, to be removed in 2.0.0: an architecture field, which a framework above this one defines. A workspace that records it composes that framework's profile, which keeps the field's name and form. Was: The evidence due this cadence, as control ids, C-NNN. Optional. A catalogue need not exist.",
+          "deprecated": true,
           "type": "array",
           "items": { "$ref": "#/$defs/ControlId" }
         },
