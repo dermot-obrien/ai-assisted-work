@@ -2,7 +2,7 @@
 
 Read-only. Never write to `progress.yaml` or `history.yaml`, never claim an activity and never migrate files.
 
-Flow measures say how work moves through the work items: how much finishes, how long it takes, how much is open at once, and what kind of work it is. They are read from the work records and nothing else. They do not say whether an outcome moved: that is an outcome measure (`OC-NNN-Mn`), owned where the outcomes are, and a cadence or Key Result cites it.
+Flow measures say how work moves through the work items: how much finishes, how long it takes, how much is open at once, and what kind of work it is. They are read from the work records and nothing else. They do not say whether an outcome moved: that is an outcome measure, owned where the outcomes are, and a cadence or Key Result cites it.
 
 ## Scope and period
 
