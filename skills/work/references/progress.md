@@ -69,7 +69,7 @@ Check `produces` first: on `schema_version >= 3`, an activity without `produces`
 For each task in sequence:
 1. Check `actor` (`agent`, `human`, `any` default):
    - If `human`: mark task `status: awaiting_human` with note `"Awaiting human action, see Manual Tasks Report"` and log it. Continue to the next task only if it is `agent`/`any` and independent; if dependent, set activity `blocked` (or `awaiting_human` if all agent tasks are done), release the lock, and print the Manual Tasks Report (human tasks available now vs blocked on other work).
-   - If `agent` or `any`: update the lock with `task_id`, `task_acquired`, `task_expires` and do the work.
+   - If `agent` or `any`: update the lock with `task_id`, `task_acquired`, `task_expires`, set the task `status: in_progress` in `progress.yaml`, and do the work.
 2. Advance the product (`state`: `planned -> drafted -> in_review -> accepted`), set its `path` and append to `files_changed` (`path`, `action: created|modified|deleted`). For document deliverables (`deliverables/D{N}-{name}.md`), build incrementally: Decision, Context, Options Considered, Chosen Approach, Implementation Details, Files Created/Modified, Verification checklist.
 3. Update `progress.yaml` after every task (never batch to the end): re-read, check `version` and lock validity, increment `version`, set task `status: completed`, `completed_by`, `completed_at`, one-line `notes`. Append to `changelog.log` if used.
 

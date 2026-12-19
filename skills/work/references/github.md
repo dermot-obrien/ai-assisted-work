@@ -1,6 +1,6 @@
 # Coordination Through GitHub
 
-Applies when `.aaw-config.yaml` sets `coordination: github` (workers in separate worktrees, clones or cloud sessions). The plan lives in the repo, the claim is the remote branch `wi/<activity-id>` created atomically via `--force-with-lease`, and canonical state is what has merged onto base. `progress.yaml` remains the source of truth; issues are a one-way view.
+Applies when `.aaw-config.yaml` sets `coordination: github` (workers in separate worktrees, clones or cloud sessions). The plan lives in the repo, the claim is the remote branch `wi/<activity-id>`, and canonical state is what has merged onto base. `progress.yaml` remains the source of truth; issues are a one-way view.
 
 ## Mapping
 
@@ -15,7 +15,7 @@ Applies when `.aaw-config.yaml` sets `coordination: github` (workers in separate
 ## Shapes
 
 - Trunk (default): activity branches fork from and PR into `base_branch` (usually `main`); humans merge the plan PR and every activity PR.
-- Integration (exception, only where workspace allows and feature cannot be flagged off): activity branches fork from and PR into `wi/WI-NNN-<slug>` (recorded in `artifacts.base`). With `integration_merge: agent`, a second agent may review and merge passing activity PRs into the integration branch. Never merge into `base_branch` without a human.
+- Integration (exception, only where workspace allows and feature cannot be flagged off): activity branches fork from and PR into `wi/WI-NNN-<slug>` (recorded in `artifacts.base`). With `integration_merge: agent`, a second agent may review and merge passing activity PRs into the integration branch.
 
 ## Claiming (`bin/claim.mjs`)
 
@@ -26,20 +26,21 @@ node <skill-dir>/bin/claim.mjs claim WI-NNN-A1 --base <base> --worker <id> --che
 ```
 
 - Exit `0`: claimed and checked out; start work.
-- Exit `3`: already held or lost race; pick another activity and never retry the same one.
+- Exit `3`: held or lost the race; see rule 2.
 - Exit `1`: git/remote error; report and stop.
 
 Leases (1h agent, 8h human) count from the newest commit on the branch, so every push renews them. An open PR is live regardless of age. Never write `locks/` or `changelog.log` in this mode.
 
 ## Working an activity
 
-1. After the first task commit, open a draft PR titled `<type>(WI-NNN-A1): <activity title>` against the shape's base and record its URL in the activity's `pr` field.
-2. Commit each completed task with updates only to your activity's block in `progress.yaml` (`status`, `completed_by`, `completed_at`, `notes`) and push.
-3. Never modify the `progress.yaml` header (`version`, `last_modified`, `last_modified_by`, `updated`); parallel PRs must not conflict on the header.
-4. On the final task, set the activity `completed` and set product `state`:
+1. Start each task with a status-only commit `chore(WI-NNN-A1-T1): start` setting it `in_progress` (the activity too, on its first task).
+2. In a long task (`medium`, `high`, or over half an hour), commit `wip(WI-NNN-A1-T1): <done so far>` at natural break points, noted in the task's `notes`.
+3. After the first completed task, open a draft PR `<type>(WI-NNN-A1): <activity title>` into the shape's base; record its URL in the activity's `pr`.
+4. End each task with a commit setting it `completed`, `completed_by`, `completed_at` and `notes`.
+5. On the final task, set the activity `completed` and set product `state`:
    - Trunk: `accepted` if all other activities producing it are already `completed` on base (after rebasing), else `drafted`; acceptance takes effect on merge.
    - Integration: `in_review`; the final integration PR into `base_branch` sets products `accepted` and WI `done`.
-5. Push, mark the PR ready, and request review from the product's `approver`. If rebasing hits a conflict in `progress.yaml` between adjacent activity blocks, keep both.
+6. Push, mark the PR ready, and request review from the product's `approver`. If rebasing hits a conflict in `progress.yaml` between adjacent activity blocks, keep both.
 
 ## Reading state
 
@@ -53,13 +54,13 @@ Leases (1h agent, 8h human) count from the newest commit on the branch, so every
 
 ## Recovery
 
-- Take over expired claim with no open PR: `node <skill-dir>/bin/claim.mjs takeover WI-NNN-A1 --worker <id> --checkout` (atomic against observed head; preserves prior commits), then verify completed tasks per [recovery.md](recovery.md).
+- Take over expired claim with no open PR: `node <skill-dir>/bin/claim.mjs takeover WI-NNN-A1 --worker <id> --checkout`, then verify completed tasks per [recovery.md](recovery.md) and resume an `in_progress` task from its last `wip`.
 - Give back an activity before opening a PR: `node <skill-dir>/bin/claim.mjs release WI-NNN-A1 --worker <id>`. Once a PR exists, close it with a reason instead.
 
 ## Issue and PR formats
 
 - Tracking issue (`WI-NNN: <title>`): intent from `scope.md`, product breakdown table, link to `plan.md` on base, definition of done.
-- Sub-issue (`WI-NNN-A1: <activity title>`): produces, depends on, tasks checklist, product quality criteria, branch `wi/WI-NNN-A1`, label `actor:human` if human. (Comments are for notices/blockers, never claims.)
+- Sub-issue (`WI-NNN-A1: <activity title>`): produces, depends on, tasks checklist, product quality criteria, branch `wi/WI-NNN-A1`, label `actor:human` if human.
 - PR body:
   ```markdown
   WI-NNN-A1: <activity title>. Produces WI-NNN-D1, <product name>.
@@ -78,7 +79,7 @@ Leases (1h agent, 8h human) count from the newest commit on the branch, so every
 
 1. Claim only via `bin/claim.mjs`, never via issue assignees, labels or comments.
 2. Exit `3` means pick other work; never retry or take over a live claim.
-3. Edit only your own activity block in `progress.yaml`; leave the header untouched.
-4. Push after every task to renew the lease and persist progress.
+3. Edit only your own activity block in `progress.yaml`, never the header (`version`, `last_modified`, `last_modified_by`, `updated`).
+4. Push every task start, `wip` and task end; each renews the lease.
 5. One activity, one branch, one PR; never stack on an unmerged dependency branch.
 6. Never merge into `base_branch` yourself.
