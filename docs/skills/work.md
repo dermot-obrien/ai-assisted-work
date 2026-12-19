@@ -367,7 +367,7 @@ The scope is every work item, an initiative or one work item. The period is a qu
 | Flow velocity | Activities completed and epics done in the period |
 | Flow time | Days from an epic's `created` to its latest activity's `completed_at`, median and longest |
 | Flow load | Epics and activities open now |
-| Flow distribution | Completed activities by the epic's `type`, and by `capability` and `platform` where set |
+| Flow distribution | Completed activities by the epic's `type`, and by any grouping field a workspace's profile adds, where set |
 | Waiting now | Blocked and awaiting-human work, and open blockers |
 
 It also names what the records cannot measure: flow efficiency and an activity's own flow time, because the records hold no start or wait times; delivery performance, which the pipeline holds; and outcome measures, which are owned where the outcomes are. A record missing a field a measure needs is listed with the field to set.

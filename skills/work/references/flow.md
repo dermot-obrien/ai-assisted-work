@@ -23,7 +23,7 @@ Read each work item's `progress.yaml` and, where `artifacts.history` names one, 
 | Flow velocity | Activities completed in the period, and epics done in the period | An activity's `completed_at`. An epic is done in the period when its `status` is `done` and its done date, below, falls in it |
 | Flow time | For each epic done in the period, the days from `created` to its done date. Report the median and the longest | The epic's `created`, and its done date: the latest `completed_at` of its activities, because the record holds no done timestamp |
 | Flow load | Open work now: epics `in_progress`, `review` or `blocked`, and activities `in_progress`, `awaiting_human` or `blocked` | Each `status`, as the files hold it today |
-| Flow distribution | Activities completed in the period, by the epic's `type`; and, where they are set, by the activity's `capability` and by the epic's `platform` | `type`, `capability`, `platform` |
+| Flow distribution | Activities completed in the period, by the epic's `type`; and, where a workspace's profile adds a grouping field to the activity or the epic and it is set, by that field | `type`, and the profile's field |
 | Waiting now | Activities and tasks `blocked` or `awaiting_human`, and open `blockers` | `status` and `blockers` |
 
 Flow load and waiting are read now, not for a past period, because the files keep a status and not its history. Say so when the period ends before today.
