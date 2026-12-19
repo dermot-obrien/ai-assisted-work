@@ -3,7 +3,7 @@ kind: week                    # week | sprint | iteration | pi
 start: null
 end: null
 goal: ""
-measure_ids: []               # OC-NNN-Mn the goal may cite
+measure_ids: []               # outcome measure ids the goal may cite
 advances_kr_ids: []
 pulls_activity_ids: []
 evidence_due: []              # C-NNN evidence due

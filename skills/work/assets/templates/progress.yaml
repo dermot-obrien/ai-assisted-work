@@ -22,7 +22,7 @@ deliverables:
   - id: WI-NNN-D1
     type: null
     name: "{Product name}"
-    element_ref: null         # building block, service or context this product changes
+    element_ref: null         # component, service or context this product changes
     why_needed: "{Why needed}"
     depends_on: []
     quality_criteria: "{Testable criteria}"

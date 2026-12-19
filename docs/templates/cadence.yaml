@@ -4,7 +4,7 @@ kind: week               # week | sprint | iteration | pi
 start: null
 end: null
 goal: ""                 # the outcome for this time-box (a STEP that advances a KR)
-measure_ids: []          # optional OC-NNN-Mn outcome measure ids the goal may cite
+measure_ids: []          # optional outcome measure ids the goal may cite
 advances_kr_ids: []      # KR-NNN this goal advances
 pulls_activity_ids: []   # the specific activities/tasks worked this period
 evidence_due: []         # optional C-NNN control ids for the evidence due
