@@ -80,7 +80,7 @@ This repository's `bundle.json` lists only the skill it holds, `work`. A skill t
 
 ## The work ontology
 
-`schemas/work.schema.json`, `pkg:generic/dermot-obrien/ai-assisted-work/work-ontology@1.3.0`, defines WorkItem, Activity, Task, Initiative, Deliverable, Stakeholder, Objective, Cadence and the
+`schemas/work.schema.json`, `pkg:generic/dermot-obrien/ai-assisted-work/work-ontology@1.4.0`, defines WorkItem, Activity, Task, Initiative, Deliverable, Stakeholder, Objective, Cadence and the
 shared primitives as `progress.yaml` holds them. It is the bottom layer. The delivery layer
 (delivery-planning) and the architecture layer (AI-Assisted Architecture) reference it by
 `$ref` and extend its types with `allOf`:
@@ -97,7 +97,7 @@ shared primitives as `progress.yaml` holds them. It is the bottom layer. The del
 - WorkType is open: `development`, `architecture`, `consultancy` and `mixed` stay valid, a
   layer contributes `<prefix>:<value>`, and a workspace `x-<value>`.
 - From `schema_version: 3`, every activity names the deliverable it `produces`.
-- An epic may record optional `platform` (`PL-NNN`), `context_ids` (short ids), `changes_published_language` and `evidence_control_ids` (`C-NNN`). An activity may carry optional `capability` (`CAP-NNN`), `architecture_building_block` (`ABB-NNN`), `solution_building_block` (`SBB-NNN`), `enforcement_control_ids` and `control_ids`. A cadence may cite `measure_ids` (`OC-NNN-Mn`), list `evidence_due` and record `capacity_held_back`. Every field is optional, and a catalogue need not exist.
+- The architecture fields an epic and an activity carried (`platform`, `context_ids`, `changes_published_language`, `evidence_control_ids`, `capability`, `architecture_building_block`, `solution_building_block`, `enforcement_control_ids`, `control_ids`) and a cadence's `evidence_due` are deprecated in work-ontology 1.4.0 and leave it in 2.0.0. A framework above this one defines them in its own profile under the same names, so a workspace that composes that profile keeps its files unchanged ([DD-20](../about/design-decisions.md#dd-20-the-work-layer-names-no-other-frameworks-concepts)).
 - Objects are open, so a higher layer's fields validate against the work layer.
 
 The schema stays at `schemas/work.schema.json` outside the installed skill so installing `work` does not copy unused schema bytes into agent workspaces; the identifier is unchanged, so a layer that references it by `$id` needs no change.

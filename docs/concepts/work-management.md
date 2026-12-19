@@ -165,7 +165,7 @@ An **activity** is the unit of work assignment. A worker claims and locks an act
 
 An activity changes one context where it can. That is guidance, not a schema constraint.
 
-An epic may record its platform as `platform`, a `PL-NNN`, for reporting. Work items are otherwise unchanged. An epic may list the bounded contexts its flows change in `context_ids`, as short ids, and may set `changes_published_language` to flag that it changes a language another team has published. An epic may list the control ids it must evidence in `evidence_control_ids`, each a `C-NNN`. An activity may list the control ids of the enforcement point it builds in `enforcement_control_ids`. An activity may carry the capability `CAP-NNN` in `capability`, the architecture building block `ABB-NNN` in `architecture_building_block`, the solution building block `SBB-NNN` in `solution_building_block`, and the control ids it changes in `control_ids`. Every one of these fields is optional. A catalogue need not exist.
+Frameworks above the work layer add their own fields to epics, activities and cadences, through a profile the workspace composes, and the work layer keeps whatever it finds. An architecture profile, for instance, records an epic's platform and bounded contexts and an activity's capability and building blocks. Those fields were defined here until work-ontology 1.4.0, which deprecates them; they leave this schema in 2.0.0 and keep their names in the profile that defines them, so no work item changes ([DD-20](../about/design-decisions.md#dd-20-the-work-layer-names-no-other-frameworks-concepts)).
 
 - Tasks within an activity are done in order
 - Tasks have no dependencies outside their activity

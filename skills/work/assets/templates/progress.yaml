@@ -13,10 +13,7 @@ parent_work_item_id: null
 initiative_id: null
 planning_period: null
 advances_kr_ids: []
-platform: null                # epic: PL-NNN, for reporting
-context_ids: []               # epic: short ids of the bounded contexts its flows change
-changes_published_language: null  # epic: true when it changes a language another team has published
-evidence_control_ids: []      # epic: C-NNN it must evidence
+# Fields that a framework's profile adds to an epic go here when the workspace composes it.
 
 created: "{ISO-8601}"
 updated: "{ISO-8601}"
@@ -39,11 +36,7 @@ activities:
   - id: WI-NNN-A1
     title: "{Activity title}"
     produces: WI-NNN-D1
-    capability: null              # CAP-NNN
-    architecture_building_block: null  # ABB-NNN
-    solution_building_block: null # SBB-NNN
-    enforcement_control_ids: []   # C-NNN of the enforcement point this activity builds
-    control_ids: []               # C-NNN this activity changes
+    # Fields that a framework's profile adds to an activity go here when the workspace composes it.
     status: pending           # pending | in_progress | awaiting_human | completed | blocked | escalated | skipped
     actor: any                # agent | human | any
     # capability_tier: medium # high | medium | low

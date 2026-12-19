@@ -36,7 +36,7 @@ Never write `locks/`, `changelog.log` or the `progress.yaml` version header in `
 
 ### Step 1: Load context
 
-Resolve `work_items_path` from `.aaw-config.yaml` (default `./change/work-items/`). Read in order: `progress.yaml` (note `version`, `deliverables` quality criteria, and, when set, the epic's platform, context ids, published-language flag and evidence control ids, and the activity's capability, building blocks and control ids), `scope.md`, and optional `plan.md`, `discovery.md`, `notes.md`, `changes.md` or `agents.md` only when relevant. Do not load raw files from `inputs/` unless the current task explicitly references one. A catalogue need not exist for those ids.
+Resolve `work_items_path` from `.aaw-config.yaml` (default `./change/work-items/`). Read in order: `progress.yaml` (note `version`, `deliverables` quality criteria, and, when set, the fields a workspace's profiles add to the epic and the activity), `scope.md`, and optional `plan.md`, `discovery.md`, `notes.md`, `changes.md` or `agents.md` only when relevant. Do not load raw files from `inputs/` unless the current task explicitly references one.
 
 ### Step 2: Find an available activity
 
