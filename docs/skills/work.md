@@ -198,8 +198,7 @@ You want to know what is in flight, how something is tracking, or what is blocke
 - One work item: level, status, period, the intent from `scope.md`, the products and their
   states, the definition of done (how many products are accepted), a progress bar, the
   activity graph, and every activity and task with who holds or completed it. When set, it
-  also shows the epic's platform, context ids, published-language flag and evidence control
-  ids, and each activity's capability, building blocks and control ids.
+  also shows the fields a workspace's profiles add to the epic and to each activity.
 - One initiative: its goal, horizon, success criteria and member work items.
 
 Product state and activity progress are reported separately, because every activity can be
@@ -455,8 +454,8 @@ Initiative statuses: `proposed`, `active`, `on_hold`, `completed`, `done`, `canc
 
 On request, it also creates objectives (`OBJ-NNN`), key results (`KR-NNN`) and cadences such
 as sprints (`SP-NNN`). A work item records the key results it advances in `advances_kr_ids`;
-the objective's list of work items is a cache. A cadence's goal may cite outcome measure ids
-(`OC-NNN-Mn`), and a cadence may list the evidence due as control ids and record capacity
+the objective's list of work items is a cache. A cadence's goal may cite outcome measure ids,
+and a cadence may list the evidence due as control ids and record capacity
 held back. Nothing changes for a workspace that does not use it.
 
 ### Configuration

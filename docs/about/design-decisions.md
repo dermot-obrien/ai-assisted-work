@@ -783,7 +783,7 @@ DD-11 layers the ontology as work, delivery and architecture, each depending onl
 
 - The templates no longer carry the fields; a workspace that uses an architecture profile adds them where that profile's guidance says.
 - The work skill's flows read such fields generically, as fields a workspace's profiles add, and the flow report groups by them where set.
-- Outcome measure ids (`OC-NNN-Mn`) on a cadence's `measure_ids` and a key result's `measure_ref` remain for now; whether they move too is open.
+- Outcome measure ids on a cadence's `measure_ids` and a key result's `measure_ref` stay, as free-form ids: from work-ontology 1.5.0 the work layer no longer fixes their form (it fixed `OC-NNN-Mn` before), and the framework that owns the measures types them.
 
 ---
 
