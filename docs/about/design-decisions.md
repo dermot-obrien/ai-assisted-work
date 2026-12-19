@@ -759,6 +759,34 @@ Agents now come in clearly different capabilities and costs. A highly capable mo
 
 ---
 
+## DD-20: The Work Layer Names No Other Framework's Concepts
+
+> Status: accepted 19 December 2026; the fields are deprecated in work-ontology 1.4.0 (work 3.12.0) and leave the schema in 2.0.0.
+
+### Context
+
+DD-11 layers the ontology as work, delivery and architecture, each depending only on the layers beneath it. The work layer imports nothing, but since work 3.8.0 its schema has defined architecture fields with the architecture framework's identifier forms: an epic's `platform` (`PL-NNN`), `context_ids`, `changes_published_language` and `evidence_control_ids`; an activity's `capability` (`CAP-NNN`), `architecture_building_block`, `solution_building_block`, `enforcement_control_ids` and `control_ids`; a cadence's `evidence_due`. So the lowest layer knows the vocabulary of the highest, and a change in the architecture framework's identifiers would be a change here.
+
+### Decision
+
+- The dependencies form a strict chain: delivery-planning depends on the work layer, and architecture-continuum depends on delivery-planning, reaching the work layer only through it. This is stricter than DD-11, which let a layer depend on any layer beneath it.
+- The work layer names no other framework's concepts. The architecture fields above are deprecated in work-ontology 1.4.0 and removed in 2.0.0. The framework that owns them defines them in its own profile, which extends the work layer's types through the layers between, under the same names and forms.
+- The work layer's objects stay open, so a work item that records the fields stays valid against this schema before and after their removal, and valid against the composed schema of a workspace that uses the profile.
+- The bundle format and the installer (`bundle.json`, its schema and `bin/skills.mjs`) remain this repository's and are shared by every bundle. They are a packaging foundation, not a dependency between frameworks, and carry no domain concepts.
+
+### Rationale
+
+- A framework that knows nothing above it can change without asking those frameworks, and can be adopted alone.
+- Keeping the names means moving a field changes which schema defines it, not what a work item says, so no workspace migrates data.
+
+### Consequences
+
+- The templates no longer carry the fields; a workspace that uses an architecture profile adds them where that profile's guidance says.
+- The work skill's flows read such fields generically, as fields a workspace's profiles add, and the flow report groups by them where set.
+- Outcome measure ids (`OC-NNN-Mn`) on a cadence's `measure_ids` and a key result's `measure_ref` remain for now; whether they move too is open.
+
+---
+
 ## Decision Log
 
 | ID | Decision | Date | Status |
@@ -777,3 +805,4 @@ Agents now come in clearly different capabilities and costs. A highly capable mo
 | DD-17 | Standalone Skills, AI-Assisted Work as a Bundle | 2026-10 | Implemented (4.0.0); framework scaffolding removed (5.0.0); `thread` repository pending |
 | DD-18 | Coordination Through GitHub: Plan in the Repository, Claims as Branches | 2026-10 | Implemented (work 3.2.0) |
 | DD-19 | Capability Tiers: Plan High, Specify Down, Escalate Up | 2026-12 | Implemented (work 3.10.0) |
+| DD-20 | The Work Layer Names No Other Framework's Concepts | 2026-12 | Accepted; fields deprecated in work-ontology 1.4.0 (work 3.12.0), removed in 2.0.0 |
