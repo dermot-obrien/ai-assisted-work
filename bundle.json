@@ -9,8 +9,8 @@
     {
       "name": "work",
       "path": "skills/work",
-      "version": "3.12.1",
-      "purl": "pkg:generic/dermot-obrien/ai-assisted-work/work@3.12.1",
+      "version": "3.12.2",
+      "purl": "pkg:generic/dermot-obrien/ai-assisted-work/work@3.12.2",
       "requires": [],
       "check": {
         "command": [

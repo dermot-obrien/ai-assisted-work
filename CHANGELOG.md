@@ -7,6 +7,9 @@ Adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
+### Fixed
+- work 3.12.2: the flow and initiative references no longer name an outcome measure's form or a planning bundle (DD-20).
+
 ### Changed
 - work 3.12.1 (`work-ontology@1.5.0`), DD-20: an outcome measure id is free-form; the work layer no longer fixes the `OC-NNN-Mn` form, which belongs to the framework that owns the measures. Descriptions, templates and references no longer name a higher framework or its concepts: a deliverable's `element_ref` names a component, service or context, a budget check belongs to a planning layer above, and the doc template drops the quarter-planning fields, which a planning framework's profile adds.
 
