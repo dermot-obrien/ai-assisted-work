@@ -35,7 +35,7 @@ Leases (1h agent, 8h human) count from the newest commit on the branch, so every
 
 1. Start each task with a status-only commit `chore(WI-NNN-A1-T1): start` setting it `in_progress` (the activity too, on its first task).
 2. In a long task (`medium`, `high`, or over half an hour), commit `wip(WI-NNN-A1-T1): <done so far>` at natural break points, noted in the task's `notes`.
-3. After the first commit, open a draft PR `<type>(WI-NNN-A1): <activity title>` into the shape's base; record its URL in the activity's `pr`.
+3. After the first completed task, open a draft PR `<type>(WI-NNN-A1): <activity title>` into the shape's base; record its URL in the activity's `pr`.
 4. End each task with a commit setting it `completed`, `completed_by`, `completed_at` and `notes`.
 5. On the final task, set the activity `completed` and set product `state`:
    - Trunk: `accepted` if all other activities producing it are already `completed` on base (after rebasing), else `drafted`; acceptance takes effect on merge.
