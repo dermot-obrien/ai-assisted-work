@@ -24,4 +24,4 @@ Orthogonal to the work hierarchy: Objectives (`OBJ-NNN`, quarterly) hold measura
 
 - Use [assets/templates/objective-progress.yaml](../assets/templates/objective-progress.yaml) and [assets/templates/cadence.yaml](../assets/templates/cadence.yaml).
 - Record links on the work item via `advances_kr_ids` (source of truth; `advanced_by_work_item_ids` on the objective is a cache).
-- A cadence stays optional. Its goal may cite outcome measure ids, in the form of the system that owns the measures, in `measure_ids`. It may list the evidence due, as control ids (`C-NNN`), in `evidence_due`, and may record capacity held back in `capacity_held_back`. A budget check belongs to a planning layer above this one. A catalogue need not exist.
+- A cadence stays optional. Its goal may cite outcome measure ids, in the form of the system that owns the measures, in `measure_ids`. It may record capacity held back in `capacity_held_back`. Fields that a framework's profile adds to a cadence go there when the workspace composes it. A budget check belongs to a planning layer above this one. A catalogue need not exist.

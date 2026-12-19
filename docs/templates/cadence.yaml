@@ -7,7 +7,6 @@ goal: ""                 # the outcome for this time-box (a STEP that advances a
 measure_ids: []          # optional outcome measure ids the goal may cite
 advances_kr_ids: []      # KR-NNN this goal advances
 pulls_activity_ids: []   # the specific activities/tasks worked this period
-evidence_due: []         # optional C-NNN control ids for the evidence due
 capacity_held_back: null # optional record of capacity held back, in the organisation's own words
 status: planned          # planned | active | done
 outcome: null            # achieved | partial | no  (scored at close)
