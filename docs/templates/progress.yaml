@@ -84,28 +84,8 @@ advances_kr_ids: []           # Optional OKR layer: the KR-NNN Key Results this 
 # Fields that a framework's profile adds to an epic (such as an architecture profile's
 # platform and contexts) go here when the workspace composes it.
 
-# === QUARTER PLANNING (optional, epic-only) ===
-# Read by the quarter-planning skill, where the workspace binds `workItemsDir`, for an
-# epic whose planning_period is the quarter being planned. Every field is optional; leave
-# them out where the workspace does not plan by quarter.
-budget_points: null           # Capacity this epic may spend, derived from the quarter's
-                              # resourcing register. Set by planning, never estimated here.
-planned_points: null          # The sum of the deliverables' sizes. Compared with the
-                              # budget, never reconciled to it.
-lane: null                    # The capability area this epic advances. One per epic.
-flows: []                     # The rung movement per flow, on the workspace's definition
-                              # ladder. One entry per flow:
-                              # - flow: "{Flow name}"
-                              #   description: "{What the flow does}"
-                              #   rung_from: R0
-                              #   rung_to: R1
-                              #   rung_reached: null   # Recorded when the quarter closes
-home: null                    # The epic's own hand-written folder, by name, under the
-                              # workspace's epics folder
-site_route: null              # The route of the epic's own page on the published site,
-                              # relative to its root, e.g. /epics/EP-001/. Stable: no quarter
-approval: draft               # draft | sized | validated | approved. The epic as written.
-                              # Approved is commitment.
+# Fields that a planning framework's profile adds to an epic (its budget, lane and
+# approval, say) go here too when the workspace composes it.
 
 # === TIMESTAMPS ===
 created: "{ISO-8601-timestamp}"
@@ -138,7 +118,7 @@ deliverables:
                                # register, e.g. DLV-012. Null when no register is
                                # configured, or when this product has no standard type.
     name: "{What will exist at the end}"
-    element_ref: null          # Optional string. The building block, service or context
+    element_ref: null          # Optional string. The component, service or context
                                # this product changes, named with that element's own id.
     why_needed: "{Why this work item cannot be done without it}"
     depends_on: []             # Deliverable IDs on THIS work item that must exist first
@@ -212,10 +192,6 @@ activities:
                                # or name the product it was really for.
     # Fields that a framework's profile adds to an activity go here when the workspace
     # composes it.
-    request_ids: []            # Optional feature-request layer: the requests (e.g. FRQ-004)
-                               # this story builds part of. A request is assigned to its
-                               # epic in the workspace's request register first; stories
-                               # cite it here, separately. Read by quarter-planning.
     status: pending            # pending | in_progress | awaiting_human | completed | blocked | skipped
     actor: any                 # agent | human | any (inferred from tasks if not set)
     depends_on: []             # Activity IDs that must complete first. Derived from the

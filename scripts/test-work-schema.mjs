@@ -157,14 +157,14 @@ delete c.capacity_held_back;
 expect("a cadence that omits the optional fields is accepted", c, "Cadence", true);
 
 c = cadenceClone();
-c.measure_ids = ["OC-001-M2"];
+c.measure_ids = ["M-001"];
 c.evidence_due = ["C-4"];
 c.capacity_held_back = "two people for onboarding";
 expect("a cadence may cite measures, list evidence due and record capacity held back", c, "Cadence", true);
 
 c = cadenceClone();
-c.measure_ids = ["OC-001"];
-expect("an outcome measure id without its measure number is refused", c, "Cadence", false);
+c.measure_ids = [""];
+expect("an empty outcome measure id is refused", c, "Cadence", false);
 
 console.log(failed ? `\n${failed} failure(s).` : "\nwork.schema.json: all cases pass.");
 process.exit(failed ? 1 : 0);

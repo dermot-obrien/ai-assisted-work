@@ -7,6 +7,9 @@ Adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
+### Changed
+- work 3.12.1 (`work-ontology@1.5.0`), DD-20: an outcome measure id is free-form; the work layer no longer fixes the `OC-NNN-Mn` form, which belongs to the framework that owns the measures. Descriptions, templates and references no longer name a higher framework or its concepts: a deliverable's `element_ref` names a component, service or context, a budget check belongs to a planning layer above, and the doc template drops the quarter-planning fields, which a planning framework's profile adds.
+
 ### Deprecated
 - work 3.12.0 (`work-ontology@1.4.0`), DD-20: the work layer names no other framework's concepts. The architecture fields (`platform`, `context_ids`, `changes_published_language` and `evidence_control_ids` on an epic; `capability`, `architecture_building_block`, `solution_building_block`, `enforcement_control_ids` and `control_ids` on an activity; `evidence_due` on a cadence) and their identifier definitions are marked `deprecated` and leave the schema in 2.0.0. architecture-continuum defines them in its own profile under the same names, through delivery-planning, so no work item changes. The templates no longer carry them, and the flows read such fields as fields a workspace's profiles add.
 
