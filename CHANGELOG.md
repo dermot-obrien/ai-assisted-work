@@ -10,6 +10,10 @@ Adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Deprecated
 - work 3.12.0 (`work-ontology@1.4.0`), DD-20: the work layer names no other framework's concepts. The architecture fields (`platform`, `context_ids`, `changes_published_language` and `evidence_control_ids` on an epic; `capability`, `architecture_building_block`, `solution_building_block`, `enforcement_control_ids` and `control_ids` on an activity; `evidence_due` on a cadence) and their identifier definitions are marked `deprecated` and leave the schema in 2.0.0. architecture-continuum defines them in its own profile under the same names, through delivery-planning, so no work item changes. The templates no longer carry them, and the flows read such fields as fields a workspace's profiles add.
 
+## [work 3.11.0] - 2026-12-19
+
+Released as the `work--v3.11.0` tag, gathering work 3.4.1 to 3.11.0.
+
 ### Changed
 - work 3.4.1: an epic is a bounded bet on an outcome and may span planning periods. Each period commits a slice of it sized to land in that period, and `planning_period` names the period of the current slice. The three-month limit on an epic is removed from the schema's description, the concepts page, the README, the templates and the examples.
 
