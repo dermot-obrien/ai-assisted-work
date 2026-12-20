@@ -2,7 +2,7 @@
 
 Component-specific rules for AI agents working with the work management system.
 
-**Read this file before using:** `start-work.md`, `progress-work.md`, or `work-status.md`
+Read this file before using `/work start`, `/work progress` or `/work status`.
 
 ## Activity Ownership Model
 
@@ -139,7 +139,7 @@ Escalate to the user in these situations:
 
 1. **Produce a deliverable for every completed activity**
    - Every activity should produce: a file created/modified, a decision documented, or both
-   - Create deliverable documents in `deliverables/D{NN}-{name}.md`
+   - Create deliverable documents in `deliverables/D{N}-{name}.md`, for deliverable `WI-NNN-D{N}`
    - Track file changes in the deliverable's `files_changed` array in progress.yaml
    - **For multi-task activities**: The deliverable captures the activity's outcome, not each individual task
    - **For analysis/review activities**: Document findings in the deliverable document

@@ -9,9 +9,7 @@ The [quick start](quick-start.md) builds a two-activity work item, `WI-001 Onboa
 ## A real work item
 
 [change/work-items/WI-001-agent-configuration/](../change/work-items/WI-001-agent-configuration/)
-is a finished work item from this repository's own history, with every document an
-intervention produces: `scope.md`, `scope-ai.md`, `plan.md`, `progress.yaml`, `changes.md`,
-and a deliverable under `deliverables/`. It predates product-based planning, so its
+is a finished work item from this repository's own history, with every document an intervention produced at the time: `scope.md`, `scope-ai.md` (since folded into `scope.md`), `plan.md`, `progress.yaml`, `changes.md`, and a deliverable under `deliverables/`. It predates product-based planning, so its
 `progress.yaml` is `schema_version: 2`, with no `produces` on its activity.
 
 [change/work-items/WI-research-speckit-analysis.md](../change/work-items/WI-research-speckit-analysis.md)

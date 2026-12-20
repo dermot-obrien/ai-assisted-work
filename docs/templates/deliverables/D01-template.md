@@ -1,9 +1,11 @@
-# D01: {Deliverable Name}
+# D1: {Deliverable Name}
 
-**Deliverable ID**: WI-NNN-D01  
+<!-- Save as deliverables/D{N}-{kebab-name}.md, for deliverable WI-NNN-D{N} in progress.yaml. -->
+
+**Deliverable ID**: WI-NNN-D1  
 **Activity**: WI-NNN-A1 ({Activity Name})  
-**Tasks**: T1, T2, T3  
-**Status**: Complete | Draft | Pending  
+**Tasks**: WI-NNN-A1-T1, WI-NNN-A1-T2, WI-NNN-A1-T3  
+**State**: planned | drafted | in_review | accepted  
 **Date**: YYYY-MM-DD
 
 ---
@@ -37,16 +39,18 @@
 
 ## Files Created/Modified
 
-| File | Type | Purpose |
-|------|------|---------|
-| `path/to/file.md` | Created | {Description} |
-| `path/to/other.md` | Modified | {What changed} |
+| File | Action | Purpose |
+|------|--------|---------|
+| `path/to/file.md` | created | {Description} |
+| `path/to/other.md` | modified | {What changed} |
 
 ## Verification
 
-- [ ] {Verification criterion 1}
-- [ ] {Verification criterion 2}
-- [ ] {Verification criterion 3}
+<!-- One line per quality criterion on this deliverable in progress.yaml -->
+
+- [ ] {Quality criterion 1}
+- [ ] {Quality criterion 2}
+- [ ] {Quality criterion 3}
 
 ## Notes
 

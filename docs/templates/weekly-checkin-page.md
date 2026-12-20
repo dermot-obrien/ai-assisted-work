@@ -24,7 +24,7 @@ Keep each update under its D### deliverable ID; put anything without a committed
   - <optional: anything unplanned that ate your week>
 
 ### Sam
-- D058 Trace schema (was: in_review, waiting on Lead Reviewer):
+- D058 Trace schema (was: in_review, waiting on Architecture Lead):
   - <type update here>
 - D041 Running rate limiter (was: planned, blocked on vendor creds):
   - <type update here>
@@ -59,7 +59,7 @@ Cutoff: Thursday 16:00. One plain line in the right column; keep the D### ID int
 | Deliverable (Owner) | Last week | This week + any blocker |
 |---|---|---|
 | D012 Service token policy (Alex) | Drafted; review booked Tue | |
-| D058 Trace schema (Sam) | In review; waiting on Lead Reviewer | |
+| D058 Trace schema (Sam) | In review; waiting on Architecture Lead | |
 | D041 Running rate limiter (Sam) | Planned; blocked on vendor creds | |
 | Unplanned / ad hoc (Anyone) | Shared logging patch (1.5d) | |
 ```

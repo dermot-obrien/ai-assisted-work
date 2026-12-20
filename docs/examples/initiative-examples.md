@@ -13,7 +13,7 @@ Phase 1 (Scoping):
 
 Phase 2 (Creation):
 - ID: IN-001
-- Location: change/initiatives/IN-001-gifs-research/
+- Location: change/initiatives/IN-001-forecasting-research/
 - scope.md + progress.yaml created
 - WI-028, WI-030, WI-031 linked via initiative_id
 ```

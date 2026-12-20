@@ -39,27 +39,13 @@ The argument is free text: the request, in your words. It is recorded verbatim.
    | Class | When | Result |
    |-------|------|--------|
    | Chore (the default) | No change to observable behaviour or output | Branch `chore/<desc>`, the work, a changelog line. No work item |
-   | Change | Behaviour changes inside one unit | `WI-NNN` with a short `progress.yaml` and a one-paragraph plan, then straight to planning |
+   | Change | Behaviour changes inside one unit | `WI-NNN` with a short `scope.md` and `progress.yaml` and no `plan.md`, then straight to scope and plan |
    | Intervention | Reaches beyond one unit: shared, many parts, or safety | `WI-NNN` with the full workspace, through every phase |
    | Inquiry | Not yet clear what to do | Handed to research, then triaged again |
 
-2. Scoping, for an intervention. It asks what, why, constraints and success criteria, and
-   writes a single living `scope.md` (with "Where things stand" and "Constraints and settled
-   decisions") only after you confirm its summary. It offers to link a ticket and never
-   creates one.
-3. Discovery, unless the approach is obvious. It reads any raw files dropped into `inputs/`
-   alongside workspace and web research, presents two or three options with trade-offs and a
-   recommendation, and records your choice (`discovery.md`, `decisions.md`). Every web source
-   carries a URL and a date.
-4. Planning. It confirms the level (a `workstream`, or an `epic` that is bounded or
-   `ongoing: true`), names the products the work will leave behind (`WI-NNN-D1` or backlog
-   IDs like `D001`) with their quality criteria and approver, declares the order they must be
-   built in, composes the definition of done from them, and only then derives the activities
-   (leaving `activities: []` when stories are refined just in time). It writes `progress.yaml`
-   (and optional `plan.md` when a human overview is wanted) and asks you to approve the
-   product breakdown and activity graph.
-5. It sets `status: in_progress`, claims the first available activity, and hands over to
-   `/work progress`. It does not implement the plan.
+2. Intake and discovery, for an intervention or whenever inputs exist, unless the approach is obvious. It records your words verbatim, reads any raw files dropped into `inputs/` alongside workspace and web research, clarifies outcomes, constraints, exclusions and whether the epic is bounded or ongoing, presents two or three options with trade-offs and a recommendation, and records your choice (`discovery.md`, and `decisions.md` when a formal record is wanted). Every web source carries a URL and a date.
+3. Scope and plan. It confirms its summary with you, offers to link an existing ticket only where one is wanted (it never creates one), and writes a single living `scope.md` (with "Where things stand" and "Constraints and settled decisions"). It then confirms the shape (a bounded `epic`, with an optional `planning_period`; an `ongoing: true` epic; or, for a formal multi-epic programme, a `workstream`) and the complexity, names the products the work will leave behind (`WI-NNN-D{N}`) with why each is needed, its quality criteria and its approver (or a type from `deliverables_register`), declares the order they must be built in, composes the definition of done from them, and only then derives the activities, each of which produces one product. As pass 0 it tiers every activity and task when capability tiers are in use. It writes `progress.yaml` (and optional `plan.md` and `changes.md`) and asks you to approve the product breakdown and activity graph. A change writes a short `scope.md` and `progress.yaml` and skips `plan.md`.
+4. Hand-off. With `coordination: files` it sets `status: in_progress`, claims the first available activity, and hands over to `/work progress`; with `coordination: github`, or for parallel work, it hands over to `/work dispatch`. It does not implement the plan.
 
 ### What it writes
 
@@ -105,7 +91,7 @@ recover safely after an interruption. Source: [skills/work/references/progress.m
 
 ### Use it when
 
-A work item has a `plan.md` and a `progress.yaml`, and you want the work done or resumed:
+A work item has a `scope.md` and a `progress.yaml` (a `plan.md` is optional), and you want the work done or resumed:
 "continue WI-004", "pick up where the last session stopped", or:
 
 ```
@@ -247,7 +233,7 @@ commits, then the most recent work item that is `in_progress`, and says which it
 
 ### How it chooses
 
-1. Activities that are `pending` or `in_progress`.
+1. Activities that are `pending`, `in_progress` or `escalated`.
 2. Whose `depends_on` are all `completed` or `skipped`.
 3. Not locked by another worker, unless the lock has expired.
 4. The first `pending` task among them.

@@ -43,13 +43,17 @@ The clone holds the `work` skill and the installer, `bin/skills.mjs`, a single f
 node .ai-assisted-work/bin/skills.mjs install work
 ```
 
-You should see:
+You should see, with your own workspace's path in place of `/path/to/skills-demo`:
 
 ```
 installed work 3.12.4 from bundle ai-assisted-work (.claude/skills linked)
+  warning: .aaw-config.yaml: not found in /path/to/skills-demo, so the defaults apply. Create it to set work_items_path and the other keys.
+  warning: .aaw-config.yaml: work_items_path (unset, so the default ./change/work-items/) resolves to /path/to/skills-demo/change/work-items, which does not exist. work creates it on first use.
+  warning: .aaw-config.yaml: initiatives_path (unset, so the default ./change/initiatives/) resolves to /path/to/skills-demo/change/initiatives, which does not exist. work creates it on first use.
+  work: ok
 ```
 
-without the part in brackets when there is no `.claude/`. The workspace now has the skill in `.agents/skills/`, and `.agents/skills.lock.json`, which records where they came from.
+without the part in brackets when there is no `.claude/`. The indented lines are the skill's post-install check, which `install` runs after installing (`--no-check` skips it); step 4 explains them. The workspace now has the skill in `.agents/skills/`, and `.agents/skills.lock.json`, which records where it came from.
 
 ## 4. Check the install
 
@@ -58,11 +62,11 @@ node .ai-assisted-work/bin/skills.mjs check
 node .agents/skills/work/bin/check.mjs
 ```
 
-`check` lists the skill with `✓`. The work skill's own check warns that there is no `.aaw-config.yaml`, so the defaults apply, and that `./change/work-items/` does not exist yet, then ends with `work: ok`. That is right for a new workspace: the file is optional, and `work` creates the folder on first use. To keep work items somewhere else, such as outside the repository, set `work_items_path` in `.aaw-config.yaml` ([Configuration](reference/configuration.md#work_items_path)).
+`check` prints `✓ work 3.12.4`. The work skill's own check prints the same three warnings as the install did: there is no `.aaw-config.yaml`, so the defaults apply, and `./change/work-items/` and `./change/initiatives/` do not exist yet. It ends with `work: ok`. That is right for a new workspace: the file is optional, and `work` creates the folder on first use. To keep work items somewhere else, such as outside the repository, set `work_items_path` in `.aaw-config.yaml` ([Configuration](reference/configuration.md#work_items_path)).
 
 ## 5. Add a tiny work item
 
-A work item is a folder named `WI-NNN-<slug>` holding a `progress.yaml`. An agent writes these for you with `/work start`; here you write a small one by hand so there is something to drive. It names one product (a deliverable) and two activities that produce it: one for an agent, and one for a human that waits on the first.
+A work item is a folder named `WI-NNN-<slug>` whose core is two files: `scope.md`, the brief an agent reads first, and `progress.yaml`, the state. An agent writes these for you with `/work start`; here you write a small pair by hand so there is something to drive. It names one product (a deliverable) and two activities that produce it: one for an agent, and one for a human that waits on the first.
 
 PowerShell:
 
@@ -107,6 +111,17 @@ activities:
         status: pending
         actor: human
 '@ | Set-Content -Encoding utf8 change/work-items/WI-001-onboarding-checklist/progress.yaml
+@'
+# WI-001 Onboarding checklist
+
+## Intent
+
+Give new team members a checklist that gets them through day one without asking for help.
+
+## Where things stand
+
+Planned. Nothing drafted yet.
+'@ | Set-Content -Encoding utf8 change/work-items/WI-001-onboarding-checklist/scope.md
 ```
 
 bash:
@@ -151,6 +166,17 @@ activities:
         title: "Walk through it with a recent starter"
         status: pending
         actor: human
+EOF
+cat > change/work-items/WI-001-onboarding-checklist/scope.md <<'EOF'
+# WI-001 Onboarding checklist
+
+## Intent
+
+Give new team members a checklist that gets them through day one without asking for help.
+
+## Where things stand
+
+Planned. Nothing drafted yet.
 EOF
 ```
 

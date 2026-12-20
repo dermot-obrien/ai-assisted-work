@@ -28,6 +28,10 @@ jobs:
       - name: The progress.yaml templates match the work schema
         run: node scripts/test-work-schema.mjs
 
+      # Needs the yaml package, so it runs here, after npm ci, as npm test does.
+      - name: Capability tiers (yaml-lite, done.mjs and the tier checks) behave
+        run: node --test scripts/test-tiers.mjs
+
   skills:
     name: Agent Skills validation
     runs-on: ubuntu-latest

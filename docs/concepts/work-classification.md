@@ -6,8 +6,7 @@ domain- and substrate-agnostic way to classify any piece of work and to apply on
 
 It is the front-line model for AAW: triage classifies a unit of work, the class
 determines which AAW artifacts and phases apply, and a separate routing policy decides
-*where* the work is recorded. Most work is light; the heavy work-item workspace
-(`WI-NNN/`) is reserved for the one class that genuinely needs it.
+*where* the work is recorded. Most work is light, so a chore gets no work-item workspace at all. A change gets a `WI-NNN` folder with its two-file core, a short `scope.md` and `progress.yaml`; only an intervention gets the full workspace.
 
 ---
 
@@ -53,15 +52,13 @@ domain-neutral).
 |-------|------|-----------------------------------|--------|-------------|---------|
 | **Chore** *(default)* | known · none | a branch + a changelog line. **No** `scope.md`/`plan.md`/`progress.yaml`/`deliverables/`. No `WI-NNN/` folder. | Execution only | single worker | patch |
 | **Change** | known · local | a short `scope.md` + `progress.yaml`, no `plan.md`; branch; one rationale note. | Planning → Execution | optional | minor |
-| **Intervention** | known · cross-cutting | the full set: `scope.md`, `discovery.md`/`decisions.md` when done, `plan.md`, `progress.yaml`, `deliverables/`, Activities/Tasks/`locks/`. | all four | full (parallel agents) | major |
+| **Intervention** | known · cross-cutting | the full set: `scope.md`, `progress.yaml`, `inputs/` and `discovery.md`/`decisions.md` when done, optional `plan.md`, `deliverables/`, Activities/Tasks/`locks/`. | all four | full (parallel agents) | major |
 | **Inquiry** | uncertain | handed to a research bundle as a hypothesis; on conclusion, **re-triage** into one of the above (or close as a lesson). | — | — | — |
 
 **The default class is `chore`.** Triage escalates only when an axis pushes the work up.
-Existing AAW work items (the full `WI-NNN/` machinery) are all **interventions** — fully
-valid; nothing migrates.
+Work items written before triage existed (the full `WI-NNN/` machinery) are all interventions, and stay valid; nothing migrates.
 
-Note the existing AAW lifecycle (Scoping → Discovery → Planning → Execution) is **not**
-removed — it *is* the `intervention` path. Lighter classes execute a subset of it.
+The full AAW lifecycle (Triage → Intake and discovery → Scope and plan → Hand-off → Execution) is the `intervention` path. Lighter classes run a subset of it: a change skips discovery and `plan.md`, and a chore goes straight to execution.
 
 ---
 
@@ -92,9 +89,7 @@ The **class** decides *ceremony*. It does **not** decide *where the work is reco
 that is the **substrate**, chosen by a separate routing policy. The same chore can be a
 git commit, a task in an external tracker, or nothing at all.
 
-AAW's `WI-NNN/` filesystem workspace is **one substrate among several** — the one
-reserved for `intervention`, because that depth (scope, plan, deliverables, multi-agent
-locks) is exactly what a lightweight tracker can't hold.
+AAW's `WI-NNN/` filesystem workspace is one substrate among several. A change gets one with its two-file core, a short `scope.md` and `progress.yaml`. An intervention gets the full depth (discovery, deliverables, multi-agent locks), which is exactly what a lightweight tracker can't hold.
 
 Routing is a function of `(class × tenant)`, where **tenant** is the work context (e.g.
 `personal`, a specific employer) declared in `.aaw-config.yaml`. A tenant policy maps each
@@ -181,7 +176,6 @@ automatically — no domain-specific rules required.
 
 - Classify by **certainty × impact × kind** → one of **chore · change · intervention · inquiry**.
 - **Ceremony scales with class**; chore is the default floor.
-- **Substrate is orthogonal** — chosen by `(class × tenant)` policy, with the `WI-NNN/`
-  workspace reserved for interventions.
+- **Substrate is orthogonal**: chosen by `(class × tenant)` policy. A change gets a `WI-NNN/` folder with `scope.md` and `progress.yaml`; an intervention gets the full workspace.
 - **Inquiry** seams to a research bundle; **decisions** seam to an architecture bundle.
 - Promotion and re-triage keep classification cheap and reversible.

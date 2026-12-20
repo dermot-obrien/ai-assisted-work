@@ -2,6 +2,8 @@
 
 How to run one lightweight weekly collection habit and produce two tailored updates directly from your quarterly plan's `progress.yaml` and `scope.md` files: a programme-wide weekly update for the whole team and stakeholders, and a personal weekly update for your own management and direct team covering only your activities. Pairs with [Agile, scaled Agile and quarterly (PI) planning](scaled-agile-and-pi-planning.md).
 
+The quarterly plan, its committed backlog and its approval stages come from a planning bundle or your organisation's own practice, not from the work model. The work model supplies the epics, their deliverables and optional cadences (`SP-NNN`); this playbook reports against them.
+
 ## In one paragraph
 
 At the start of a quarter you agree on epics and commit to a backlog of deliverables, either in a team-level deliverables backlog that a planning bundle keeps, with stable IDs (`D001`, `D058`) that survive moves across epics and quarters, or inside each epic's `progress.yaml` (`deliverables:`). Every week, contributors drop 1 to 2 plain-English lines against their `D###` IDs on one low-friction check-in page (under 60 seconds each), putting anything without a committed `D###` ID under unplanned / ad hoc, and you add any private management notes locally. You copy-paste the week's check-in block into a Markdown file in the repo; an agent reconciles those raw notes into the backlog or `progress.yaml`, and `scope.md`, then generates two reports from the same source of truth: a programme-wide report anchored on committed deliverables across everyone, and a personal/management update filtered to your own deliverables, reviews, leadership work and escalations. Nothing is copied by hand between tools.
@@ -15,7 +17,7 @@ Running two separate reporting processes is where weekly updates collapse. Keep 
 | Audience | What goes in | How it is filtered | Tone and structure |
 |---|---|---|---|
 | Programme update (whole team, sponsors, peer leads) | All committed quarterly epics and deliverables across every owner, programme-level ad hoc/cross-epic work, blockers, approvals needed and next week's focus | Every `WI-*/progress.yaml` matching `planning_period` (excluding `audience: management` items), plus cross-epic ad hoc work | Outcome-focused: Epic -> Deliverable table, objective RAG, decisions needed |
-| Personal and management update (your manager and your direct team) | Only your own deliverables, reviews/approvals/unblocking you did on other people's epics, standalone leadership or ad hoc items, capacity trade-offs and asks for your manager | Deliverables and activities with `owner: <you>` (or `approver: <you>`), standalone `WI-*` owned by you, plus optional private management notes | Accountability and leverage: what you landed, planned vs unplanned split, escalations for your manager, your focus next week |
+| Personal and management update (your manager and your direct team) | Only your own deliverables, reviews/approvals/unblocking you did on other people's epics, standalone leadership or ad hoc items, capacity trade-offs and asks for your manager | Deliverables with `owner: <you>` (or `approver: <you>`), activities you completed (`completed_by`), standalone `WI-*` you lead, plus optional private management notes | Accountability and leverage: what you landed, planned vs unplanned split, escalations for your manager, your focus next week |
 
 ### Protect the privacy boundary
 
@@ -95,7 +97,7 @@ Keep each update under its D### ID; anything without a committed D### ID goes un
   - Spent half a day helping another team debug token expiry.
 
 ### Sam
-- D058 Trace schema (was: in_review, waiting on Lead Reviewer):
+- D058 Trace schema (was: in_review, waiting on Architecture Lead):
   - Still awaiting sign-off; no changes.
 - Unplanned / ad hoc (anything without a committed D### ID):
   - (none)
@@ -128,7 +130,7 @@ Copy the raw replies straight into `change/reports/inputs/<YYYY-WNN>.md` (or pas
 
 ### Mechanism 3: Pull-first, confirm by exception (zero blank boxes)
 
-For the most report-averse contributors, let your agent check git commits, pull requests, Confluence edits or existing Jira activity from the last 7 days first, draft a one-line status for their deliverables, and send a 10-second confirmation ("Looks like WI-014-D1 went to review and WI-010-D1 was accepted; let me know by Friday 10am if anything is wrong or blocked"). People correct a draft far faster than they write from scratch.
+For the most report-averse contributors, let your agent check git commits, pull requests, Confluence edits or existing Jira activity from the last 7 days first, draft a one-line status for their deliverables, and send a 10-second confirmation ("Looks like D058 went to review and D001 was accepted; let me know by Friday 10am if anything is wrong or blocked"). People correct a draft far faster than they write from scratch.
 
 ### Handling non-responses cleanly
 
@@ -204,13 +206,13 @@ Be concise and factual. Flag any deliverable accepted while approval is still dr
 ```markdown
 # Weekly Status Report: Q2-FY27 (Week Ending YYYY-MM-DD)
 
-Overall Status: AMBER (4 of 11 committed deliverables accepted; 2 waiting on architecture board sign-off)
+Overall Status: AMBER (2 of 6 committed deliverables accepted; 1 waiting on sign-off; 1 blocked)
 
 ## Executive Summary
 
-- Landed this week: WI-010-D1 (Identity baseline) accepted; WI-014-D1 (Trace schema) moved to in_review.
-- At risk: WI-012-D2 is blocked on vendor API credentials (WI-012-B1, open 5 days).
-- Decisions and approvals needed: Sign-off on WI-014-D1 by Architecture Lead to unblock WI-014-D2 next week.
+- Landed this week: D001 (Federation baseline) accepted; D058 (Trace schema) moved to in_review.
+- At risk: D041 is blocked on vendor API credentials (WI-012-B1, open 5 days).
+- Decisions and approvals needed: Sign-off on D058 by Architecture Lead to unblock D059 next week.
 
 ## Committed Deliverables (Q2-FY27)
 
@@ -220,7 +222,7 @@ Overall Status: AMBER (4 of 11 committed deliverables accepted; 2 waiting on arc
 | WI-010 Identity Platform | D012 Service token policy | Alex | drafted | approved | Security Lead | Drafted; review booked Tuesday |
 | WI-012 API Gateway | D030 Rate-limit spec | Sam | accepted | approved | Platform Lead | Completed week 2 |
 | WI-012 API Gateway | D041 Running rate limiter | Sam | planned | approved | Platform Lead | Blocked by WI-012-B1 |
-| WI-014 Observability | D058 Trace schema | Sam | in_review | approved | Lead Reviewer | All stories done; awaiting sign-off |
+| WI-014 Observability | D058 Trace schema | Sam | in_review | approved | Architecture Lead | All stories done; awaiting sign-off |
 | WI-014 Observability | D059 Collector rollout | Alex | planned | approved | Platform Lead | Waiting on D058 |
 
 Quarter baseline progress: 2/6 committed deliverables accepted (33%), 1 in_review, 1 drafted, 2 planned.
@@ -229,19 +231,19 @@ Quarter baseline progress: 2/6 committed deliverables accepted (33%), 1 in_revie
 
 | Work Item | Relates to | Status | Impact this week |
 |---|---|---|---|
-| WI-025 Shared logging library patch | WI-010, WI-014 | in_progress | Unplanned security fix; ~1.5 days capacity, unblocks WI-014-D2 |
+| WI-025 Shared logging library patch | WI-010, WI-014 | in_progress | Unplanned security fix; ~1.5 days capacity, unblocks D059 |
 | WI-026 Q2 leadership briefing deck | Standalone | done | Completed and shared Thursday |
 
 ## Blockers, Risks and Approvals Needed
 
-- WI-012-B1 (Blocker, WI-012-D2): Waiting on vendor sandbox credentials. Owner: Platform Ops. Impact: delays WI-012-D2 start.
-- Approval needed (WI-014-D1): Review and accept trace schema against quality criteria. Owner: Arch Lead. Impact: unblocks WI-014-D2.
+- WI-012-B1 (Blocker, D041): Waiting on vendor sandbox credentials. Owner: Platform Ops. Impact: delays D041 start.
+- Approval needed (D058): Review and accept trace schema against quality criteria. Owner: Architecture Lead. Impact: unblocks D059.
 
 ## Next Week's Focus
 
-- Close WI-010-D2 review and move to accepted.
-- Unblock WI-012-B1 and decompose WI-012-D2 into sprint stories.
-- Begin WI-014-D2 once WI-014-D1 is accepted.
+- Close D012 review and move to accepted.
+- Unblock WI-012-B1 and decompose D041 into sprint stories.
+- Begin D059 once D058 is accepted.
 ```
 
 ### Output 2: Personal and management weekly update template
@@ -250,23 +252,23 @@ Quarter baseline progress: 2/6 committed deliverables accepted (33%), 1 in_revie
 # Weekly Update: <Your Name> (Week Ending YYYY-MM-DD)
 
 ## Landed this week
-- Closed WI-010-D1 (Federation baseline): accepted by SecOps Lead.
+- Closed D001 (Federation baseline): accepted by Security Lead.
 - Completed Q2 leadership briefing deck (WI-026) and shared ahead of Friday steering.
-- Reviewed WI-010-D2 service token policy draft with Alex and flagged the rotation-window question for SecOps.
+- Reviewed D012 service token policy draft with Alex and flagged the rotation-window question for the Security Lead.
 
 ## Active work and time split
-- Planned deliverables: shifting focus from WI-010-D1 into WI-010-D2 review and Q2 capacity check.
+- Planned deliverables: shifting focus from D001 into D012 review and Q2 capacity check.
 - Unplanned / cross-epic / management (~30% of week): coordinated vendor escalation for WI-012-B1 and ran 1:1s plus Q3 hiring calibration.
 
 ## Watch items (team and programme)
-- WI-012-D2 is still waiting on Platform Ops for vendor sandbox credentials (5 days); if unresolved by Tuesday I will propose deferring a stretch item from Q2.
-- WI-014-D1 is sitting with Arch Lead for sign-off; nudged Thursday.
+- D041 is still waiting on Platform Ops for vendor sandbox credentials (5 days); if unresolved by Tuesday I will propose deferring a stretch item from Q2.
+- D058 is sitting with Architecture Lead for sign-off; nudged Thursday.
 
 ## Escalations / asks for my manager
 - None this week (flagging Platform Ops credentials turnaround as an early watch item; will escalate Tuesday if still stuck).
 
 ## My focus next week
-- Get WI-010-D2 through SecOps review and accepted.
+- Get D012 through Security Lead review and accepted.
 - Clear the WI-012-B1 vendor credentials blocker with Platform Ops.
 - Run mid-quarter capacity sanity check across active Q2 deliverables before accepting any new ad hoc scope.
 ```
@@ -294,7 +296,7 @@ Weekly reporting breaks down when unplanned work is either hidden (making commit
 - [ ] One permanent Confluence check-in page (per-person bullet blocks, active deliverables only) is pinned for the team
 - [ ] Raw team updates reconciled into `progress.yaml` and `scope.md` by the agent before generating the reports
 - [ ] Private management/people notes kept out of the shared Confluence page (in `*-personal.md` or `audience: management` items)
-- [ ] Every committed epic carries the quarter's `planning_period`, `owner` and `approval: approved` on baseline deliverables
+- [ ] Every committed epic carries the period's `planning_period`, each of its deliverables an `owner`, and baseline deliverables `approval: approved` where the planning bundle adds approval
 - [ ] `bin/check.mjs` and `/work status` run before generating the reports
 - [ ] Deliverable `state` is reported separately from story/activity completion
 - [ ] Both the programme update and your personal/management update are generated from the same reconciled state, with no private leakage
