@@ -9,6 +9,7 @@ Adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 - work-ontology 1.5.1: the deliverable's description says a planning layer adds a size and an approval stage, and the schema's comment no longer names removed files. No type changes.
+- work 3.12.4 also: the docs use the `/work` flows' current names, `type:` in place of `work_type:`, `discovery.md` in place of the retired research files, schema version 4 in the template, and generic examples; the configuration reference lists `WORK_WORKER_TIER`; the start reference names no other bundle's command.
 - work 3.12.4 also: the planning references, templates, status report and playbooks treat `approval` and points as a planning profile's fields, the configuration reference documents `capability_tiers`, and the docs name a research or planning bundle in place of their old names.
 
 ### Fixed

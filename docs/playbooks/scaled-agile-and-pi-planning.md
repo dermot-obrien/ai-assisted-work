@@ -11,10 +11,10 @@ An initiative groups the multi-quarter theme or programme goal. Each epic is a w
 | Agile / scaled Agile concept | `work` skill (`schema_version: 4`) | Notes |
 |---|---|---|
 | Strategic theme or programme | Initiative (`IN-NNN`) | Lightweight container (`scope.md`, `progress.yaml`); no activities or locks |
-| Multi-quarter lane (optional) | Workstream (`work_item_level: workstream`) | Only needed when a programme splits into parallel multi-epic lanes under an initiative |
+| Multi-quarter grouping (optional) | Workstream (`work_item_level: workstream`) | Only needed when a programme splits into parallel multi-epic groupings under an initiative |
 | PI or quarterly epic (or feature) | Bounded work item (`work_item_level: epic`, `ongoing: false`) | Sets `planning_period` (e.g. `Q2-FY27`); closes at `done` when all deliverables are accepted |
 | Standing BAU / platform / governance epic | Ongoing work item (`work_item_level: epic`, `ongoing: true`) | Has a start and no fixed end; rests in `idle` between increments |
-| Committed output / acceptance target | Deliverable (`WI-NNN-D{N}` in `deliverables:`) | Carries `why_needed`, `depends_on` (product flow), `quality_criteria`, `approver`, `state` and `approval` |
+| Committed output / acceptance target | Deliverable (`WI-NNN-D{N}` in `deliverables:`) | Carries `why_needed`, `depends_on` (product flow), `quality_criteria`, `approver` and `state` (and `approval`, where a planning bundle adds it) |
 | User story or enabler story | Activity (`WI-NNN-A{N}` in `activities:`) | Always sets `produces: WI-NNN-D{N}`; claimed by one worker or one branch/PR |
 | Sprint sub-task | Task (`WI-NNN-A{N}-T{M}` in `tasks:`) | Sequential atomic steps inside one story, marked `actor: agent`, `human` or `any` |
 | PI Objectives and Sprint Goals (optional) | OKR layer (`OBJ-NNN`, `KR-NNN`, `SP-NNN`) | Work items link via `advances_kr_ids`; sprints pull activities via `pulls_activity_ids` |

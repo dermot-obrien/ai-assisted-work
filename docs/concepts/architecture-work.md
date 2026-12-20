@@ -1,6 +1,6 @@
 # Architecture Work Type Guide
 
-This page covers work items with `work_type: architecture`: what such a work item holds in the work model, how its activities usually run, and what makes its decisions and business case reviewable. It defines no architecture element. What the architecture's elements are, where their documents live, and the standards and diagrams they follow belong to the architecture bundle a workspace installs, which builds on this model through a planning bundle and is named nothing here.
+This page covers work items with `type: architecture`: what such a work item holds in the work model, how its activities usually run, and what makes its decisions and business case reviewable. It defines no architecture element. What the architecture's elements are, where their documents live, and the standards and diagrams they follow belong to the architecture bundle a workspace installs, which builds on this model through a planning bundle and is named nothing here.
 
 ---
 
@@ -135,7 +135,7 @@ Before marking an architecture work item complete:
 - [ ] The roadmap has phases, milestones and dependencies
 - [ ] The business case has costs, benefits and a return
 - [ ] The presentation is ready for review
-- [ ] Every acceptance criterion in `scope.md` is met
+- [ ] Every deliverable's quality criteria are met
 - [ ] `changes.md` lists every file created or changed
 
 ---

@@ -209,7 +209,7 @@ Without being asked it also surfaces:
 - parallel opportunities: activities with no unmet dependencies and no live lock
 - lock state: live locks with time left, and expired locks that need recovery through
   `/work progress`
-- stale work items: not updated for seven days and not `done`, `abandoned` or `blocked`
+- stale work items: `in_progress` and not updated for seven days, or holding an expired lock; an `idle` ongoing epic is not stale
 - blocked items, naming the blocker
 
 It never writes to `progress.yaml`, never claims and never clears a lock.
@@ -413,8 +413,7 @@ Any agent stops and escalates the moment the work needs more judgement than its 
 Was `aaw-start-initiative`.
 
 Create an initiative: the container that groups related work items toward one goal, with its
-time horizon and success criteria, registering any existing work items into it. Version
-2.2.0. Source: [skills/work/references/initiative.md](../../skills/work/references/initiative.md).
+time horizon and success criteria, registering any existing work items into it. Source: [skills/work/references/initiative.md](../../skills/work/references/initiative.md).
 
 ### Use it when
 

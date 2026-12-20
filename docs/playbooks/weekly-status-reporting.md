@@ -6,6 +6,8 @@ How to run one lightweight weekly collection habit and produce two tailored upda
 
 At the start of a quarter you agree on epics and commit to a backlog of deliverables, either in a team-level deliverables backlog that a planning bundle keeps, with stable IDs (`D001`, `D058`) that survive moves across epics and quarters, or inside each epic's `progress.yaml` (`deliverables:`). Every week, contributors drop 1 to 2 plain-English lines against their `D###` IDs on one low-friction check-in page (under 60 seconds each), putting anything without a committed `D###` ID under unplanned / ad hoc, and you add any private management notes locally. You copy-paste the week's check-in block into a Markdown file in the repo; an agent reconciles those raw notes into the backlog or `progress.yaml`, and `scope.md`, then generates two reports from the same source of truth: a programme-wide report anchored on committed deliverables across everyone, and a personal/management update filtered to your own deliverables, reviews, leadership work and escalations. Nothing is copied by hand between tools.
 
+This playbook assumes a planning bundle that adds an approval stage to each deliverable (`approval`: `draft`, `sized`, `validated`, `approved`) and keeps the backlog's `epic_id` and `planning_period`. The work model itself has neither; without such a bundle, treat every deliverable of a committed epic as committed and drop the approval lines below.
+
 ## One capture, two audiences
 
 Running two separate reporting processes is where weekly updates collapse. Keep one weekly capture and let the agent filter and shape the output by audience:

@@ -4,7 +4,7 @@ This repository holds one standalone skill, `work`, and the installer for standa
 
 | Skill | Version | Use it to | Writes |
 |-------|---------|-----------|--------|
-| [work](work.md) | 3.2.0 | Work items: [`/work start`](work.md#start-work-start) triages and plans, [`/work progress`](work.md#progress-work-progress) executes one claimed activity at a time, [`/work status`](work.md#status-work-status) reports, [`/work next`](work.md#next-work-next) presents the next task, [`/work initiative`](work.md#initiative-work-initiative) groups work items under a goal, [`/work dispatch`](work.md#dispatch-work-dispatch) runs a plan with parallel agents through branches and pull requests | work item and initiative folders, `progress.yaml`, locks, deliverables |
+| [work](work.md) | 3.12.4 | Work items: [`/work start`](work.md#start-work-start) triages and plans, [`/work progress`](work.md#progress-work-progress) executes one claimed activity at a time, [`/work status`](work.md#status-work-status) reports, [`/work next`](work.md#next-work-next) presents the next task, [`/work initiative`](work.md#initiative-work-initiative) groups work items under a goal, [`/work dispatch`](work.md#dispatch-work-dispatch) runs a plan with parallel agents through branches and pull requests | work item and initiative folders, `progress.yaml`, locks, deliverables |
 
 The version is the skill's `metadata.version`, also listed in `bundle.json`.
 
