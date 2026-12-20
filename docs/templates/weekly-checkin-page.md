@@ -2,7 +2,7 @@
 
 Copy the block below into one permanent Confluence page (for example `Weekly Check-in: <Programme Name>`) and pin its URL in your team chat. Keep the same URL every week so nobody ever hunts for a new page: prepend the new week at the top and collapse or trim weeks older than a month (git keeps the permanent history).
 
-Before pasting each week, let your agent pre-fill only each person's 1 to 3 active deliverables from your team's `deliverables.yaml` backlog (or `WI-*/progress.yaml`). Every deliverable line starts with its stable backlog identifier (`D001`, `D058`, etc.; `D-001` and `WI-001-D1` are also supported) so the reporting agent matches updates mechanically by ID even if someone shortens or renames the title. Anything without a committed `D###` ID goes under `Unplanned / ad hoc`.
+Before pasting each week, let your agent pre-fill only each person's 1 to 3 active deliverables from your team's deliverables backlog, if a planning bundle keeps one (or `WI-*/progress.yaml`). Every deliverable line starts with its stable backlog identifier (`D001`, `D058`, etc.; `D-001` and `WI-001-D1` are also supported) so the reporting agent matches updates mechanically by ID even if someone shortens or renames the title. Anything without a committed `D###` ID goes under `Unplanned / ad hoc`.
 
 ## Recommended layout: per-person bullet blocks (lowest friction)
 

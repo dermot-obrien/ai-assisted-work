@@ -4,7 +4,7 @@ How to run one lightweight weekly collection habit and produce two tailored upda
 
 ## In one paragraph
 
-At the start of a quarter you agree on epics and commit to a backlog of deliverables, either in a team-level `deliverables.yaml` backlog (`delivery-planning`) with stable IDs (`D001`, `D058`) that survive moves across epics and quarters, or inside each epic's `progress.yaml` (`deliverables:`). Every week, contributors drop 1 to 2 plain-English lines against their `D###` IDs on one low-friction check-in page (under 60 seconds each), putting anything without a committed `D###` ID under unplanned / ad hoc, and you add any private management notes locally. You copy-paste the week's check-in block into a Markdown file in the repo; an agent reconciles those raw notes into `deliverables.yaml` / `progress.yaml` and `scope.md`, then generates two reports from the same source of truth: a programme-wide report anchored on committed deliverables across everyone, and a personal/management update filtered to your own deliverables, reviews, leadership work and escalations. Nothing is copied by hand between tools.
+At the start of a quarter you agree on epics and commit to a backlog of deliverables, either in a team-level deliverables backlog that a planning bundle keeps, with stable IDs (`D001`, `D058`) that survive moves across epics and quarters, or inside each epic's `progress.yaml` (`deliverables:`). Every week, contributors drop 1 to 2 plain-English lines against their `D###` IDs on one low-friction check-in page (under 60 seconds each), putting anything without a committed `D###` ID under unplanned / ad hoc, and you add any private management notes locally. You copy-paste the week's check-in block into a Markdown file in the repo; an agent reconciles those raw notes into the backlog or `progress.yaml`, and `scope.md`, then generates two reports from the same source of truth: a programme-wide report anchored on committed deliverables across everyone, and a personal/management update filtered to your own deliverables, reviews, leadership work and escalations. Nothing is copied by hand between tools.
 
 ## One capture, two audiences
 
@@ -45,7 +45,7 @@ Copy-paste template: [weekly-checkin-page.md](../templates/weekly-checkin-page.m
 
 | Report section | Where the agent reads it |
 |---|---|
-| Committed quarterly backlog | Your team's `deliverables.yaml` backlog (`deliverables_backlog` in `.aaw-config.yaml`, `delivery-planning`) and/or every `WI-*/progress.yaml` matching `planning_period` (e.g. `Q2-FY27`), reading `id` (`D001`, `D058`), `epic_id`, `name`, `owner`, `state`, `approval`, `approver` and `depends_on` |
+| Committed quarterly backlog | Your team's deliverables backlog, where a planning bundle keeps one, and/or every `WI-*/progress.yaml` matching `planning_period` (e.g. `Q2-FY27`), reading `id` (`D001`, `D058`), `epic_id`, `name`, `owner`, `state`, `approval`, `approver` and `depends_on` |
 | Weekly movement | Changes since last week from `git log` / merged pull requests, `activities[].completed_at`, and "Where things stand" in each epic's `scope.md` |
 | Your personal activities | Deliverables where `owner` or `approver` is you, activities attributed to you, standalone `WI-*` you own, and optional `change/reports/inputs/<YYYY-WNN>-personal.md` |
 | Unplanned and cross-epic work | Active standalone work items (`planning_period: null`) and any ad hoc item listing `related_work_item_ids` against committed epics |
@@ -109,7 +109,7 @@ Rules that keep contributors updating it:
 - Pre-fill each person's 1 to 3 active `D###` deliverables and "(was: ...)" state so they never stare at a blank page.
 - Ask for plain English only (no RAG guessing, no percentage complete, no template ceremony).
 - Give every person an `Unplanned / ad hoc` bullet right in their block so hidden capacity drains surface naturally.
-- Treat Confluence strictly as a disposable intake scratchpad; `deliverables.yaml` and `progress.yaml` in git remain the single source of truth.
+- Treat Confluence strictly as a disposable intake scratchpad; `progress.yaml`, and any backlog file a planning bundle keeps, in git remain the single source of truth.
 
 ### Mechanism 2: 3-line async chat nudge (Slack, Teams or email)
 
@@ -139,7 +139,7 @@ If someone does not reply before the cutoff, do not chase repeatedly or invent p
 Copy this week's Confluence block (plus any chat replies or 1:1 notes) into `change/reports/inputs/<YYYY-WNN>.md` (or paste into chat), then run:
 
 ```text
-Read the raw team updates in <change/reports/inputs/YYYY-WNN.md or pasted below> and compare them against deliverables.yaml (if present), progress.yaml and scope.md for planning_period <Q2-FY27>.
+Read the raw team updates in <change/reports/inputs/YYYY-WNN.md or pasted below> and compare them against the team's deliverables backlog (if there is one), progress.yaml and scope.md for planning_period <Q2-FY27>.
 
 Match every item strictly by its deliverable ID (D### or WI-NNN-D#):
 - Valid ID with approval: approved in <Q2-FY27> -> Committed Deliverable update.

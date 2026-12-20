@@ -163,9 +163,9 @@ Work items can be progressed in parallel by assigning, locking and progressing a
 
 An **activity** is the unit of work assignment. A worker claims and locks an activity and works through its tasks sequentially.
 
-An activity changes one context where it can. That is guidance, not a schema constraint.
+An activity changes one part of the system where it can. That is guidance, not a schema constraint.
 
-Frameworks above the work layer add their own fields to epics, activities and cadences, through a profile the workspace composes, and the work layer keeps whatever it finds. An architecture profile, for instance, records an epic's platform and bounded contexts and an activity's capability and building blocks. Those fields were defined here until work-ontology 1.4.0, which deprecates them; they leave this schema in 2.0.0 and keep their names in the profile that defines them, so no work item changes ([DD-20](../about/design-decisions.md#dd-20-the-work-layer-names-no-other-frameworks-concepts)).
+Frameworks above the work layer add their own fields to epics, activities and cadences, through a profile the workspace composes, and the work layer keeps whatever it finds. A domain profile, for instance, records which parts of its own model an epic or an activity changes. The architecture fields were defined here until work-ontology 1.4.0, which deprecates them; they leave this schema in 2.0.0 and keep their names in the profile that defines them, so no work item changes ([DD-20](../about/design-decisions.md#dd-20-the-work-layer-names-no-other-frameworks-concepts)).
 
 - Tasks within an activity are done in order
 - Tasks have no dependencies outside their activity

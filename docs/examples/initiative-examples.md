@@ -47,9 +47,9 @@ The shape where the two work item levels earn their keep.
 User: "Set up an initiative for the platform enabler track"
 
 Phase 1 (Scoping):
-- Goal: Stand up the shared platform capabilities the delivery teams depend on
+- Goal: Stand up the shared services the delivery teams depend on
 - Time Horizon: 2026-Q1 – 2027-Q2
-- Success Criteria: Each capability at the agreed maturity rung, evidenced
+- Success Criteria: Each shared service at the agreed level, evidenced
 - Existing WIs: none yet
 
 Phase 2 (Creation):
@@ -64,8 +64,7 @@ Then, via /work start:
 ```
 
 The workstreams never finish; they accrue epics, and an epic can run for more than one
-quarter. Each quarter commits a slice of each running epic, and the slice delivers a capability
-increment. The slices are what get planned and sized; the epics are what get closed.
+quarter. Each quarter commits a slice of each running epic, and the slice delivers a measurable step. The slices are what get planned and sized; the epics are what get closed.
 
 ## When not to create one
 

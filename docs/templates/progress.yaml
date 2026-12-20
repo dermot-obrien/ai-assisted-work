@@ -81,8 +81,8 @@ planning_period: null         # The period the epic's current slice is committed
 advances_kr_ids: []           # Optional OKR layer: the KR-NNN Key Results this work item
                               # advances. Empty unless the workspace runs objectives; see
                               # the objective and cadence templates in aaw-start-initiative.
-# Fields that a framework's profile adds to an epic (such as an architecture profile's
-# platform and contexts) go here when the workspace composes it.
+# Fields that a framework's profile adds to an epic go here when the workspace
+# composes it.
 
 # Fields that a planning framework's profile adds to an epic (its budget, lane and
 # approval, say) go here too when the workspace composes it.
@@ -123,7 +123,7 @@ deliverables:
     why_needed: "{Why this work item cannot be done without it}"
     depends_on: []             # Deliverable IDs on THIS work item that must exist first
     quality_criteria: |        # How a reviewer decides this is good enough. Inherited
-      {Testable statements, not aspirations. "Every ABB traces to a capability"
+      {Testable statements, not aspirations. "Every section cites its source"
        rather than "high quality".}
                                # from `type` when a register is configured; written here
                                # otherwise, or here to override the type's criteria.
