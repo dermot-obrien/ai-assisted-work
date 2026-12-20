@@ -19,8 +19,7 @@
  * The reference validator is skills-ref (github.com/agentskills/agentskills), which CI
  * also runs. This script stays because it has no dependencies and checks links too.
  *
- * Zero dependencies on purpose: this runs in CI for both AAW and AAA, and AAA has
- * no node_modules. The frontmatter parser handles the flat scalars and the single
+ * Zero dependencies on purpose, so CI needs no install step to run it. The frontmatter parser handles the flat scalars and the single
  * nested `metadata` map the spec allows, which is all a SKILL.md may contain.
  *
  * Usage: node scripts/validate-skills.mjs [skillsRoot]   (default: ./skills)

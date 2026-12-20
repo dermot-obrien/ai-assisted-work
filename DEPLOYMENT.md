@@ -105,7 +105,7 @@ Versions up to 4.0.0 installed with `node .ai-assisted-work/bin/aaw.js install`,
 2. Remove the old installed skills, including any `aaw-*` ones from before `work` replaced them, from `.agents/skills/` and `.claude/skills/`.
 3. Install with `skills.mjs install work`, or declare it in `.agents/skills.json` and run `sync`.
 
-AI-Assisted Architecture and AI-Assisted Research are plain bundles of skills too, and install the same way. A workspace that still needs the old installer, or the `aaw status`, `aaw lint` and `aaw claim` commands, pins the `v4.0.0` tag of this repository.
+Domain bundles that build on this one are plain bundles of skills too, and install the same way. A workspace that still needs the old installer, or the `aaw status`, `aaw lint` and `aaw claim` commands, pins the `v4.0.0` tag of this repository.
 
 ## Troubleshooting
 

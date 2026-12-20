@@ -100,7 +100,7 @@ Each workspace's lock records what was installed, so `check` works in each of th
 
 ## Other bundles
 
-AI-Assisted Architecture, AI-Assisted Research and the skills that live in repositories of their own install the same way: as a `bundle` source, or a single skill's `repo` source, in `.agents/skills.json`. No skill needs another installed first; where a skill names a requirement, the installer reports a missing one rather than pulling it in.
+Domain bundles and the skills that live in repositories of their own install the same way: as a `bundle` source, or a single skill's `repo` source, in `.agents/skills.json`. No skill needs another installed first; where a skill names a requirement, the installer reports a missing one rather than pulling it in.
 
 ## Customising
 
