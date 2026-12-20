@@ -23,7 +23,7 @@
     }
   ],
   "ontology": {
-    "id": "pkg:generic/dermot-obrien/ai-assisted-work/work-ontology@1.5.0",
+    "id": "pkg:generic/dermot-obrien/ai-assisted-work/work-ontology@1.5.1",
     "path": "schemas/work.schema.json",
     "extends": []
   },

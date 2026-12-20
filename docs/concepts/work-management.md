@@ -32,7 +32,7 @@ So: an **Initiative** (multi-quarter) ladders to several Objectives; an **Epic**
 
 This layer is optional and additive: work items function with or without it, and it carries no domain or tenant vocabulary (a host context maps its own Strategic Themes, value areas, etc. onto Objectives/KRs). Records live alongside work items, e.g. `objectives/OBJ-NNN/`. Templates ship with the `work` skill, at `skills/work/assets/templates/objective-progress.yaml` and `cadence.yaml`, beside the initiative templates, because an Objective is a strategic container like an Initiative.
 
-The sprint cadence already exists as an optional `SP-NNN`. It stays optional. Its goal may cite outcome measure ids in `measure_ids`. A cadence may record capacity held back in `capacity_held_back`, and a framework's profile may add its own fields to it. A budget check belongs in delivery-planning. A catalogue need not exist.
+The sprint cadence already exists as an optional `SP-NNN`. It stays optional. Its goal may cite outcome measure ids in `measure_ids`. A cadence may record capacity held back in `capacity_held_back`, and a framework's profile may add its own fields to it. A budget check belongs in a planning layer above. A catalogue need not exist.
 
 ## Work Items
 

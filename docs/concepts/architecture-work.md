@@ -1,6 +1,6 @@
 # Architecture Work Type Guide
 
-This page covers work items with `work_type: architecture`: what such a work item holds in the work model, how its activities usually run, and what makes its decisions and business case reviewable. It defines no architecture element. What the architecture's elements are, where their documents live, and the standards and diagrams they follow belong to the architecture bundle a workspace installs, which builds on this model and is named nothing here.
+This page covers work items with `work_type: architecture`: what such a work item holds in the work model, how its activities usually run, and what makes its decisions and business case reviewable. It defines no architecture element. What the architecture's elements are, where their documents live, and the standards and diagrams they follow belong to the architecture bundle a workspace installs, which builds on this model through a planning bundle and is named nothing here.
 
 ---
 
@@ -19,7 +19,7 @@ Its characteristics:
 
 ## Deliverables
 
-An architecture work item lists its deliverables in `progress.yaml` like any other work item, each with a type and size. The architecture bundle says which kinds of deliverable it recognises and where each is written; the work item records the path it was written to. The deliverables that recur, whatever the bundle:
+An architecture work item lists its deliverables in `progress.yaml` like any other work item, each with a type. The architecture bundle says which kinds of deliverable it recognises and where each is written; the work item records the path it was written to. The deliverables that recur, whatever the bundle:
 
 | Deliverable | What it holds |
 |-------------|---------------|

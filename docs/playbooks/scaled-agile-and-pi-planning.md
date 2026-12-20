@@ -80,8 +80,8 @@ At PI planning you usually know the epics and the deliverables you are committin
    - `progress.yaml`: `schema_version: 4`, `work_item_level: epic`, `ongoing: false`, `planning_period: "Q2-FY27"`, `initiative_id: IN-NNN`, `status: planning`, the full `deliverables:` list, and `activities: []`.
 3. Define each deliverable cleanly up front:
    - Set `depends_on` between deliverables to capture the product flow (what must exist before downstream deliverables can start).
-   - Where `.aaw-config.yaml` configures `deliverables_register`, set `type` to the standard deliverable ID so quality criteria, quality method, approver and base points are inherited rather than restated.
-   - Track planning readiness with `approval` (`draft` -> `sized` -> `validated` -> `approved`) separately from build progress (`state`: `planned` -> `drafted` -> `in_review` -> `accepted`).
+   - Where `.aaw-config.yaml` configures `deliverables_register`, set `type` to the standard deliverable ID so quality criteria, quality method and approver (and base points, with a planning bundle) are inherited rather than restated.
+   - Where a planning bundle adds `approval`, track planning readiness with it separately from build progress (`state`: `planned` -> `drafted` -> `in_review` -> `accepted`).
 
 Leaving `activities: []` at the end of quarterly planning is completely valid under [schemas/work.schema.json](../../schemas/work.schema.json). You keep the quarter's commitments crisp without maintaining dozens of stale, unrefined stories.
 
@@ -117,7 +117,7 @@ For formal weekly reporting against your committed quarterly deliverables and ad
 ### Stage 5: Inspect, adapt and quarter close
 
 1. Run `/work status` (or `/work status IN-NNN`) for the quarter review. Product state and story progress are reported separately: an epic with 100% of stories `completed` but one deliverable still `in_review` stays in `status: review`, not `done`.
-2. Record `actual_points` on deliverables if you recalibrate sizes against a deliverables register or use the external `quarter-planning` skill ([delivery-planning](https://github.com/dermot-obrien/delivery-planning)).
+2. Record actual sizes on deliverables if a planning bundle recalibrates sizes against a deliverables register.
 3. For closed bounded epics (`done` or `abandoned`), optionally move the folder into `{work_items_path}/archive/` to keep the active folder uncluttered; `/work start` still scans `archive/` when assigning the next `WI-NNN` number.
 4. For any carry-over epic, update "Where things stand" in `scope.md` and roll its `planning_period` to the next quarter so the next session picks up cleanly.
 

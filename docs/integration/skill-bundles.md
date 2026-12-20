@@ -1,7 +1,7 @@
 # Skill Bundles
 
 A bundle is a repository holding one or more Agent Skills, an optional ontology module and a
-`bundle.json` manifest at its root. [DD-11](../about/design-decisions.md#dd-11-skill-bundles-versioned-skill-identifiers-and-a-layered-ontology)
+`bundle.json` manifest at its root. [DD-11](../about/design-decisions.md#dd-11-skill-bundles-versioned-skill-identifiers-and-a-layered-ontology), as narrowed by [DD-20](../about/design-decisions.md#dd-20-the-work-layer-names-no-other-frameworks-concepts) (the work layer names no other framework's concepts),
 is the decision; this page is the reference for writing and checking one.
 
 ## bundle.json
@@ -80,7 +80,7 @@ This repository's `bundle.json` lists only the skill it holds, `work`. A skill t
 
 ## The work ontology
 
-`schemas/work.schema.json`, `pkg:generic/dermot-obrien/ai-assisted-work/work-ontology@1.4.0`, defines WorkItem, Activity, Task, Initiative, Deliverable, Stakeholder, Objective, Cadence and the
+`schemas/work.schema.json`, `pkg:generic/dermot-obrien/ai-assisted-work/work-ontology@1.5.1`, defines WorkItem, Activity, Task, Initiative, Deliverable, Stakeholder, Objective, Cadence and the
 shared primitives as `progress.yaml` holds them. It is the bottom layer. A layer above references it by `$ref` and extends its types with
 `allOf`; a layer further up reaches it through the layer between:
 
