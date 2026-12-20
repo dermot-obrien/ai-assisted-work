@@ -74,15 +74,14 @@ A task may be marked `low` only when its spec meets all of these. Each is someth
 
 ```yaml
 - id: WI-012-A3-T2
-  title: Add the bindings for the two catalogue folders
+  title: Record the work item path in the workspace config
   capability_tier: low
-  reads: [.agents/skill-bindings.toml]
-  writes: [.agents/skill-bindings.toml]
+  reads: [.aaw-config.yaml]
+  writes: [.aaw-config.yaml]
   steps:
-    - "Under [suite.catalogue] add: sectionDir = \"../sections\""
-    - "Under [suite.catalogue] add: entryDir = \"../entries\""
+    - "Set work_items_path to change/work-items"
   done_when:
-    run: "node .agents/skills/catalogue/bin/check.mjs"
+    run: "node .agents/skills/work/bin/check.mjs"
     expect: "exit 0"
   status: pending
 ```
