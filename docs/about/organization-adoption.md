@@ -57,7 +57,7 @@ A workspace then declares both: the upstream bundle, and yours (as a `bundle` so
 
 ### Extending the base templates
 
-Add organisation-specific fields without breaking the core schema. The work item `progress.yaml` template supports an `org_metadata` extension point:
+Add organisation-specific fields without breaking the core schema. The work ontology's objects are open, so there is no special extension point: a fork adds its own keys, at any level, under a name of its choosing. For example, a block of its own:
 
 ```yaml
 # skills/work/assets/templates/progress.yaml (your fork)
@@ -66,7 +66,7 @@ title: "{title}"
 type: development
 status: scoping
 
-# Extension: your fork adds these
+# Extension: your fork adds these, under a key of its choosing
 org_metadata:
   cost_center: ""
   compliance_level: ""
@@ -75,7 +75,7 @@ org_metadata:
 activities: []
 ```
 
-The work ontology, `schemas/work.schema.json`, keeps its objects open (additive-only schema policy), so `org_metadata` validates without breaking anything.
+The work ontology, `schemas/work.schema.json`, keeps its objects open (additive-only schema policy), so such keys validate without breaking anything, and the work skill keeps whatever it finds. A field that another team or framework will read is better defined in a profile the workspace composes, as a planning bundle does for its fields.
 
 ### Custom skill files
 

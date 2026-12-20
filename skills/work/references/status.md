@@ -30,6 +30,7 @@ Run `git fetch`, read `progress.yaml` from the base branch, run `node <skill-dir
 
 - Symbols: `✓` completed/accepted, `→` in progress/locked, `⏸` idle (ongoing epic resting), `○` pending, `⊕` available for parallel work, `⌛` awaiting human, `✗` blocked, `⚠️` expired lock.
 - WI statuses: `scoping`, `discovery`, `planning`, `in_progress`, `idle`, `blocked`, `review`, `abandoned`, `done`.
-- Activity statuses: `pending`, `in_progress`, `awaiting_human`, `completed`, `blocked`, `skipped`, `abandoned`.
+- Activity statuses: `pending`, `in_progress`, `awaiting_human`, `completed`, `blocked`, `escalated`, `skipped`, `abandoned`.
+- Task statuses: `pending`, `in_progress`, `completed`, `blocked`, `escalated`, `skipped`, `awaiting_human`, `abandoned`.
 - Product `state`: `planned`, `drafted`, `in_review`, `accepted`. Product `approval`, where a planning profile adds it: `draft`, `sized`, `validated`, `approved`.
 - Lock durations (`files` mode): Agent 1h activity / 30m task; Human 8h activity / 4h task.

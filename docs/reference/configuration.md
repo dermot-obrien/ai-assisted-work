@@ -233,9 +233,10 @@ A work item's state. Its keys are defined by the work ontology, [`schemas/work.s
 |-----|--------|
 | `status` (work item) | `scoping`, `discovery`, `planning`, `in_progress`, `idle`, `blocked`, `review`, `abandoned`, `done` |
 | `type` | `development`, `architecture`, `consultancy`, `mixed`, a layer's `<prefix>:<value>`, or `x-<value>` |
-| `activities[].status`, `tasks[].status` | `pending`, `in_progress`, `awaiting_human`, `completed`, `blocked`, `skipped`, `abandoned` |
+| `activities[].status` | `pending`, `in_progress`, `awaiting_human`, `completed`, `blocked`, `escalated`, `skipped`, `abandoned` |
+| `tasks[].status` | `pending`, `in_progress`, `completed`, `blocked`, `escalated`, `skipped`, `awaiting_human`, `abandoned` |
 | `status` (initiative) | `proposed`, `active`, `on_hold`, `completed`, `done`, `cancelled` |
 | `activities[].actor`, `tasks[].actor` | `agent`, `human`, `any` (the default) |
-| `activities[].depends_on` | ids of activities on the same work item; no cycles |
+| `activities[].depends_on` | ids of activities on the same work item, each `completed` or `skipped` before this one starts; no cycles |
 
 Initiatives have their own annotated template, [docs/templates/initiative-progress.yaml](../templates/initiative-progress.yaml).

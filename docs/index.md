@@ -22,6 +22,8 @@ This repository holds one skill, `work`, and the installer for standalone skills
 | `/work progress` | [Progress work](skills/work.md#progress-work-progress) |
 | `/work status` | [Work status](skills/work.md#status-work-status) |
 | `/work next` | [Next task](skills/work.md#next-work-next) |
+| `/work flow` | [Work flow](skills/work.md#flow-work-flow) |
+| `/work pass` | [Passes by capability tier](skills/work.md#pass-work-pass) |
 | `/work initiative` | [Start initiative](skills/work.md#initiative-work-initiative) |
 | `/work dispatch` | [Dispatch to parallel agents](skills/work.md#dispatch-work-dispatch) |
 

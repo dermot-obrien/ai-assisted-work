@@ -8,7 +8,7 @@ The workflows are standalone [Agent Skills](https://agentskills.io). `bin/skills
 
 | Skill | Invoke |
 |-------|--------|
-| `work` | `/work start`, `/work progress`, `/work status`, `/work next`, `/work initiative` |
+| `work` | `/work start`, `/work progress`, `/work pass`, `/work status`, `/work flow`, `/work next`, `/work dispatch`, `/work initiative` |
 
 ## Where each tool looks
 
@@ -42,7 +42,7 @@ procedure without costing anything until it is used.
 
 ## Naming
 
-The Agent Skills format has no namespacing of its own, so a skill's name is its folder's name, and two skills of the same name in one workspace collide. Until 4.0.0 the work-item skills carried an `aaw-` prefix to avoid that; the single `work` skill that replaced them is named for what it does, and still answers to the old names.
+The Agent Skills format has no namespacing of its own, so a skill's name is its folder's name, and two skills of the same name in one workspace collide. Until 4.0.0 the work-item skills carried an `aaw-` prefix to avoid that; the single `work` skill that replaced them is named for what it does.
 
 If a tool namespaces skills itself, follow the tool. Claude Code, for example, namespaces plugin-supplied skills as `/plugin-name:skill-name`, but skills installed into `.claude/skills/` are invoked by their directory name, so `/work start` is correct.
 

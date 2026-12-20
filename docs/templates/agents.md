@@ -32,8 +32,8 @@
 
 ## Definition of Done
 
-- [ ] All acceptance criteria in scope.md met
-- [ ] progress.yaml updated to "done"
+- [ ] Every deliverable meets its `quality_criteria` in progress.yaml and is `accepted`
+- [ ] progress.yaml updated to `done` (or `idle` for an ongoing epic)
 
 ## Development Requirements
 

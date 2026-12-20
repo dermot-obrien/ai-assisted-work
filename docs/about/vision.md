@@ -21,7 +21,7 @@ AI-Assisted Work is a thin, opinionated set of skills for work coordination, des
 
 **1. Decouple the work model from the transport.**
 
-There's a small set of operations every agent needs against a shared work store: list claimable work, claim an activity, update a task, release. The `work` skill does them over plain files, and their shape is one schema, the work ontology (`skills/work/assets/work.schema.json`), that any tool can read.
+There's a small set of operations every agent needs against a shared work store: list claimable work, claim an activity, update a task, release. The `work` skill does them over plain files, and their shape is one schema, the work ontology (`schemas/work.schema.json`), that any tool can read.
 
 Up to 4.0.0 the operations were also a TypeScript protocol package with a filesystem backend and plans for cloud ones. That package was removed in 5.0.0, because the skills never used it.
 
@@ -37,7 +37,7 @@ The hierarchy — Initiative → Work Item → Activity → Task — is structur
 | **Tool-neutral** | The same skills run in Copilot, Cursor, Claude Code, Codex, Gemini |
 | **Store-neutral** | One schema over plain files, in any folder or repository |
 | **Permissive by default** | CC BY 4.0 + Apache-2.0; no copyleft; trademark on the name only |
-| **Cross-platform** | Mac, Linux, Windows; no symlink/junction tricks |
+| **Cross-platform** | Mac, Linux, Windows; the installer links `.claude/skills/` with symlinks, or directory junctions on Windows, and `--copy` writes copies where links are refused |
 
 ## Target users
 

@@ -44,7 +44,10 @@
 # Schema version tracks format changes for backward compatibility.
 # Agents reading older work items should apply defaults for missing fields.
 # See the work skill's references/migrate.md for older work items.
-schema_version: 4             # v1 = no actor; v2 = actor model; v3 = work_item_level + product-based deliverables; v4 = every activity names what it produces
+schema_version: 4             # v1 = no actor; v2 = actor model; v3 = work_item_level + product-based
+                              # deliverables + required produces; v4 = single living scope.md (absorbs
+                              # scope-ai.md), discovery.md (replaces research.md), optional plan.md,
+                              # inputs/, history.yaml, ongoing epics and idle status
 
 # === VERSIONING (for optimistic locking) ===
 version: 1                    # Increment on EVERY write - used for conflict detection
@@ -54,38 +57,42 @@ last_modified_by: null        # Worker ID who last modified
 # === WORK ITEM IDENTITY ===
 work_item_id: WI-NNN
 title: "{Work Item Title}"
-type: development             # development | architecture | consultancy | mixed
-status: scoping               # scoping | discovery | planning | in_progress | blocked | review | abandoned | done
+type: development             # development | architecture | consultancy | mixed, or a layer's
+                              # <prefix>:<value>, or a workspace's x-<value>
+status: planning              # scoping | discovery | planning | in_progress | idle | blocked | review | abandoned | done
+                              # A bounded epic ends at done when every product is accepted; an
+                              # ongoing epic rests in idle between increments instead.
 
 # === GRANULARITY ===
 # Two levels of work item, one entity:
 #   workstream : a durable strand of work inside an Initiative. A subject, not a
 #                schedule. It accretes scope and may be long-running or never-ending.
 #                Decomposed into epics. Sets no parent_work_item_id; its parent is
-#                the Initiative.
-#   epic       : a bounded bet on an outcome, which may span planning periods.
-#                Each period commits a slice of it sized to land in that period.
-#                Decomposed into activities at story granularity. A subject with
-#                no end is a workstream, not an epic.
+#                the Initiative. Use one only in a formal multi-epic programme.
+#   epic       : the default. Either bounded (ongoing: false), a bet on an outcome
+#                that may span planning periods, each period committing a slice of it
+#                sized to land in that period, and that finishes at done; or ongoing
+#                (ongoing: true), with a beginning and no fixed end, holding rolling
+#                deliverables and activities directly and resting in idle between
+#                increments. Decomposed into activities at story granularity.
 # Task-level work is not promoted above the activity that owns it.
 work_item_level: epic         # workstream | epic
+ongoing: false                # true for an open-ended epic that rests in idle between increments
 parent_work_item_id: null     # For an epic, the workstream it belongs to. null = hangs
                               # directly off the Initiative, the normal shape where a
                               # workstream's epics are sequential phases rather than parallel
                               # subjects. A workstream never sets this.
 initiative_id: null           # Optional parent Initiative ID (e.g., IN-001). null = standalone.
 planning_period: null         # The period the epic's current slice is committed to, in
-                              # whatever calendar the organisation uses (e.g. "Q1-FY27",
-                              # "2026-H1"). Moves on each period while the epic runs;
-                              # earlier slices stay on their period's card. Epic-only.
+                              # whatever calendar the organisation uses (e.g. "2027-Q1",
+                              # "2026-H1"). Moves on each period while the epic runs.
+                              # Epic-only.
 advances_kr_ids: []           # Optional OKR layer: the KR-NNN Key Results this work item
                               # advances. Empty unless the workspace runs objectives; see
                               # the objective and cadence templates in the work skill.
 # Fields that a framework's profile adds to an epic go here when the workspace
-# composes it.
-
-# Fields that a planning framework's profile adds to an epic (its budget, lane and
-# approval, say) go here too when the workspace composes it.
+# composes it. A planning framework's profile, for instance, may add a budget, a lane
+# or an approval; the work skill keeps whatever it finds.
 
 # === TIMESTAMPS ===
 created: "{ISO-8601-timestamp}"
@@ -133,7 +140,7 @@ deliverables:
                                # Tracks the PRODUCT. Distinct from the status of the
                                # activities producing it: all activities can be
                                # complete while the product sits in review.
-    owner: null                # Optional. Who produces it, for loading their capacity.
+    owner: null                # Optional. Who produces it.
     # A planning framework's profile adds its fields here (a size in points and an
     # approval stage, say) when the workspace composes it.
     path: null                 # Set when drafted, e.g. "./deliverables/D1-{name}.md"
@@ -155,8 +162,8 @@ deliverables:
 
 # === ACTIVITIES ===
 # Each activity tracks its state here.
-# LOCKS are stored in separate lock files (see locks/ directory).
-# This reduces write contention on this file.
+# With coordination: files, LOCKS are stored in separate lock files (see locks/),
+# which reduces write contention on this file.
 #
 # ACTOR MODEL:
 # Tasks and activities can be assigned to specific actors:
@@ -169,6 +176,12 @@ deliverables:
 # If any task has actor: agent or any, agents can claim the activity.
 # When an agent claims a mixed activity, it works agent/any tasks and
 # marks human tasks as "awaiting_human" for the manual tasks report.
+#
+# CAPABILITY TIERS (optional; see docs/concepts/capability-tiers.md):
+# capability_tier names how much judgement work needs: high plans, medium specifies,
+# low follows a written spec. On an activity it is the tier the activity waits for
+# next; on a task, the tier that does it. A low-tier task also needs reads, writes,
+# steps and done_when. Untiered work leaves these keys out.
 #
 # Examples by work type:
 #   Development: "Implement API endpoint", "Add unit tests", "Deploy to staging"
@@ -183,9 +196,11 @@ activities:
                                # or name the product it was really for.
     # Fields that a framework's profile adds to an activity go here when the workspace
     # composes it.
-    status: pending            # pending | in_progress | awaiting_human | completed | blocked | skipped
+    status: pending            # pending | in_progress | awaiting_human | completed | blocked | escalated | skipped | abandoned
     actor: any                 # agent | human | any (inferred from tasks if not set)
-    depends_on: []             # Activity IDs that must complete first. Derived from the
+    # capability_tier: medium  # high | medium | low: the tier this activity waits for next
+    # escalated_to: null       # With status escalated: the tier it was handed up to
+    depends_on: []             # Activity IDs that must be completed (or skipped) first. Derived from the
                                # product flow: if D2 depends on D1, activities producing
                                # D2 depend on those producing D1.
     completed_by: null         # Worker that completed all tasks
@@ -194,22 +209,30 @@ activities:
     # branch is always wi/{activity id}, so it is not recorded here.
     issue: null                # The activity's sub-issue URL, when issues are mirrored
     pr: null                   # The activity's pull request URL, set when it is opened
-    
+
     # Tasks within this activity (sequential, no external dependencies)
-    # Tasks within this activity (sequential, no external dependencies)
-    # Task status includes:
-    #   pending | in_progress | completed | blocked | skipped | awaiting_human
+    # Task status:
+    #   pending | in_progress | completed | blocked | escalated | skipped | awaiting_human | abandoned
     # awaiting_human: Agent marked this for Manual Tasks Report (human action required)
     tasks:
       - id: WI-NNN-A1-T1       # Format: {activity_id}-T{N}
         title: "{First task in sequence}"
         status: pending
         actor: agent           # agent | human | any - who can perform this task
+        # capability_tier: low # high | medium | low: the tier that does this task
+        # A low-tier task is written so it needs no judgement:
+        # reads: ["path/or/glob"]          # What it reads
+        # writes: ["path/to/file"]         # The only paths it may change
+        # steps: ["One action each"]       # Numbered steps, no judgement words
+        # stop_if: ["A condition"]         # When to stop and escalate rather than guess
+        # done_when: {run: "command", expect: "exit 0"}
+        #                                  # Checked by the skill's bin/done.mjs; expect is
+        #                                  # exit <n> | stdout empty | stdout equals|contains <text>
         completed_by: null
         completed_at: null
         notes: null
-        deliverables: []
-      
+        deliverables: []       # Deliverable ids this task contributes to
+
       - id: WI-NNN-A1-T2       # Format: {activity_id}-T{N}
         title: "{Second task - depends on task 1}"
         status: pending
@@ -266,32 +289,40 @@ blockers: []
   #   resolved_at: null
   #   resolution: null
 
+# === ESCALATIONS (capability tiers) ===
+# Work handed up a tier because it needs more judgement than the tier holding it.
+# The worker sets the task and activity status: escalated and escalated_to, then
+# appends an entry here. The higher tier resolves it.
+escalations: []
+  # - id: WI-NNN-E1
+  #   activity_id: WI-NNN-A1
+  #   task_id: WI-NNN-A1-T1
+  #   from_tier: low
+  #   to_tier: medium
+  #   trigger: missing_input    # judgement | missing_input | check_failed | out_of_scope | conflict
+  #   question: "{What the higher tier must decide}"
+  #   raised_by: "{worker-id}"
+  #   raised_at: "{ISO-8601-timestamp}"
+  #   resolved_by: null
+  #   resolved_at: null
+  #   resolution: null          # respecified | done_at_tier | escalated
+
 # === ARTIFACTS ===
-# Required documents:
-#   scope.md       - Created in Scoping Phase (stakeholder-facing specification)
-#   plan.md        - Created in Planning Phase (product breakdown, product flow, activities)
-#   deliverables/  - The products named in the `deliverables:` block above
-# Recommended documents:
-#   scope-ai.md    - AI agent addendum (for complex work items)
-# Optional documents:
-#   changes.md     - Can be generated from this file when preparing PR
-#   changelog.log  - Append-only audit log (for multi-agent scenarios)
-#   research.md    - Research findings
-#   decisions.md   - Options and decisions (legacy - prefer deliverables/)
-#   notes.md       - Session logs, findings
+# The supporting documents around the work item, by path relative to its folder.
+# Core: scope.md and this file. Everything else is optional; set its path when created.
 artifacts:
-  # Required
-  scope: "./scope.md"
-  plan: "./plan.md"
-  # Recommended
-  scope_ai: null               # Set to "./scope-ai.md" if created (recommended for complex items)
-  # Optional
+  scope: "./scope.md"          # The living agent-ready brief (required for a change or intervention)
+  plan: null                   # Set to "./plan.md" if created. Optional: a missing plan.md means proceed
+  discovery: null              # Set to "./discovery.md" if discovery was done
+  inputs: null                 # Set to "./inputs/" when raw external files were dropped in
+  decisions: null              # Set to "./decisions.md" if a formal decision record is kept
   changes: null                # Set to "./changes.md" if created (can generate from progress.yaml)
-  research: null               # Set to "./research.md" if created
-  decisions: null              # Set to "./decisions.md" if created (legacy)
   notes: null                  # Set to "./notes.md" if created
+  history: null                # Set to "./history.yaml" when an ongoing epic compacts older
+                               # completed activities out of this file
   # External integration
-  jira: null                   # JIRA ticket URL (created manually before work starts)
+  jira: null                   # Optional. A ticket in another tracker, only where the
+                               # organisation requires one; never created by the skill
   branch: null                 # Git branch: wi/WI-{NNN}-{kebab-name}
   pr: null                     # Pull request URL (created when work complete)
   issue: null                  # Tracking issue URL, with coordination: github and issues: github
@@ -303,8 +334,9 @@ artifacts:
   # NOTE: deliverables are NOT listed here. They are planned up front in the
   # top-level `deliverables:` block above, because the activities are derived from
   # them. This section holds only the supporting documents around the work.
+  # scope_ai and research are pre-v4 keys; references/migrate.md folds them away.
 
-# === LOCK DURATIONS (reference) ===
+# === LOCK DURATIONS (reference, coordination: files) ===
 # Locks are stored in locks/ directory, not in this file.
 # - Agents: 1 hour (activity), 30 min (task)
 # - Humans: 8 hours (activity), 4 hours (task)
@@ -313,3 +345,8 @@ artifacts:
 # For multi-agent scenarios, an optional changelog.log file can be created.
 # This file is append-only, which is safe for concurrent writes.
 # For single-agent work, the changelog is not required - progress.yaml is sufficient.
+
+# === HISTORY (ongoing epics) ===
+# When an ongoing epic has more than 10 completed activities, /work progress compacts
+# the older ones (and accepted deliverables no longer referenced by pending work) into
+# history.yaml and sets artifacts.history. The work skill's check warns above 15.

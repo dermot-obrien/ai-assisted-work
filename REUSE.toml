@@ -12,7 +12,7 @@ version = 1
 # code files SHOULD declare an SPDX-License-Identifier header inline; the
 # rule below acts as a safety net.
 
-# --- Documentation, skill definitions, agent shims, templates, examples ---
+# --- Documentation, skill definitions, templates, examples ---
 [[annotations]]
 path = [
   "**.md",

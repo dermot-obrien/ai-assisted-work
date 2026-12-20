@@ -43,7 +43,7 @@ Resolve `work_items_path` from `.aaw-config.yaml` (default `./change/work-items/
 Pick the first activity that is:
 - `status: pending`, or waiting for your pass ([tiers.md](tiers.md))
 - Not locked, or lock has `expires < now` verified against the system clock (for expired locks on `in_progress` activities, read [recovery.md](recovery.md))
-- Every `depends_on` activity is `completed`
+- Every `depends_on` activity is `completed` or `skipped`
 - No unresolved blocker in `blockers:`
 - Actor-compatible: skip activities with `actor: human` or where every task is `actor: human`
 - Tier-compatible: when running a pass, `capability_tier` is your tier ([tiers.md](tiers.md))
@@ -92,7 +92,7 @@ Update "Where things stand" in `scope.md` whenever pausing or completing an incr
 - All activities complete, products not all `accepted` -> set work item `status: review` (not `done`).
 - Every product `accepted`:
   - Bounded epic (`ongoing: false` or unset) -> set work item `status: done`.
-  - Ongoing epic (`ongoing: true`) -> set work item `status: idle` (resting until the next increment). If `progress.yaml` has accumulated more than 10 completed activities, compact older completed activities (and accepted deliverables no longer referenced by pending work) into `history.yaml` and set `artifacts.history: "./history.yaml"`.
+  - Ongoing epic (`ongoing: true`) -> set work item `status: idle` (resting until the next increment). If `progress.yaml` has accumulated more than 10 completed activities, compact older completed activities (and accepted deliverables no longer referenced by pending work) into `history.yaml` and set `artifacts.history: "./history.yaml"`. `bin/check.mjs` warns above 15, as a backstop.
 - Only human, blocked or locked activities remain -> report clearly (including Manual Tasks Report if human tasks exist) and stop.
 
 On expired locks, blockers, version conflicts or missing/malformed files, read [recovery.md](recovery.md).

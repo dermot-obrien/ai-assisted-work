@@ -89,10 +89,7 @@ shared primitives as `progress.yaml` holds them. It is the bottom layer. A layer
              { "properties": { "budget_points": { "type": ["number", "null"] } } } ] }
 ```
 
-- A Deliverable is what a work item produces, identified either per epic (`WI-001-D1`) or at
-  backlog level (`D001`, `D-001`). A product, registered so consumers can use it and raise
-  feature requests against it, belongs to the delivery layer. A deliverable may name the
-  component, service or context it changes with `element_ref`, an optional string.
+- A Deliverable is what a work item produces, identified per epic (`WI-001-D1`). A planning bundle that keeps a backlog adds backlog-level ids (`D001`, `D-001`), which the schema accepts so they stay stable as a deliverable moves; a product registered so consumers can use it and raise feature requests against it belongs to such a bundle, not to this layer. A deliverable may name the component, service or context it changes with `element_ref`, an optional string.
 - WorkType is open: `development`, `architecture`, `consultancy` and `mixed` stay valid, a
   layer contributes `<prefix>:<value>`, and a workspace `x-<value>`.
 - From `schema_version: 3`, every activity names the deliverable it `produces`.
@@ -103,4 +100,4 @@ The schema stays at `schemas/work.schema.json` outside the installed skill so in
 
 ## The bundles, and what is still needed
 
-The author's bundles, arranged by what depends on what, with what exists and what is still needed, are on [the skill bundles landscape](https://github.com/dermot-obrien/architecture-continuum/blob/main/docs/landscape.md), kept in another of the author's repositories. This page stays with the installer: the bundle format, the check and the work ontology.
+Bundles above this one, such as a planning bundle, build on the work ontology and are documented in their own repositories. This page stays with the installer: the bundle format, the check and the work ontology.

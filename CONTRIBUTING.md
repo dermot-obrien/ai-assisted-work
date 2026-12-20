@@ -45,13 +45,13 @@ This project welcomes contributions from:
 
 ## Development setup
 
-There is nothing to build. The repository holds the `work` Agent Skill in `skills/`, the installer `bin/skills.mjs`, the bundle manifest `bundle.json` and its schema in `schemas/`, and the checks in `scripts/`. Everything runs on Node.js 18 or newer (20 is what CI uses) with no dependencies, except `scripts/test-work-schema.mjs`, which needs the `yaml` package from `npm ci`. The reference validator also needs Python 3.12.
+There is nothing to build. The repository holds the `work` Agent Skill in `skills/`, the installer `bin/skills.mjs`, the bundle manifest `bundle.json` and its schema in `schemas/`, and the checks in `scripts/`. Everything runs on Node.js 18 or newer (20 is what CI uses) with no dependencies, except `scripts/test-work-schema.mjs` and `scripts/test-tiers.mjs`, which need the `yaml` package from `npm ci`. The reference validator also needs Python 3.12.
 
 ```bash
 git clone https://github.com/dermot-obrien/ai-assisted-work.git
 cd ai-assisted-work
 npm ci        # only the yaml test dependency
-npm test      # the work schema test and the installer tests
+npm test      # the work schema test, the installer test, the claim test and the tiers test
 ```
 
 ## Checks to run before a pull request
@@ -59,11 +59,15 @@ npm test      # the work schema test and the installer tests
 These are what CI runs (see `.github/workflows/ci.yml`). Every command is in the [command reference](docs/reference/commands.md#repository-scripts).
 
 ```bash
-node scripts/test-work-schema.mjs                 # progress.yaml templates match the work schema
+node scripts/test-work-schema.mjs                 # the YAML templates match the work schema
 node scripts/validate-skills.mjs skills           # Agent Skills specification, links, body size
 node scripts/validate-bundle.mjs .                # bundle.json against its schema and the skills
-node --test scripts/test-skills.mjs
+node --test scripts/test-skills.mjs               # the installer
+node --test scripts/test-claim.mjs                # activity claims on a shared remote (needs git)
+node --test scripts/test-tiers.mjs                # capability tiers: yaml-lite, done.mjs, check.mjs
 ```
+
+`npm test` runs the first and the last three together.
 
 The reference validator, as the "Agent Skills reference validator" job runs it:
 
@@ -94,7 +98,7 @@ These skills are open source: documentation under CC BY 4.0 and code under Apach
 
 If you improve a skill and the improvement would be useful to others beyond you or your organisation, please give it back to the source repository, [ai-assisted-work](https://github.com/dermot-obrien/ai-assisted-work): open an [issue](https://github.com/dermot-obrien/ai-assisted-work/issues) describing the improvement, or a pull request with the change. An issue is enough when the change is specific to your setup, or when you cannot share the code.
 
-This repository is the original source of its skills. Its `LICENSE`, `LICENSES/` and the licence headers in its files record that. Some skills first published here now live in repositories of their own, markdown-deck, diagram-model (the model skill) and delivery-planning (the quarter-planning skill): each of those names this repository as its origin in its `NOTICE`, with the path and commit it came from, and that notice travels with every copy.
+This repository is the original source of its skills. Its `LICENSE`, `LICENSES/` and the licence headers in its files record that. Some skills first published here have moved out to their own bundles: each names this repository as its origin in its `NOTICE`, with the path and commit it came from, and that notice travels with every copy.
 
 How you give back depends on how you took the skills.
 
@@ -220,8 +224,8 @@ If you create a derivative or fork:
 
 This repository is dual-licensed:
 
-- **Content** (Markdown, YAML, JSON, agent shims, skill definitions, templates): [CC BY 4.0](LICENSES/CC-BY-4.0.txt)
-- **Code** (`bin/**.mjs`, `scripts/**.mjs`, `skills/**/bin/**`, `bundle.json`, `schemas/**`): [Apache-2.0](LICENSES/Apache-2.0.txt)
+- **Content** (Markdown, YAML, JSON other than the declarations below, skill definitions, templates): [CC BY 4.0](LICENSES/CC-BY-4.0.txt)
+- **Code** (`bin/**.mjs`, `scripts/**.mjs`, `skills/**/bin/**`, `bundle.json`, `plugin.json`, `.claude-plugin/**`, `schemas/**`): [Apache-2.0](LICENSES/Apache-2.0.txt)
 
 By submitting a contribution (pull request, patch, issue with code), you agree that your contribution is licensed under the same terms as the file you are modifying. New code files must include an SPDX header:
 
@@ -256,7 +260,6 @@ The project follows the [REUSE Specification 3.3](https://reuse.software/spec-3.
 
 Contributors are recognized in:
 
-- CONTRIBUTORS.md
 - Release notes
 - Documentation credits
 

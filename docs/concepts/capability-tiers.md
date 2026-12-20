@@ -20,7 +20,7 @@ The rule that runs through all three is push down, escalate up. A tier pushes wo
 
 ## Three passes over a work item
 
-Each tier makes one explicit pass, run on that tier's model. The passes have a number and a name, set in this table and nowhere else; the flow accepts either, so `/work pass 1` and `/work pass specify` are the same.
+Each tier makes one explicit pass, run on that tier's model. The passes have a number and a name, set in this table and nowhere else. The flow takes the number only, `/work pass 0`, `/work pass 1` or `/work pass 2`; the name says what the pass does.
 
 | Pass | Name | Tier | Covers | Leaves behind |
 |---|---|---|---|---|
@@ -35,7 +35,7 @@ Each tier makes one explicit pass, run on that tier's model. The passes have a n
 
 ## Starting a pass
 
-The owner starts each pass with one line, and an agent given that line needs nothing else: the flow `/work pass` holds the rest, the way a work item's HANDOVER "Start here" does today.
+The owner starts each pass with one line, and an agent given that line needs nothing else: the flow `/work pass` holds the rest, and the work item's `scope.md` and `progress.yaml` hold the state.
 
 | Pass | The line the owner gives | What the agent does |
 |---|---|---|
@@ -155,7 +155,7 @@ The tier that picks it up has three answers:
 - `done_at_tier`: the stop-pushing-down rule says the fix is not worth specifying, so it does the task itself and clears `escalated_to` on the task and, once no escalation on it is open, the activity.
 - `escalated`: it needs more judgement still, and escalates again, from medium to high or from high to the owner.
 
-Escalations are part of the plan's evidence. A spec that keeps escalating is a planning defect, and `/work flow` can count escalations by trigger and tier.
+Escalations are part of the plan's evidence. A spec that keeps escalating is a planning defect. The `escalations` list holds what a count by trigger and tier needs, but `/work flow` does not count them yet (see What changed in AAW below).
 
 ## Claims
 

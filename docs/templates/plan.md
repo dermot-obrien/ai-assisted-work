@@ -1,15 +1,15 @@
 # Work Item Plan: {WI-NNN} {Title}
 
-> Auto-generated during planning. Modify with caution.
+> Optional: a human-readable view of `progress.yaml`, written during planning when one is wanted. `progress.yaml` stays the source of truth; a work item without `plan.md` proceeds without it.
 >
 > **Template placeholders**: Replace `{placeholder}` with actual values.
 > Remove example activities and customize for your work item.
 
 **Work Type:** {development | architecture | consultancy | mixed}
 
-**Level:** {workstream | epic} — an epic is a bounded bet on an outcome and may span planning
-periods; each period commits a slice of it sized to land in that period. A subject with no
-end is a workstream and is decomposed into epics.
+**Level:** {workstream | epic}. A bounded epic is a bet on an outcome and may span planning periods; each period commits a slice of it sized to land in that period. A formal multi-epic programme groups its epics under a workstream.
+
+**Ongoing:** {false | true}. An ongoing epic has a beginning and no fixed end, holds rolling deliverables and activities, and rests in `idle` between increments.
 
 <!-- Work Type Guidance:
 - development: Code, tests, deployments. Use git branch, conventional commits, PRs.
@@ -45,6 +45,8 @@ because then it can be checked.
 |----|---------|------------------|------------------|----------|-------|
 | WI-NNN-D1 | {What will exist at the end} | {Why the work item fails without it} | {Testable, not aspirational} | {Who accepts it} | planned |
 | WI-NNN-D2 | {...} | {...} | {...} | {...} | planned |
+| WI-NNN-D3 | {...} | {...} | {...} | {...} | planned |
+| WI-NNN-D4 | {...} | {...} | {...} | {...} | planned |
 
 ## Product Flow
 
@@ -99,13 +101,13 @@ Activities are the unit of work assignment. A worker (human or agent) claims an 
 
 **Outcome:** {What will be true when this activity is complete}
 
-**Deliverable Document:** [WI-NNN-D01](deliverables/D01-{name}.md)
+**Deliverable Document:** [WI-NNN-D1](deliverables/D1-{name}.md)
 
 | Task ID | Task | Effort | Deliverable | Status |
 |---------|------|--------|-------------|--------|
-| WI-NNN-A1-T1 | {First task - sets up foundation} | Low/Med/High | D01 | Pending |
-| WI-NNN-A1-T2 | {Second task - builds on task 1} | Low/Med/High | D01 | Pending |
-| WI-NNN-A1-T3 | {Third task - completes the activity} | Low/Med/High | D01 | Pending |
+| WI-NNN-A1-T1 | {First task - sets up foundation} | Low/Med/High | WI-NNN-D1 | pending |
+| WI-NNN-A1-T2 | {Second task - builds on task 1} | Low/Med/High | WI-NNN-D1 | pending |
+| WI-NNN-A1-T3 | {Third task - completes the activity} | Low/Med/High | WI-NNN-D1 | pending |
 
 <!-- 
 IMPORTANT: Keep plan.md lean!
@@ -116,39 +118,45 @@ IMPORTANT: Keep plan.md lean!
 
 ### Activity WI-NNN-A2: {Activity Name}
 
+**Produces:** WI-NNN-D2
+
 **Depends on:** None (can run parallel with WI-NNN-A1)
 
 **Outcome:** {What will be true when this activity is complete}
 
-**Deliverable Document:** [WI-NNN-D02](deliverables/D02-{name}.md)
+**Deliverable Document:** [WI-NNN-D2](deliverables/D2-{name}.md)
 
 | Task ID | Task | Effort | Deliverable | Status |
 |---------|------|--------|-------------|--------|
-| WI-NNN-A2-T1 | {Task description} | Low/Med/High | D02 | Pending |
+| WI-NNN-A2-T1 | {Task description} | Low/Med/High | WI-NNN-D2 | pending |
 
 ### Activity WI-NNN-A3: {Activity Name}
+
+**Produces:** WI-NNN-D3
 
 **Depends on:** WI-NNN-A1, WI-NNN-A2 (must wait for both)
 
 **Outcome:** {What will be true when this activity is complete}
 
-**Deliverable Document:** [WI-NNN-D03](deliverables/D03-{name}.md)
+**Deliverable Document:** [WI-NNN-D3](deliverables/D3-{name}.md)
 
 | Task ID | Task | Effort | Deliverable | Status |
 |---------|------|--------|-------------|--------|
-| WI-NNN-A3-T1 | {Task that uses outputs from A1 and A2} | Low/Med/High | D03 | Pending |
+| WI-NNN-A3-T1 | {Task that uses outputs from A1 and A2} | Low/Med/High | WI-NNN-D3 | pending |
 
 ### Activity WI-NNN-A4: {Independent Activity}
+
+**Produces:** WI-NNN-D4
 
 **Depends on:** None (can run in parallel with all others)
 
 **Outcome:** {What will be true when this activity is complete}
 
-**Deliverable Document:** [WI-NNN-D04](deliverables/D04-{name}.md)
+**Deliverable Document:** [WI-NNN-D4](deliverables/D4-{name}.md)
 
 | Task ID | Task | Effort | Deliverable | Status |
 |---------|------|--------|-------------|--------|
-| WI-NNN-A4-T1 | {Task description} | Low | D04 | Pending |
+| WI-NNN-A4-T1 | {Task description} | Low | WI-NNN-D4 | pending |
 
 ## Planning Guidelines
 
@@ -189,7 +197,7 @@ within the work item context.
 
 **Do:**
 - List tasks with effort and deliverable references
-- Add status column for tracking
+- Add a status column for tracking (`pending`, `in_progress`, `awaiting_human`, `completed`, `blocked`, `escalated`, `skipped`)
 - Keep activity sections brief
 
 **Don't:**
@@ -197,7 +205,7 @@ within the work item context.
 - Include full specifications or proposals
 - Duplicate content that belongs in deliverable documents
 
-Move detailed content to `deliverables/D{NN}-{name}.md` files.
+Move detailed content to `deliverables/D{N}-{name}.md` files.
 
 ## Decisions
 
@@ -239,7 +247,7 @@ Move detailed content to `deliverables/D{NN}-{name}.md` files.
 
 ## Final Verification Checklist
 
-- [ ] All acceptance criteria from scope.md met
+- [ ] Every deliverable meets its `quality_criteria` in `progress.yaml`
 - [ ] All activities completed
-- [ ] All deliverables produced
+- [ ] All deliverables accepted
 - [ ] Stakeholder sign-off obtained

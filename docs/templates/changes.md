@@ -9,10 +9,10 @@
 
 ## Deliverables Index
 
-| ID | Name | Activity | Status |
-|----|------|----------|--------|
-| WI-NNN-D01 | {Deliverable Name} | A1 | Complete/Draft/Pending |
-| WI-NNN-D02 | {Deliverable Name} | A2 | Complete/Draft/Pending |
+| ID | Name | Activity | State |
+|----|------|----------|-------|
+| WI-NNN-D1 | {Deliverable Name} | A1 | planned / drafted / in_review / accepted |
+| WI-NNN-D2 | {Deliverable Name} | A2 | planned / drafted / in_review / accepted |
 
 ---
 
@@ -20,7 +20,7 @@
 
 ### A1: {Activity Name} ✅ COMPLETED
 
-**Deliverable**: [WI-NNN-D01](deliverables/D01-{name}.md)
+**Deliverable**: [WI-NNN-D1](deliverables/D1-{name}.md)
 
 **Decision**: {One-line summary of what was decided}
 
@@ -61,10 +61,14 @@
 
 ## Status Icons
 
-- ✅ COMPLETED - Activity done
-- ⏳ IN PROGRESS - Activity underway
-- ⬜ PENDING - Activity not started
-- ❌ BLOCKED - Activity blocked
+The activity's `status` in `progress.yaml`:
+
+- ✅ COMPLETED - `completed`
+- ⏳ IN PROGRESS - `in_progress`
+- ⬜ PENDING - `pending`
+- ⌛ AWAITING HUMAN - `awaiting_human`
+- ⬆️ ESCALATED - `escalated`
+- ❌ BLOCKED - `blocked`
 
 ## Notes
 

@@ -1,6 +1,6 @@
 # Concurrency Files
 
-This directory contains lock files for activities being worked on.
+With `coordination: files`, a work item's `locks/` folder holds one lock file per activity being worked on, and `changelog.log` beside it records what workers did. This page gives the format of both. With `coordination: github` neither is written: a claim is a branch on the remote ([commands](commands.md#claimmjs)).
 
 ## Changelog Format (../changelog.log)
 
@@ -30,7 +30,7 @@ The changelog is a JSON Lines file (one JSON object per line). This format is ap
 | `unblocked` | Blocker resolved |
 | `pivot_started` | Scope revision began |
 | `pivot_completed` | Scope revision finished |
-| `recovered_activity` | Resumed after interruption |
+| `resumed_activity` | Resumed after interruption, from an expired lock |
 
 **Example:**
 ```json
