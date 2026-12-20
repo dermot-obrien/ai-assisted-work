@@ -217,7 +217,7 @@ When you prefer Logseq for daily journalling (or run a background voice/AI pipel
 The same vault-plus-agent pattern scales well to formal team, architecture or programme repositories:
 
 - Personal vs shared team repo: in a personal repo, commit directly to `main` whenever you like (`coordination: files`). In a shared team or architecture repo, keep `obsidian-git` auto-push off (or commit onto your own branch) and open pull requests into `main` so reviews and CI checks stay intact.
-- Architecture and quarterly planning vaults: architects browse epics (`scope.md`), ADRs (`decisions.md`), discovery notes and linked deliverables in Obsidian or VS Code with Foam, while `quarter-planning --sanity` and `register-sync` operate on `progress.yaml` and `capacity.yaml` underneath.
+- Architecture and quarterly planning vaults: architects browse epics (`scope.md`), ADRs (`decisions.md`), discovery notes and linked deliverables in Obsidian or VS Code with Foam, while a planning bundle's tools work on `progress.yaml` and its own files underneath.
 - Weekly updates with zero duplicate effort: rough daily bullets in `journals/` or `notes.md` feed straight into the weekly reconciliation prompt in [Weekly status reporting against a quarterly plan](weekly-status-reporting.md).
 
 ## Avoiding Git and editor conflicts

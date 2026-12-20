@@ -103,4 +103,4 @@ The schema stays at `schemas/work.schema.json` outside the installed skill so in
 
 ## The bundles, and what is still needed
 
-The author's bundles, arranged by what depends on what, with what exists and what is still needed, are on [the skill bundles landscape](https://github.com/dermot-obrien/architecture-continuum/blob/main/docs/landscape.md) in architecture-continuum, the bundle that holds the definitions every skill conforms to. This page stays with the installer: the bundle format, the check and the work ontology.
+The author's bundles, arranged by what depends on what, with what exists and what is still needed, are on [the skill bundles landscape](https://github.com/dermot-obrien/architecture-continuum/blob/main/docs/landscape.md), kept in another of the author's repositories. This page stays with the installer: the bundle format, the check and the work ontology.

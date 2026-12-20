@@ -20,23 +20,23 @@ AI-Assisted Work provides domain-agnostic AI agents for work management and prod
 
 ## Relationship to Domain-Specific Projects
 
-AI-Assisted Work holds the domain-agnostic work model. Domain-specific bundles of skills, such as a planning, an architecture or a research bundle, build on that model (the work ontology), directly or through a bundle that does, but do not depend on AI-Assisted Work being installed: each installs on its own with the same installer.
+AI-Assisted Work holds the domain-agnostic work model. Domain-specific bundles of skills build on it in a chain: each builds on the bundle directly below it and names nothing of the ones above. A planning bundle builds on the work ontology, and a bundle for a domain such as architecture builds on the planning bundle and reaches the work model only through it. None depends on AI-Assisted Work being installed: each installs on its own with the same installer.
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────┐
-│                         Domain-Specific Repositories                           │
+│                         Domain-specific bundles                                │
 │                                                                                │
-│   ┌─────────────────┐   ┌─────────────────┐   ┌─────────────────┐              │
-│   │  AI-Assisted    │   │  AI-Assisted    │   │  AI-Assisted    │              │
-│   │  Architecture   │   │  Development    │   │  Research       │              │
-│   │                 │   │                 │   │                 │              │
-│   │  Domain-specific│   │  Domain-specific│   │  Domain-specific│              │
-│   │  methodology    │   │  methodology    │   │  methodology    │              │
-│   └────────┬────────┘   └────────┬────────┘   └────────┬────────┘              │
-│            │                     │                     │                       │
-│            └─────────────────────┴─────────────────────┘                       │
-│                                  │                                             │
-│                                  ▼                                             │
+│   ┌──────────────────────────┐        ┌──────────────────────────┐             │
+│   │  A domain bundle         │        │  Another domain bundle   │             │
+│   │  (architecture, say)     │        │  (research, say)         │             │
+│   └────────────┬─────────────┘        └────────────┬─────────────┘             │
+│                │ builds on                         │                           │
+│                ▼                                   │                           │
+│   ┌──────────────────────────┐                     │                           │
+│   │  A planning bundle       │                     │                           │
+│   └────────────┬─────────────┘                     │                           │
+│                │ builds on                         │ builds on                 │
+│                ▼                                   ▼                           │
 │   ┌──────────────────────────────────────────────────────────────────────────┐ │
 │   │                        AI-Assisted Work                                  │ │
 │   │                                                                          │ │

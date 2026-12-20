@@ -8,6 +8,9 @@ Adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## Unreleased
 
 ### Fixed
+- work 3.12.4: the SKILL.md no longer names an outcome measure's id form, and the docs, playbooks and templates name no other bundle or its elements: the architecture work guide is generic, and a planning bundle's backlog is described without its file names (DD-20).
+
+### Fixed
 - work 3.12.3: the cadence templates no longer create `evidence_due`, deprecated in work-ontology 1.4.0, and the initiative reference and docs leave it to a framework's profile (DD-20).
 
 ### Fixed

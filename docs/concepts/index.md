@@ -114,8 +114,8 @@ success criteria, and registers work items into it. Membership is recorded on th
 
 A workspace can also run objectives and key results beside the hierarchy: a work item
 advances key results (`advances_kr_ids`) rather than containing them. It is optional and
-additive. A sprint cadence (`SP-NNN`) may cite outcome measure ids, list the evidence due
-as control ids, and record capacity held back. Those fields are optional too.
+additive. A sprint cadence (`SP-NNN`) may cite outcome measure ids and record capacity held
+back. Those fields are optional too.
 
 ## 11. Keeping installs honest
 
