@@ -10,7 +10,7 @@ Every command this repository ships, checked against its `--help`. Skills are in
 
 Exit codes follow one rule throughout: 0 success, 1 a problem was found or the operation failed, 2 a usage or environment error.
 
-The `aaw` command (`aaw install`, `aaw status`, `aaw claim` and the rest) was removed in 5.0.0. Its work is done in the agent by the `work` skill: `/work status`, `/work next`, and `/work progress`, which claims and releases its own locks. A workspace that still needs it pins the `v4.0.0` tag.
+The `aaw` command (`aaw install`, `aaw status`, `aaw claim` and the rest) was removed in 5.0.0. Its work is done in the agent by the `work` skill and its eight flows, listed in [the work skill page](../skills/work.md). A workspace that still needs the old command pins the `v4.0.0` tag.
 
 ## skills.mjs
 

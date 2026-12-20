@@ -77,7 +77,7 @@ Triage → Intake and discovery → Scope and plan → Hand-off → Execution �
 | Triage | `/work start` | A class: chore, change, intervention or inquiry. Only a change or an intervention gets a work item folder |
 | Intake and discovery (skipped when the approach is obvious) | `/work start` | `inputs/` for raw files, `discovery.md`, and `decisions.md` when a formal record is wanted |
 | Scope and plan | `/work start` | `scope.md` (the living brief, with the verbatim request) and `progress.yaml`; optionally `plan.md` and `changes.md` |
-| Execution | `/work progress` | the deliverables, under `deliverables/` for document products, and `history.yaml` when an ongoing epic compacts |
+| Execution | `/work progress`, `/work pass` or `/work dispatch` | the deliverables, under `deliverables/` for document products, and `history.yaml` when an ongoing epic compacts |
 
 Each phase starts read-only, in dialogue with you, and writes only after you confirm. `status` in `progress.yaml` follows the work: `scoping`, `discovery`, `planning`, `in_progress`, `idle`, `blocked`, `review`, `abandoned`, `done`. A bounded epic ends `done`; an ongoing epic (`ongoing: true`) rests in `idle` between increments.
 
