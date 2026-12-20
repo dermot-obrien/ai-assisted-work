@@ -20,7 +20,7 @@ AI-Assisted Work provides domain-agnostic AI agents for work management and prod
 
 ## Relationship to Domain-Specific Projects
 
-AI-Assisted Work holds the domain-agnostic work model. Domain-specific bundles of skills, such as AI-Assisted Architecture and AI-Assisted Research, build on that model (the work ontology) but do not depend on AI-Assisted Work being installed: each installs on its own with the same installer.
+AI-Assisted Work holds the domain-agnostic work model. Domain-specific bundles of skills, such as a planning, an architecture or a research bundle, build on that model (the work ontology), directly or through a bundle that does, but do not depend on AI-Assisted Work being installed: each installs on its own with the same installer.
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────┐

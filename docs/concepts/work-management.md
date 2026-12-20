@@ -587,10 +587,8 @@ WI-001-A3: Integration      depends_on: [WI-001-A2]
 
 ### Architecture Work
 
-- **See [architecture-work.md](architecture-work.md)** for comprehensive guidance
-- Standard deliverables: capabilities, ABBs, operating model, ADRs, roadmap, cost-benefit, executive deck, diagrams
-- Diagrams: Conceptual architecture (ABB-level), context/integration, with companion guide
-- Decision records (ADRs) captured in `05-governance/decisions/`
+- **See [architecture-work.md](architecture-work.md)** for guidance
+- Deliverables: the architecture documents, decision records, roadmap, operating model, business case, presentation and diagrams; the architecture bundle the workspace installs says which kinds it recognises and where each is written
 - Review checkpoints at key milestones
 - Artifacts: documents, diagrams, specifications, decision records
 
@@ -834,5 +832,5 @@ If scope changes after work has started:
 - the `/work status` skill - Checking work item and initiative status
 - the `/work next` skill - Identifying the next task to work on
 - the `/work flow` skill - Reading flow velocity, flow time, flow load and distribution from the work records
-- [architecture-work.md](architecture-work.md) - **Architecture work type guidance** (deliverables, diagrams, ADRs)
+- [architecture-work.md](architecture-work.md) - **Architecture work type guidance** (deliverables, activities, decision records)
 - `skills/<name>/assets/templates/` - template files, bundled with the skill that writes them

@@ -134,12 +134,13 @@ Classification is provisional and cheap to revise:
 - The README's "When to Skip Discovery" decision tree is **subsumed** by triage, with its
   polarity flipped (skip is the default; include is earned).
 
-## Relationship to AI-Assisted Research and AI-Assisted Architecture
+## Relationship to domain bundles
 
-- **AAR (research)** is the home of the `inquiry` class — an inquiry *is* a hypothesis.
+- **A research bundle** is the natural home of the `inquiry` class: an inquiry is a hypothesis.
   Research concludes, then the work re-triages into a delivery class (or a lesson).
-- **AAA (architecture)** receives `decision`-shaped deliverables (ADRs) and cross-cutting
-  interventions that touch capabilities/architecture.
+- **An architecture bundle** receives `decision`-shaped deliverables (ADRs) and cross-cutting
+  interventions that touch its own elements. It builds on this model; this model names
+  nothing of it.
 
 ---
 
@@ -151,8 +152,8 @@ vocabulary onto these classes so the two never drift. Illustrative mapping:
 | Host entity | Class | Typical route (by tenant policy) |
 |-------------|-------|----------------------------------|
 | task · action-item · commitment | **chore / change** | external task tracker |
-| idea · insight *(needs investigation)* | **inquiry** | research (AAR) |
-| decision | deliverable / ADR | repo / AAA |
+| idea · insight *(needs investigation)* | **inquiry** | a research bundle |
+| decision | deliverable / ADR | repo / an architecture bundle |
 | large initiative · cross-cutting change | **intervention** | ticketing system or `WI-NNN/` |
 
 The host owns capture, the extraction pipeline, routing, and adapters; **AAW owns the
@@ -182,5 +183,5 @@ automatically — no domain-specific rules required.
 - **Ceremony scales with class**; chore is the default floor.
 - **Substrate is orthogonal** — chosen by `(class × tenant)` policy, with the `WI-NNN/`
   workspace reserved for interventions.
-- **Inquiry** seams to AAR; **decisions/architecture** seam to AAA.
+- **Inquiry** seams to a research bundle; **decisions** seam to an architecture bundle.
 - Promotion and re-triage keep classification cheap and reversible.
