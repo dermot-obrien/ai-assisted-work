@@ -70,8 +70,11 @@ Commands can be invoked using slash notation:
 | `/work progress [WI-NNN]` | Execute work item (Implementation phase) |
 | `/work status [WI-NNN \| IN-NNN]` | Check status of work items or initiatives |
 | `/work next [WI-NNN]` | Identify next task to work on |
+| `/work pass <0\|1\|2> WI-NNN` | One pass by capability tier: plan, specify or execute |
+| `/work dispatch WI-NNN` | Execution with parallel agents in separate checkouts |
+| `/work flow [IN-NNN \| WI-NNN] [period]` | Read flow measures from the work records |
 
-**Note**: These are flows of the one `work` skill; [docs/skills/work.md](../skills/work.md) lists every flow and its arguments.
+**Note**: These are the eight flows of the one `work` skill; [docs/skills/work.md](../skills/work.md) lists every flow and its arguments.
 
 ---
 
