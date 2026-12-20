@@ -7,6 +7,10 @@ Adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
+## [work 3.12.4] - 2026-12-21
+
+Released as the `work--v3.12.4` tag, gathering work 3.12.0 to 3.12.4.
+
 ### Fixed
 - work-ontology 1.5.1: the deliverable's description says a planning layer adds a size and an approval stage, and the schema's comment no longer names removed files. No type changes.
 - work 3.12.4 also: the docs use the `/work` flows' current names, `type:` in place of `work_type:`, `discovery.md` in place of the retired research files, schema version 4 in the template, and generic examples; the configuration reference lists `WORK_WORKER_TIER`; the start reference names no other bundle's command.
