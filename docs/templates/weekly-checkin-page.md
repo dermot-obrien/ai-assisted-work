@@ -2,7 +2,7 @@
 
 Copy the block below into one permanent Confluence page (for example `Weekly Check-in: <Programme Name>`) and pin its URL in your team chat. Keep the same URL every week so nobody ever hunts for a new page: prepend the new week at the top and collapse or trim weeks older than a month (git keeps the permanent history).
 
-Before pasting each week, let your agent pre-fill only each person's 1 to 3 active deliverables from your team's `deliverables.yaml` backlog (or `WI-*/progress.yaml`). Every deliverable line starts with its stable backlog identifier (`D001`, `D058`, etc.; `D-001` and `WI-001-D1` are also supported) so the reporting agent matches updates mechanically by ID even if someone shortens or renames the title. Anything without a committed `D###` ID goes under `Unplanned / ad hoc`.
+Before pasting each week, let your agent pre-fill only each person's 1 to 3 active deliverables from your team's deliverables backlog, if a planning bundle keeps one (or `WI-*/progress.yaml`). Every deliverable line starts with its stable backlog identifier (`D001`, `D058`, etc.; `D-001` and `WI-001-D1` are also supported) so the reporting agent matches updates mechanically by ID even if someone shortens or renames the title. Anything without a committed `D###` ID goes under `Unplanned / ad hoc`.
 
 ## Recommended layout: per-person bullet blocks (lowest friction)
 
@@ -24,7 +24,7 @@ Keep each update under its D### deliverable ID; put anything without a committed
   - <optional: anything unplanned that ate your week>
 
 ### Sam
-- D058 Trace schema (was: in_review, waiting on Lead Reviewer):
+- D058 Trace schema (was: in_review, waiting on Architecture Lead):
   - <type update here>
 - D041 Running rate limiter (was: planned, blocked on vendor creds):
   - <type update here>
@@ -59,7 +59,7 @@ Cutoff: Thursday 16:00. One plain line in the right column; keep the D### ID int
 | Deliverable (Owner) | Last week | This week + any blocker |
 |---|---|---|
 | D012 Service token policy (Alex) | Drafted; review booked Tue | |
-| D058 Trace schema (Sam) | In review; waiting on Lead Reviewer | |
+| D058 Trace schema (Sam) | In review; waiting on Architecture Lead | |
 | D041 Running rate limiter (Sam) | Planned; blocked on vendor creds | |
 | Unplanned / ad hoc (Anyone) | Shared logging patch (1.5d) | |
 ```

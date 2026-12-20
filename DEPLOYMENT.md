@@ -43,20 +43,13 @@ A workspace that wants the same skills on every machine and in every session com
 {
   "sources": [
     { "bundle": "https://github.com/dermot-obrien/ai-assisted-work.git", "ref": "main", "skills": ["work"] },
-    { "repo": "https://github.com/dermot-obrien/architecture-pattern.git", "ref": "pattern--v0.10.3", "name": "pattern", "path": "skills/pattern" },
+    { "repo": "https://github.com/<owner>/<repository>.git", "ref": "<skill>--v<version>", "name": "<skill>", "path": "skills/<skill>" },
     { "folder": "skills/my-own-skill" }
   ]
 }
 ```
 
-A skill that lives in its own repository is declared with `{ "repo": "https://github.com/dermot-obrien/<repo>.git", "ref": "<skill>--v<version>", "name": "<skill>", "path": "skills/<skill>" }`:
-
-| Skill | Repository |
-|-------|------------|
-| `markdown-deck` | `dermot-obrien/markdown-deck` |
-| `model` | `dermot-obrien/diagram-model` |
-| `pattern`, `use-case`, `cross-reference` | `dermot-obrien/architecture-pattern` |
-| `quarter-planning` | `dermot-obrien/delivery-planning` |
+A skill that lives in its own repository is declared with `{ "repo": "<repository URL>", "ref": "<skill>--v<version>", "name": "<skill>", "path": "skills/<skill>" }`. The skills this repository once shipped or listed (`markdown-deck`, `model`, `pattern`, `use-case`, `cross-reference`, `quarter-planning` and `thread`) have moved out to their own bundles, and each is declared this way, from its own repository.
 
 Then:
 
@@ -105,7 +98,7 @@ Versions up to 4.0.0 installed with `node .ai-assisted-work/bin/aaw.js install`,
 2. Remove the old installed skills, including any `aaw-*` ones from before `work` replaced them, from `.agents/skills/` and `.claude/skills/`.
 3. Install with `skills.mjs install work`, or declare it in `.agents/skills.json` and run `sync`.
 
-AI-Assisted Architecture and AI-Assisted Research are plain bundles of skills too, and install the same way. A workspace that still needs the old installer, or the `aaw status`, `aaw lint` and `aaw claim` commands, pins the `v4.0.0` tag of this repository.
+Domain bundles that build on this one are plain bundles of skills too, and install the same way. A workspace that still needs the old installer, or the `aaw status`, `aaw lint` and `aaw claim` commands, pins the `v4.0.0` tag of this repository.
 
 ## Troubleshooting
 

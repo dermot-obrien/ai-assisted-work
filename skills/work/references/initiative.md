@@ -1,6 +1,6 @@
 # Start Initiative
 
-An initiative (`IN-NNN`) is a lightweight strategic container grouping related work items (`workstream` or `epic`) toward a shared goal. No `plan.md`, no `deliverables/`, no `locks/`. If the request is bounded and quarter-sized, tell the user it is an epic and route to `/work start` instead of creating a one-member initiative.
+An initiative (`IN-NNN`) is a lightweight strategic container grouping related work items (`workstream` or `epic`) toward a shared goal. No `plan.md`, no `deliverables/`, no `locks/`. If the request is bounded, tell the user it is an epic (which may span several planning periods, one slice committed per period) and route to `/work start` instead of creating a one-member initiative.
 
 ## Phase 1: Scoping (read-only)
 

@@ -9,8 +9,8 @@
     {
       "name": "work",
       "path": "skills/work",
-      "version": "3.12.3",
-      "purl": "pkg:generic/dermot-obrien/ai-assisted-work/work@3.12.3",
+      "version": "3.12.4",
+      "purl": "pkg:generic/dermot-obrien/ai-assisted-work/work@3.12.4",
       "requires": [],
       "check": {
         "command": [
@@ -18,12 +18,12 @@
           "bin/check.mjs"
         ],
         "runtime": "node",
-        "description": ".aaw-config.yaml, when present, names work item and initiative paths that resolve, any deliverables_register exists, and coordination, issues and integration_merge hold known values"
+        "description": ".aaw-config.yaml, when present, names work item and initiative paths that resolve, any deliverables_register exists, coordination, issues, integration_merge and mode hold known values, and any capability_tiers are well formed"
       }
     }
   ],
   "ontology": {
-    "id": "pkg:generic/dermot-obrien/ai-assisted-work/work-ontology@1.5.0",
+    "id": "pkg:generic/dermot-obrien/ai-assisted-work/work-ontology@1.5.1",
     "path": "schemas/work.schema.json",
     "extends": []
   },

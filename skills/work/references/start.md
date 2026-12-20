@@ -21,17 +21,17 @@ Reaches beyond one unit (shared / many / safety)?
 | Chore (default) | Branch `chore/{kebab-desc}`, do the work, add a changelog line (patch). No `WI-NNN/` folder. | Done |
 | Change | Assign `WI-NNN`, short `scope.md` + `progress.yaml` (no `plan.md` needed), branch `wi/WI-NNN-...`. | Phase 2 (light) -> Phase 3 |
 | Intervention | Assign `WI-NNN`, discovery and input processing before finalising scope and plan. | Phase 1 -> 2 -> 3 |
-| Inquiry | Hand to an installed research skill (e.g. `/aar-start-hypothesis`), or record the open question and stop. Re-triage once research concludes. | Stop |
+| Inquiry | Hand to an installed research skill (for example a hypothesis flow), or record the open question and stop. Re-triage once research concludes. | Stop |
 
 Triage rules:
 - Never create a work-item folder unless the class is change or intervention.
 - Promotion is cheap: if a chore grows or needs multi-agent coordination, assign `WI-NNN` and attach it to the existing branch.
-- A request arriving from a research hypothesis (e.g. AAR experiment) is already triaged: treat it as an intervention (or change if specified) and never bounce it back to research.
+- A request arriving from a research hypothesis (a research bundle's experiment, say) is already triaged: treat it as an intervention (or change if specified) and never bounce it back to research.
 
 ## Work item shape and type
 
 - Work Item / Epic (`work_item_level: epic`, default): either bounded (`ongoing: false`, optional `planning_period` for its current slice, may span periods, finishes at `done`) or ongoing (`ongoing: true`, has a beginning and no fixed end, directly holds rolling deliverables and activities, rests in `idle` between increments). An epic may also carry fields that a framework above this one adds through a profile the workspace composes. See [planning.md](planning.md).
-- Optional `workstream` (`work_item_level: workstream`): use only in formal multi-epic programmes that need a grouping lane between an Initiative and bounded Epics (never sets `parent_work_item_id`).
+- Optional `workstream` (`work_item_level: workstream`): use only in formal multi-epic programmes that need a grouping between an Initiative and bounded Epics (never sets `parent_work_item_id`).
 - Type (`type`): `development`, `architecture`, `consultancy`, `mixed`, or a namespaced (`<prefix>:<value>`) or workspace (`x-<value>`) type.
 
 ## Creating the work item folder

@@ -19,7 +19,7 @@ Work items can live outside the repository, for example under `~/aaw/<tenant>/<r
 | Class | When | What it gets |
 |-------|------|--------------|
 | Chore | It does not change observable behaviour or output (an enabler, a cosmetic fix, docs, a small fix) | A branch and a changelog line. No work item |
-| Change | It changes behaviour inside one unit | A small work item: a short `progress.yaml` and a one-paragraph plan |
+| Change | It changes behaviour inside one unit | A small work item: a short `scope.md` and `progress.yaml`, with no `plan.md` |
 | Intervention | It reaches beyond one unit: shared, many parts, or safety | A full work item: scope, discovery, plan, execution |
 | Inquiry | You are not sure what to do yet | Research first, then triage the outcome |
 
@@ -69,19 +69,17 @@ See [Configuration](../reference/configuration.md#deliverables_register).
 ## 6. The lifecycle of a work item
 
 ```
-Scoping → Discovery → Planning → Execution → Done
+Triage → Intake and discovery → Scope and plan → Hand-off → Execution → Done (or Idle)
 ```
 
-| Phase | Skill | Leaves behind |
-|-------|-------|---------------|
-| Scoping | `/work start` | `scope.md` for people, `scope-ai.md` with the verbatim request and the reasoning for agents |
-| Discovery (skipped when the approach is obvious) | `/work start` | `research.md`, `decisions.md` |
-| Planning | `/work start` | `plan.md`, `progress.yaml`, `changes.md` |
-| Execution | `/work progress` | the deliverables, under `deliverables/` |
+| Phase | Flow | Leaves behind |
+|-------|------|---------------|
+| Triage | `/work start` | A class: chore, change, intervention or inquiry. Only a change or an intervention gets a work item folder |
+| Intake and discovery (skipped when the approach is obvious) | `/work start` | `inputs/` for raw files, `discovery.md`, and `decisions.md` when a formal record is wanted |
+| Scope and plan | `/work start` | `scope.md` (the living brief, with the verbatim request) and `progress.yaml`; optionally `plan.md` and `changes.md` |
+| Execution | `/work progress`, `/work pass` or `/work dispatch` | the deliverables, under `deliverables/` for document products, and `history.yaml` when an ongoing epic compacts |
 
-Each phase starts read-only, in dialogue with you, and writes only after you confirm.
-`status` in `progress.yaml` follows the work: `scoping`, `discovery`, `planning`,
-`in_progress`, `blocked`, `review`, `abandoned`, `done`.
+Each phase starts read-only, in dialogue with you, and writes only after you confirm. `status` in `progress.yaml` follows the work: `scoping`, `discovery`, `planning`, `in_progress`, `idle`, `blocked`, `review`, `abandoned`, `done`. A bounded epic ends `done`; an ongoing epic (`ongoing: true`) rests in `idle` between increments.
 
 ## 7. `progress.yaml` is the source of truth
 
@@ -114,8 +112,8 @@ success criteria, and registers work items into it. Membership is recorded on th
 
 A workspace can also run objectives and key results beside the hierarchy: a work item
 advances key results (`advances_kr_ids`) rather than containing them. It is optional and
-additive. A sprint cadence (`SP-NNN`) may cite outcome measure ids, list the evidence due
-as control ids, and record capacity held back. Those fields are optional too.
+additive. A sprint cadence (`SP-NNN`) may cite outcome measure ids and record capacity held
+back. Those fields are optional too.
 
 ## 11. Keeping installs honest
 

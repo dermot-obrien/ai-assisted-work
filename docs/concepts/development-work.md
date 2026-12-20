@@ -1,6 +1,6 @@
 # Development Work Type Guide
 
-Guidance for a work item with `work_type: development`.
+Guidance for a work item with `type: development`.
 
 ## Overview
 
@@ -14,4 +14,4 @@ The work item names its products in `progress.yaml` before its activities, as ev
 
 ## Release evidence
 
-Release evidence follows the release-evidence standard owned by the architecture continuum.
+Release evidence follows whatever release-evidence standard the workspace adopts. This model records which deliverables are evidence; it defines no standard for them.

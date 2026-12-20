@@ -20,7 +20,7 @@ The rule that runs through all three is push down, escalate up. A tier pushes wo
 
 ## Three passes over a work item
 
-Each tier makes one explicit pass, run on that tier's model. The passes have a number and a name, set in this table and nowhere else; the flow accepts either, so `/work pass 1` and `/work pass specify` are the same.
+Each tier makes one explicit pass, run on that tier's model. The passes have a number and a name, set in this table and nowhere else. The flow takes the number only, `/work pass 0`, `/work pass 1` or `/work pass 2`; the name says what the pass does.
 
 | Pass | Name | Tier | Covers | Leaves behind |
 |---|---|---|---|---|
@@ -35,7 +35,7 @@ Each tier makes one explicit pass, run on that tier's model. The passes have a n
 
 ## Starting a pass
 
-The owner starts each pass with one line, and an agent given that line needs nothing else: the flow `/work pass` holds the rest, the way a work item's HANDOVER "Start here" does today.
+The owner starts each pass with one line, and an agent given that line needs nothing else: the flow `/work pass` holds the rest, and the work item's `scope.md` and `progress.yaml` hold the state.
 
 | Pass | The line the owner gives | What the agent does |
 |---|---|---|
@@ -74,15 +74,14 @@ A task may be marked `low` only when its spec meets all of these. Each is someth
 
 ```yaml
 - id: WI-012-A3-T2
-  title: Add the bindings for the four catalogue folders
+  title: Record the work item path in the workspace config
   capability_tier: low
-  reads: [.agents/skill-bindings.toml]
-  writes: [.agents/skill-bindings.toml]
+  reads: [.aaw-config.yaml]
+  writes: [.aaw-config.yaml]
   steps:
-    - "Under [suite.architecture] add: platformDir = \"../platforms\""
-    - "Under [suite.architecture] add: contextDir = \"../contexts\""
+    - "Set work_items_path to change/work-items"
   done_when:
-    run: "python3 .agents/skills/architecture/bin/stage.py --doctor"
+    run: "node .agents/skills/work/bin/check.mjs"
     expect: "exit 0"
   status: pending
 ```
@@ -139,7 +138,7 @@ escalations:
     from_tier: low
     to_tier: medium
     trigger: missing_input      # judgement | missing_input | check_failed | out_of_scope | conflict
-    question: "The spec says take the Purpose paragraph from the platforms page, which has none for PL-003."
+    question: "The spec says take the Purpose paragraph from the overview page, which has none for section 3."
     raised_by: agent-012-3
     raised_at: "2026-12-18T02:10:00Z"
     resolved_by: null
@@ -155,7 +154,7 @@ The tier that picks it up has three answers:
 - `done_at_tier`: the stop-pushing-down rule says the fix is not worth specifying, so it does the task itself and clears `escalated_to` on the task and, once no escalation on it is open, the activity.
 - `escalated`: it needs more judgement still, and escalates again, from medium to high or from high to the owner.
 
-Escalations are part of the plan's evidence. A spec that keeps escalating is a planning defect, and `/work flow` can count escalations by trigger and tier.
+Escalations are part of the plan's evidence. A spec that keeps escalating is a planning defect. The `escalations` list holds what a count by trigger and tier needs, but `/work flow` does not count them yet (see What changed in AAW below).
 
 ## Claims
 
@@ -204,21 +203,21 @@ When a model changes, the workspace changes one line. When a new model is strong
 
 ## A worked example
 
-An epic adds a capability catalogue to an architecture repository: renumber the work item, set up the catalogue folders and bindings, write a platform rule change, write pages for platforms, capabilities and building blocks, fix a parser in a tool, and integrate at the end.
+An epic adds a catalogue to a documentation repository: renumber the work item, set up the catalogue folders and bindings, write a rule change, write pages for sections and entries, fix a parser in a tool, and integrate at the end.
 
 | Activity | Tier | Why |
 |---|---|---|
 | Renumber the work item | `low` | Exact `git mv`, a find and replace, a `grep` that must list one file |
 | Catalogue folders and bindings | `medium` as written; `low` once the README text is in the spec | The bindings and register lines are given verbatim. Three short README pages are not, and by the copy test the specifier writes them rather than spec them |
-| One-sentence amendment to a platform rule | Done by the specifier | The spec would contain the sentence: the copy test says do it |
-| Platform and context pages | `low` only if each Purpose paragraph is copied from a named heading | "One paragraph taken from the platforms page" is summarising, which is judgement |
-| Capability and building-block pages | `medium` activity with `low` tasks | Capability pages are all front matter from a register: low, and nine pages share one spec. Reading code to write technology-neutral building blocks is medium. Running the stage check and comparing its output is low |
+| One-sentence amendment to a catalogue rule | Done by the specifier | The spec would contain the sentence: the copy test says do it |
+| Section pages | `low` only if each Purpose paragraph is copied from a named heading | "One paragraph taken from the overview page" is summarising, which is judgement |
+| Entry pages | `medium` activity with `low` tasks | Entry pages that are all front matter from a register: low, and nine pages share one spec. Reading code to describe a component in plain terms is medium. Running the catalogue check and comparing its output is low |
 | Decision records | `medium` | Writing a decision's context and consequences is judgement, even when the decision itself is made |
 | Parser fix and test | `medium` | Code change and a new test |
-| Integrate | `low`, owner step `human` | Add a binding line and table rows, run the stage tool and compare with the expected stages. A mismatch is an escalation, not a fix |
+| Integrate | `low`, owner step `human` | Add a binding line and table rows, run the catalogue check and compare with the expected results. A mismatch is an escalation, not a fix |
 | Final quality check | `high`, assigned by the owner | Judging the whole against the plan |
 
-Run through the three passes, the plan pass sets those tiers, the specify pass writes the capability pages' shared spec and the README text and does the decision records, parser fix and building-block pages itself, and the execute pass does the renumber, the bindings, the capability pages, the integration steps and every check run.
+Run through the three passes, the plan pass sets those tiers, the specify pass writes the register-based entry pages' shared spec and the README text and does the decision records, parser fix and code-reading entry pages itself, and the execute pass does the renumber, the bindings, the register-based entry pages, the integration steps and every check run.
 
 Three things show up in a breakdown like this. Most of the cost sits in a few medium activities. Several low-tier candidates fall short only because one value is described rather than given, so the cheapest fix is often to the spec. And the escalation triggers make the gaps visible the first time a low-tier agent meets them, instead of leaving them to be guessed.
 

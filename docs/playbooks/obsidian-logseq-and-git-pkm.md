@@ -27,7 +27,7 @@ Before laying out folders, decide whether your enduring reference knowledge and 
 | Topology | Best for | How it is organised | When to split |
 |---|---|---|---|
 | Combined domain + change repository | Personal life vaults, solo consulting, early-stage projects | Top-level folders are your enduring life or domain areas (for example `home/`, `finances/`, `health/`, `career/`, `learning/`, `planning/`). Evergreen notes live inside those areas; active work items live in one `change/work-items/` folder (at the root or inside a planning area via `.aaw-config.yaml`). | Spin out a separate repository only when something becomes an independent venture with its own lifecycle, collaborators, IP or access boundary. |
-| Separate domain repositories + one dedicated `change` repository | A business, programme or multi-team organisation | Enduring domains keep their own repositories (for example `business/`, `research/`, `architecture/`, `delivery/`), while one dedicated `change` repository holds `work-items/`, `initiatives/`, quarterly plans and `capacity.yaml` coordinating work across them. | Start here once multiple teams, distinct access controls or separate release cadences exist; a single epic often spans research, architecture and delivery repos at once. |
+| Separate domain repositories + one dedicated `change` repository | A business, programme or multi-team organisation | Enduring domains keep their own repositories (for example `business/`, `research/`, `architecture/`, `delivery/`), while one dedicated `change` repository holds `work-items/`, `initiatives/` and any files a planning bundle adds, coordinating work across them. | Start here once multiple teams, distinct access controls or separate release cadences exist; a single epic often spans research, architecture and delivery repos at once. |
 
 ### Keeping work items visible when nested inside a top-level area
 
@@ -217,7 +217,7 @@ When you prefer Logseq for daily journalling (or run a background voice/AI pipel
 The same vault-plus-agent pattern scales well to formal team, architecture or programme repositories:
 
 - Personal vs shared team repo: in a personal repo, commit directly to `main` whenever you like (`coordination: files`). In a shared team or architecture repo, keep `obsidian-git` auto-push off (or commit onto your own branch) and open pull requests into `main` so reviews and CI checks stay intact.
-- Architecture and quarterly planning vaults: architects browse epics (`scope.md`), ADRs (`decisions.md`), discovery notes and linked deliverables in Obsidian or VS Code with Foam, while `quarter-planning --sanity` and `register-sync` operate on `progress.yaml` and `capacity.yaml` underneath.
+- Architecture and quarterly planning vaults: architects browse epics (`scope.md`), ADRs (`decisions.md`), discovery notes and linked deliverables in Obsidian or VS Code with Foam, while a planning bundle's tools work on `progress.yaml` and its own files underneath.
 - Weekly updates with zero duplicate effort: rough daily bullets in `journals/` or `notes.md` feed straight into the weekly reconciliation prompt in [Weekly status reporting against a quarterly plan](weekly-status-reporting.md).
 
 ## Avoiding Git and editor conflicts

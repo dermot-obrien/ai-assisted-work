@@ -3,22 +3,22 @@
 ## Research initiative
 
 ```
-User: "Create an initiative to group all GIFS research work"
+User: "Create an initiative to group all research work on the new forecasting model"
 
 Phase 1 (Scoping):
-- Goal: Group and track all research work items for the GIFS framework
+- Goal: Group and track all research work items for the forecasting model
 - Time Horizon: 2025-Q3 – 2026-Q2
-- Success Criteria: All research strands tracked; cross-RPM AUROC > 0.99
+- Success Criteria: All research strands tracked; forecast error below 5% on the held-out quarter
 - Existing WIs: WI-028, WI-030, WI-031
 
 Phase 2 (Creation):
 - ID: IN-001
-- Location: change/initiatives/IN-001-gifs-research/
+- Location: change/initiatives/IN-001-forecasting-research/
 - scope.md + progress.yaml created
 - WI-028, WI-030, WI-031 linked via initiative_id
 ```
 
-Note the success criterion. "Cross-RPM AUROC > 0.99" can be checked; "research is progressing"
+Note the success criterion. "Forecast error below 5% on the held-out quarter" can be checked; "research is progressing"
 cannot.
 
 ## Platform initiative
@@ -47,9 +47,9 @@ The shape where the two work item levels earn their keep.
 User: "Set up an initiative for the platform enabler track"
 
 Phase 1 (Scoping):
-- Goal: Stand up the shared platform capabilities the delivery teams depend on
+- Goal: Stand up the shared services the delivery teams depend on
 - Time Horizon: 2026-Q1 – 2027-Q2
-- Success Criteria: Each capability at the agreed maturity rung, evidenced
+- Success Criteria: Each shared service at the agreed level, evidenced
 - Existing WIs: none yet
 
 Phase 2 (Creation):
@@ -64,8 +64,7 @@ Then, via /work start:
 ```
 
 The workstreams never finish; they accrue epics, and an epic can run for more than one
-quarter. Each quarter commits a slice of each running epic, and the slice delivers a capability
-increment. The slices are what get planned and sized; the epics are what get closed.
+quarter. Each quarter commits a slice of each running epic, and the slice delivers a measurable step. The slices are what get planned and sized; the epics are what get closed.
 
 ## When not to create one
 

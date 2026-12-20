@@ -654,6 +654,10 @@ Thread sources, the board, source paths and the merge queue, one list of work, a
 
 > Note, 5.0.0: the framework scaffolding is removed (WI-005 step 3): `bin/aaw.js`, `packages/`, `framework.manifest.yaml`, the npm workspace, changesets and the release workflow. `bundle.json` lists `thread` and `work` only; the skills that live elsewhere are no longer listed with a `source`, and a workspace declares them by repository in `.agents/skills.json`. AI-Assisted Architecture and AI-Assisted Research are plain bundles of skills installed with `skills.mjs`, so no framework depends on AI-Assisted Work. The last commit with the framework is tagged `v4.0.0`.
 
+> Note, 13 October 2026: `thread` moved to its own repository. `bundle.json` now lists `work` only.
+
+> Note, work 3.12.4: later decisions added flows. The work skill now has eight: start, progress, status, next, initiative, dispatch, flow and pass. The five flows named below are the ones this decision created.
+
 ### Context
 
 AAW installed as a framework: six skills, an install engine shared with AI-Assisted Architecture and Research, packages and a CLI. Four skills had already left for repositories of their own. A workspace that needed one skill, such as a work laptop with no npm registry and no access to personal repositories, still had to take the framework, and the five work-item skills depended on each other through the files they share.
@@ -802,7 +806,7 @@ DD-11 layers the ontology as work, delivery and architecture, each depending onl
 | DD-09 | Template Extensibility | 2026-02 | Implemented |
 | DD-10 | Agent Skills as the Distribution Format | 2026-09 | Implemented |
 | DD-11 | Skill Bundles, Versioned Skill Identifiers and a Layered Ontology | 2026-09 | Accepted; manifest, checks and work module implemented |
-| DD-17 | Standalone Skills, AI-Assisted Work as a Bundle | 2026-10 | Implemented (4.0.0); framework scaffolding removed (5.0.0); `thread` repository pending |
+| DD-17 | Standalone Skills, AI-Assisted Work as a Bundle | 2026-10 | Implemented (4.0.0); framework scaffolding removed (5.0.0); `thread` moved to its own repository on 13 October 2026 |
 | DD-18 | Coordination Through GitHub: Plan in the Repository, Claims as Branches | 2026-10 | Implemented (work 3.2.0) |
 | DD-19 | Capability Tiers: Plan High, Specify Down, Escalate Up | 2026-12 | Implemented (work 3.10.0) |
 | DD-20 | The Work Layer Names No Other Framework's Concepts | 2026-12 | Accepted; fields deprecated in work-ontology 1.4.0 (work 3.12.0), removed in 2.0.0 |

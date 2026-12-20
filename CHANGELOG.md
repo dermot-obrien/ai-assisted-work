@@ -8,6 +8,17 @@ Adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## Unreleased
 
 ### Fixed
+- work-ontology 1.5.1: the deliverable's description says a planning layer adds a size and an approval stage, and the schema's comment no longer names removed files. No type changes.
+- work 3.12.4 also: the docs use the `/work` flows' current names, `type:` in place of `work_type:`, `discovery.md` in place of the retired research files, schema version 4 in the template, and generic examples; the configuration reference lists `WORK_WORKER_TIER`; the start reference names no other bundle's command.
+- work 3.12.4 also: the planning references, templates, status report and playbooks treat `approval` and points as a planning profile's fields, the configuration reference documents `capability_tiers`, and the docs name a research or planning bundle in place of their old names.
+- work-ontology 1.5.1 also: descriptions only. A backlog-scoped deliverable id stays stable across epics or planning periods, a registered product belongs to a planning layer above, and the WorkType example is `research:spike`. No type changes.
+- work 3.12.4 also: the status reference lists `escalated` among activity statuses and gives task statuses separately; the progress reference takes a dependency as met when it is `completed` or `skipped`, as the next reference does, and says `bin/check.mjs` warns above 15 completed activities as a backstop to compacting above 10; the initiative reference calls a bounded request an epic that may span planning periods; the flow reference says escalations are not yet counted.
+- work 3.12.4 also: the docs describe the v4 workspace (a two-file core of `scope.md` and `progress.yaml`, with optional `inputs/`, `discovery.md`, `decisions.md`, `plan.md`, `history.yaml` and `deliverables/`), the start phases as the start reference names them, `idle`, deliverable ids `WI-NNN-D{N}` and files `D{N}-{name}.md`, acceptance criteria as each deliverable's `quality_criteria`, and a tracker ticket as optional. The annotated `progress.yaml` template carries `ongoing`, `idle`, `escalated`, `capability_tier`, `escalations` and the v4 artifacts, and `scripts/test-work-schema.mjs` now tests the annotated YAML templates in `docs/templates/` too. The command reference documents `--no-check`, the post-install checks `install` and `sync` run, what `check.mjs` checks, `claim.mjs handover` and `escalate`, `--tier`, `done.mjs` and `test-tiers.mjs`; CI runs `test-tiers.mjs`. The quick start shows the real install output and writes a `scope.md`. The docs present the skills that moved out as history, link no repository of a framework above, and the licence notes match `REUSE.toml`.
+
+### Fixed
+- work 3.12.4: the SKILL.md no longer names an outcome measure's id form, and the docs, playbooks and templates name no other bundle or its elements: the architecture work guide is generic, and a planning bundle's backlog is described without its file names (DD-20).
+
+### Fixed
 - work 3.12.3: the cadence templates no longer create `evidence_due`, deprecated in work-ontology 1.4.0, and the initiative reference and docs leave it to a framework's profile (DD-20).
 
 ### Fixed

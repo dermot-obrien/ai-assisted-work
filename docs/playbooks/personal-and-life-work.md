@@ -63,7 +63,7 @@ These tracks have a start and no finish line. You might touch "Home maintenance"
 2. When the current batch of jobs is finished and accepted, `/work progress` moves the epic to `status: idle` instead of `done`.
 3. Because the epic is `idle`, `/work status` lists it cleanly under resting tracks and never nags you to close it after 7 days.
 4. Four months later, drop a new PDF quote into `inputs/` and tell any agent: "Read WI-002 and add an activity for the gutter replacement quote." The agent already has your full context from `scope.md`.
-5. Once `progress.yaml` accumulates more than 10 to 15 completed activities over a year or two, let the agent compact older completed entries into `history.yaml` so cold-start context stays tiny forever.
+5. Once `progress.yaml` has more than 10 completed activities, which may take a year or two, the agent compacts older completed entries into `history.yaml` so cold-start context stays tiny; `bin/check.mjs` warns above 15 if that has not happened.
 
 ## Workflow 3: Achieving long-term goals
 
@@ -112,7 +112,7 @@ This is where plain-file memory pays off across IDE changes and fresh chats:
 
 - Archive finished bounded items: once a bounded epic reaches `done` or `abandoned`, move its folder into `change/work-items/archive/`. `/work status` skips `archive/` by default, while `/work start` still scans it so `WI-NNN` numbers never collide.
 - Keep `inputs/` raw and `scope.md` evergreen: never let `scope.md` turn into a chronological diary. Update "Where things stand" in place and put long session logs in `notes.md` only if you want them.
-- Run `node .agents/skills/work/bin/check.mjs` occasionally (or on `skills.mjs update`): it warns if any active work item is on an older `schema_version` or has grown large enough to compact into `history.yaml`.
+- Run `node .agents/skills/work/bin/check.mjs` occasionally (or on `skills.mjs update`): it warns if any active work item is on an older `schema_version` or has more than 15 completed activities still in `progress.yaml` (compaction into `history.yaml` is due above 10).
 - Separate contexts by repository: keep personal life in one private repo, side businesses in another, and formal work in your work repo. Each repo carries its own history, privacy boundary and installed `work` skill.
 
 ## Checklist

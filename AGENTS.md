@@ -4,7 +4,7 @@ These instructions are for any agent, in any tool. This repository holds the `wo
 
 | Read | For |
 |---|---|
-| `skills/work/SKILL.md` | The work skill and its flows (start, progress, status, next, initiative) |
+| `skills/work/SKILL.md` | The work skill and its flows (start, progress, pass, status, flow, next, dispatch, initiative) |
 | `docs/` | Concepts, the installer, configuration and design decisions |
 | `CONTRIBUTING.md` | How changes are made here |
 

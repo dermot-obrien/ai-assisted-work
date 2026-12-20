@@ -109,7 +109,7 @@ deliverables_register:
     responsibilities: quality_responsibilities
     governance_forum: governance_forum
     system_of_record: system_of_record
-    points: base_story_points
+    points: base_story_points          # read only when a planning profile is composed
 ```
 
 | Sub-key | Type | Meaning |
@@ -182,11 +182,23 @@ The remote that holds claim branches. Every worker must push to the same one.
 
 `aaw install` wrote a `modules` section, a registry of the frameworks it installed, up to 4.0.0; `endpoint` was reserved for the cloud coordinator. Nothing reads either now, and both can be deleted. `bin/skills.mjs` records what it installed in `.agents/skills.lock.json` instead.
 
+#### capability_tiers
+
+| | |
+|---|---|
+| Type | map of tier (`high`, `medium`, `low`) to model, with `push_down_ratio` |
+| Default | unset: tiers name no model, and `push_down_ratio` is 0.5 |
+| Read by | `/work pass`, the post-install check |
+| Example | `capability_tiers: { high: <model>, medium: <model>, low: <model>, push_down_ratio: 0.5 }` |
+
+Which model works at each capability tier, so a plan names tiers and never a model ([capability tiers](../concepts/capability-tiers.md)). The check refuses a key other than the three tiers and `push_down_ratio`, and a ratio that is not above 0 and at most 1.
+
 ## Environment variables
 
 | Variable | Used by | Default | Effect |
 |----------|---------|---------|--------|
 | `SKILL_DIR` | post-install checks | the check's own skill folder | The installed skill's folder, set by whoever runs the check |
+| `WORK_WORKER_TIER` | `bin/claim.mjs` | none | The worker's capability tier, when `--tier` is not given; needed to escalate |
 | `WORK_WORKER_ID` | `bin/claim.mjs` | a random `agent-<hex>` | The worker id recorded on a claim, when `--worker` is not given |
 
 ## SKILL.md front matter
@@ -221,9 +233,10 @@ A work item's state. Its keys are defined by the work ontology, [`schemas/work.s
 |-----|--------|
 | `status` (work item) | `scoping`, `discovery`, `planning`, `in_progress`, `idle`, `blocked`, `review`, `abandoned`, `done` |
 | `type` | `development`, `architecture`, `consultancy`, `mixed`, a layer's `<prefix>:<value>`, or `x-<value>` |
-| `activities[].status`, `tasks[].status` | `pending`, `in_progress`, `awaiting_human`, `completed`, `blocked`, `skipped`, `abandoned` |
+| `activities[].status` | `pending`, `in_progress`, `awaiting_human`, `completed`, `blocked`, `escalated`, `skipped`, `abandoned` |
+| `tasks[].status` | `pending`, `in_progress`, `completed`, `blocked`, `escalated`, `skipped`, `awaiting_human`, `abandoned` |
 | `status` (initiative) | `proposed`, `active`, `on_hold`, `completed`, `done`, `cancelled` |
 | `activities[].actor`, `tasks[].actor` | `agent`, `human`, `any` (the default) |
-| `activities[].depends_on` | ids of activities on the same work item; no cycles |
+| `activities[].depends_on` | ids of activities on the same work item, each `completed` or `skipped` before this one starts; no cycles |
 
 Initiatives have their own annotated template, [docs/templates/initiative-progress.yaml](../templates/initiative-progress.yaml).

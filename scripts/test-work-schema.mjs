@@ -3,14 +3,14 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /**
- * Test the skills' YAML templates against schemas/work.schema.json, and the schema
- * against a few cases it must refuse.
+ * Test the skill's YAML templates, and their annotated copies in docs/templates, against
+ * schemas/work.schema.json, and the schema against a few cases it must refuse.
  *
  * A template carries placeholders where an identifier goes (WI-NNN); they are filled
  * with a sample number first, since an identifier pattern rightly refuses NNN.
  *
- * Needs the `yaml` package, which the CLI workspace installs, so it runs after
- * `npm ci`.
+ * Needs the `yaml` package, the repository's one dev dependency in package.json, so it
+ * runs after `npm ci`.
  *
  * Usage: node scripts/test-work-schema.mjs
  */
@@ -47,6 +47,10 @@ const templates = [
   ["skills/work/assets/templates/initiative-progress.yaml", "Initiative"],
   ["skills/work/assets/templates/objective-progress.yaml", "Objective"],
   ["skills/work/assets/templates/cadence.yaml", "Cadence"],
+  ["docs/templates/progress.yaml", "WorkItem"],
+  ["docs/templates/initiative-progress.yaml", "Initiative"],
+  ["docs/templates/objective-progress.yaml", "Objective"],
+  ["docs/templates/cadence.yaml", "Cadence"],
 ];
 for (const [file, name] of templates) expect(`${file} matches $defs/${name}`, load(file), name, true);
 
@@ -64,7 +68,7 @@ delete x.work_item_level;
 expect("a schema version 2 activity without produces is accepted", x, "WorkItem", true);
 
 x = clone();
-x.type = "delivery:enabler";
+x.type = "research:spike";
 expect("a layer's namespaced work type is accepted", x, "WorkItem", true);
 
 x = clone();
@@ -120,6 +124,7 @@ delete x.activities[0].enforcement_control_ids;
 delete x.activities[0].control_ids;
 expect("a work item that omits the optional reporting fields is accepted", x, "WorkItem", true);
 
+// Deprecated architecture fields (DD-20): still accepted until 2.0.0.
 x = clone();
 x.platform = "PL-001";
 x.context_ids = ["orders", "BC-001"];

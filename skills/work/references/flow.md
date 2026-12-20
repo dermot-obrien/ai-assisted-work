@@ -40,6 +40,7 @@ For flow load and waiting now, combine base with the claims and the pull request
 - An activity's own flow time, for the same reason: an activity has `completed_at` and no start.
 - Delivery performance, such as deployment frequency, lead time for changes, change failure rate and time to restore. Those are read from the pipeline and the deploy records, not from work items.
 - Outcome measures. A cadence's `measure_ids` and a Key Result's `measure_ref` name them; report the ids if asked, not values.
+- Escalations by tier and trigger. The `escalations` list holds what a count needs, but this flow does not count them yet; open escalations show under waiting now as `escalated` activities and tasks.
 
 When a record lacks what a measure needs, such as an epic with no `created` or an activity `completed` with no `completed_at`, leave it out of that measure and list it, with the file and the field to set.
 
