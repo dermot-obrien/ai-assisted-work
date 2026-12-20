@@ -8,6 +8,10 @@ Adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## Unreleased
 
 ### Fixed
+- work-ontology 1.5.1: the deliverable's description says a planning layer adds a size and an approval stage, and the schema's comment no longer names removed files. No type changes.
+- work 3.12.4 also: the planning references, templates, status report and playbooks treat `approval` and points as a planning profile's fields, the configuration reference documents `capability_tiers`, and the docs name a research or planning bundle in place of their old names.
+
+### Fixed
 - work 3.12.4: the SKILL.md no longer names an outcome measure's id form, and the docs, playbooks and templates name no other bundle or its elements: the architecture work guide is generic, and a planning bundle's backlog is described without its file names (DD-20).
 
 ### Fixed

@@ -6,7 +6,7 @@ Plan products first, then derive activities. Follow the steps in order.
 
 - Bounded epic (`work_item_level: epic`, `ongoing: false`): has a finite end (`done`) and optional `planning_period`. It may span periods: `planning_period` names the period its current slice is committed to, and each slice is sized to land in its period.
 - Ongoing epic (`work_item_level: epic`, `ongoing: true`): has a beginning and no fixed end; directly holds rolling deliverables and activities, resting in `idle` between increments.
-- Optional `workstream` (`work_item_level: workstream`): only for formal multi-epic programmes that need a grouping lane above bounded epics.
+- Optional `workstream` (`work_item_level: workstream`): only for formal multi-epic programmes that need a grouping above bounded epics.
 - Complexity: 1 to 3 deliverables -> single activity; 4 to 10 deliverables -> multiple activities; 10+ deliverables with significant unknowns -> consider an explicit `WI-NNN-D1` specification deliverable or escalating to BMAD (`/bmad:bmm:workflows:create-tech-spec` or `create-prd`).
 
 ## 2. Name products (product breakdown)
@@ -15,13 +15,13 @@ List tangible, verifiable things that will exist at the end of this work (or thi
 
 Check `deliverables_register` in `.aaw-config.yaml`:
 - Absent (default): leave `type: null` and write testable `quality_criteria` and `approver` inline (`approver: null` means the work item owner).
-- Configured (plain path or map with `path`, `id_column`, optional `standard_only` gate, and `columns` mapping): pick each product's `type` from the register (honouring `standard_only` if set). Inherit quality criteria, quality method, approver, base `points`, `governance_forum` and `system_of_record`; override on the product only where genuinely different, stating why (always set `points_override_reason` when overriding `points`). If no type fits, ask rather than inventing an id.
+- Configured (plain path or map with `path`, `id_column`, optional `standard_only` gate, and `columns` mapping): pick each product's `type` from the register (honouring `standard_only` if set). Inherit quality criteria, quality method, approver, `governance_forum` and `system_of_record` (and base `points`, when a planning profile is composed); override on the product only where genuinely different, stating why. If no type fits, ask rather than inventing an id.
 
 Product fields:
 - `id`: `WI-NNN-D{N}`, `type`, `name`, `element_ref` (optional string naming the component, service or context this product changes), `why_needed`, `depends_on` (deliverable ids on this WI), `quality_criteria`, `approver`, `path`, `files_changed`
 - `state`: `planned | drafted | in_review | accepted` (tracks the product)
-- `approval`: `draft | sized | validated | approved` (tracks the planning record; keep distinct from `state`)
-- Optional capacity fields: `owner`, `points`, `points_override_reason`, `actual_points`
+- Optional: `owner`, who produces it
+- Fields a planning bundle's profile adds, kept as found when the workspace composes one: `approval` (the planning record's stage, distinct from `state`), `points`, `points_override_reason`, `actual_points`
 
 ## 3. Product flow and definition of done
 

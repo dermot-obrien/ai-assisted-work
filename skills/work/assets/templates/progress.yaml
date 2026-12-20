@@ -28,7 +28,6 @@ deliverables:
     quality_criteria: "{Testable criteria}"
     approver: null
     state: planned            # planned | drafted | in_review | accepted
-    approval: draft           # draft | sized | validated | approved
     path: null
     files_changed: []
 

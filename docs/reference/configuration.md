@@ -109,7 +109,7 @@ deliverables_register:
     responsibilities: quality_responsibilities
     governance_forum: governance_forum
     system_of_record: system_of_record
-    points: base_story_points
+    points: base_story_points          # read only when a planning profile is composed
 ```
 
 | Sub-key | Type | Meaning |
@@ -181,6 +181,17 @@ The remote that holds claim branches. Every worker must push to the same one.
 #### modules and endpoint
 
 `aaw install` wrote a `modules` section, a registry of the frameworks it installed, up to 4.0.0; `endpoint` was reserved for the cloud coordinator. Nothing reads either now, and both can be deleted. `bin/skills.mjs` records what it installed in `.agents/skills.lock.json` instead.
+
+#### capability_tiers
+
+| | |
+|---|---|
+| Type | map of tier (`high`, `medium`, `low`) to model, with `push_down_ratio` |
+| Default | unset: tiers name no model, and `push_down_ratio` is 0.5 |
+| Read by | `/work pass`, the post-install check |
+| Example | `capability_tiers: { high: <model>, medium: <model>, low: <model>, push_down_ratio: 0.5 }` |
+
+Which model works at each capability tier, so a plan names tiers and never a model ([capability tiers](../concepts/capability-tiers.md)). The check refuses a key other than the three tiers and `push_down_ratio`, and a ratio that is not above 0 and at most 1.
 
 ## Environment variables
 

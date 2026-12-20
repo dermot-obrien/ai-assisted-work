@@ -54,7 +54,7 @@ domain-neutral).
 | **Chore** *(default)* | known · none | a branch + a changelog line. **No** `scope.md`/`plan.md`/`progress.yaml`/`deliverables/`. No `WI-NNN/` folder. | Execution only | single worker | patch |
 | **Change** | known · local | a light `progress.yaml` + brief plan; branch; one rationale note. | Planning → Execution | optional | minor |
 | **Intervention** | known · cross-cutting | the full set: `scope.md` (+`scope-ai.md`), `research.md`/`decisions.md`, `plan.md`, `progress.yaml`, `deliverables/`, Activities/Tasks/`locks/`. | all four | full (parallel agents) | major |
-| **Inquiry** | uncertain | handed to research (AAR) as a hypothesis; on conclusion, **re-triage** into one of the above (or close as a lesson). | — | — | — |
+| **Inquiry** | uncertain | handed to a research bundle as a hypothesis; on conclusion, **re-triage** into one of the above (or close as a lesson). | — | — | — |
 
 **The default class is `chore`.** Triage escalates only when an axis pushes the work up.
 Existing AAW work items (the full `WI-NNN/` machinery) are all **interventions** — fully
@@ -119,7 +119,7 @@ Classification is provisional and cheap to revise:
 - **Inquiry → intervention/change** — when research concludes "go ahead," the hypothesis
   spawns a typed delivery item; when it concludes "no," it closes as a recorded lesson.
 - **The experiment is not the inquiry** — once research frames a hypothesis, the experiment
-  that tests it is known work, and AAR opens it as an intervention (or a change). It is never
+  that tests it is known work, and the research bundle opens it as an intervention (or a change). It is never
   re-triaged as an inquiry, which would hand it back to research.
 
 ---
@@ -139,8 +139,8 @@ Classification is provisional and cheap to revise:
 - **A research bundle** is the natural home of the `inquiry` class: an inquiry is a hypothesis.
   Research concludes, then the work re-triages into a delivery class (or a lesson).
 - **An architecture bundle** receives `decision`-shaped deliverables (ADRs) and cross-cutting
-  interventions that touch its own elements. It builds on this model; this model names
-  nothing of it.
+  interventions that touch its own elements. It builds on this model through a planning
+  bundle; this model names nothing of either.
 
 ---
 
