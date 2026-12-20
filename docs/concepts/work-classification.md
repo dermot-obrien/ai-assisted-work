@@ -52,8 +52,8 @@ domain-neutral).
 | Class | Axes | Ceremony — AAW artifacts it earns | Phases | Concurrency | Version |
 |-------|------|-----------------------------------|--------|-------------|---------|
 | **Chore** *(default)* | known · none | a branch + a changelog line. **No** `scope.md`/`plan.md`/`progress.yaml`/`deliverables/`. No `WI-NNN/` folder. | Execution only | single worker | patch |
-| **Change** | known · local | a light `progress.yaml` + brief plan; branch; one rationale note. | Planning → Execution | optional | minor |
-| **Intervention** | known · cross-cutting | the full set: `scope.md` (+`scope-ai.md`), `research.md`/`decisions.md`, `plan.md`, `progress.yaml`, `deliverables/`, Activities/Tasks/`locks/`. | all four | full (parallel agents) | major |
+| **Change** | known · local | a short `scope.md` + `progress.yaml`, no `plan.md`; branch; one rationale note. | Planning → Execution | optional | minor |
+| **Intervention** | known · cross-cutting | the full set: `scope.md`, `discovery.md`/`decisions.md` when done, `plan.md`, `progress.yaml`, `deliverables/`, Activities/Tasks/`locks/`. | all four | full (parallel agents) | major |
 | **Inquiry** | uncertain | handed to a research bundle as a hypothesis; on conclusion, **re-triage** into one of the above (or close as a lesson). | — | — | — |
 
 **The default class is `chore`.** Triage escalates only when an axis pushes the work up.
@@ -131,7 +131,7 @@ Classification is provisional and cheap to revise:
 - **Work types** (`development-work`, `architecture-work`, consultancy) describe the
   *domain of work*; class describes its *ceremony*. They compose: a development item can be
   a chore or an intervention.
-- The README's "When to Skip Discovery" decision tree is **subsumed** by triage, with its
+- The "When to Skip Discovery Phase" decision tree in [work-management.md](work-management.md) is **subsumed** by triage, with its
   polarity flipped (skip is the default; include is earned).
 
 ## Relationship to domain bundles

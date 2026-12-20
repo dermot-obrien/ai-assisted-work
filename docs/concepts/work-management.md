@@ -44,17 +44,17 @@ A **work item** is a bounded unit of work with a clear outcome or deliverable. A
 
 **Creating a new work item:**
 ```
-/start-work "Add user authentication to the API"
+/work start "Add user authentication to the API"
 ```
 
 **Continuing work on an existing item:**
 ```
-/progress-work WI-001
+/work progress WI-001
 ```
 
 **Checking status:**
 ```
-/work-status
+/work status
 ```
 
 See [Commands](#commands) for full list.
@@ -65,13 +65,13 @@ Commands can be invoked using slash notation:
 
 | Command | Purpose |
 |---------|---------|
-| `/start-initiative` | Create new initiative (strategic container for work items) |
-| `/start-work` | Create new work item (Scoping → Discovery → Planning) |
-| `/progress-work [WI-NNN]` | Execute work item (Implementation phase) |
-| `/work-status [WI-NNN \| IN-NNN]` | Check status of work items or initiatives |
-| `/next-task [WI-NNN]` | Identify next task to work on |
+| `/work initiative` | Create new initiative (strategic container for work items) |
+| `/work start` | Create new work item (Scoping → Discovery → Planning) |
+| `/work progress [WI-NNN]` | Execute work item (Implementation phase) |
+| `/work status [WI-NNN \| IN-NNN]` | Check status of work items or initiatives |
+| `/work next [WI-NNN]` | Identify next task to work on |
 
-**Note**: These commands map to skills in the `work-management` namespace. The skill names may differ from the slash commands (e.g., `work-management:start-feature` invokes `/start-work`).
+**Note**: These are flows of the one `work` skill; [docs/skills/work.md](../skills/work.md) lists every flow and its arguments.
 
 ---
 
@@ -478,15 +478,15 @@ The `scoping`/`discovery`/`planning` statuses apply only to the **intervention**
 
 | Command | Interaction Style | Purpose |
 |---------|-------------------|---------|
-| `/start-initiative` | Read-only → Write | Create initiative (strategic container for work items). |
-| `/start-work` | Read-only → Write | Scoping → Discovery → Planning phases. |
-| `/progress-work [WI-NNN]` | Write | Execution phase (implement the plan). |
-| `/work-status [WI-NNN \| IN-NNN]` | Read-only | Check status of work items or initiatives. |
-| `/next-task [WI-NNN]` | Read-only | Identify the next task to work on. |
+| `/work initiative` | Read-only → Write | Create initiative (strategic container for work items). |
+| `/work start` | Read-only → Write | Scoping → Discovery → Planning phases. |
+| `/work progress [WI-NNN]` | Write | Execution phase (implement the plan). |
+| `/work status [WI-NNN \| IN-NNN]` | Read-only | Check status of work items or initiatives. |
+| `/work next [WI-NNN]` | Read-only | Identify the next task to work on. |
 
 ### Progress Work Agent
 
-The `/progress-work` command (or agent) is designed to continue implementation after planning is complete. It:
+The `/work progress` flow is designed to continue implementation after planning is complete. It:
 
 1. **Reads Work Item Context**: Loads scope.md, plan.md, and progress.yaml
 2. **Assesses State**: Checks current status, locks, activity dependencies
@@ -506,13 +506,13 @@ The `/progress-work` command (or agent) is designed to continue implementation a
 
 **Usage**:
 ```
-/progress-work WI-001
+/work progress WI-001
 ```
 
 or simply:
 
 ```
-/progress-work
+/work progress
 ```
 
 (Will find the most recent work item automatically)
@@ -521,7 +521,7 @@ or simply:
 
 If an agent session ends unexpectedly:
 
-1. Run `/progress-work WI-XXX`
+1. Run `/work progress WI-XXX`
 2. Agent reads progress.yaml to see current state
 3. Finds activity with expired lock (**must verify expiry, not assume**)
 4. Claims the activity (new lock via delete-then-create)
@@ -635,11 +635,11 @@ Each skill bundles the templates it writes, under `skills/<name>/assets/template
 
 ### Missing Required Files
 
-If required files are missing when running `/progress-work`:
+If required files are missing when running `/work progress`:
 
 | Missing File | Action |
 |--------------|--------|
-| `progress.yaml` | Cannot proceed. Run `/start-work` to create work item properly. |
+| `progress.yaml` | Cannot proceed. Run `/work start` to create work item properly. |
 | `scope.md` | Cannot proceed. Work item incomplete. Check if scoping phase finished. |
 | `scope-ai.md` | Proceed with caution. Agent may lack context on intent formation and rationale. |
 | `plan.md` | Cannot proceed. Work item in discovery phase. Complete planning first. |

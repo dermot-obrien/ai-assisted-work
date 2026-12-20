@@ -198,6 +198,7 @@ Which model works at each capability tier, so a plan names tiers and never a mod
 | Variable | Used by | Default | Effect |
 |----------|---------|---------|--------|
 | `SKILL_DIR` | post-install checks | the check's own skill folder | The installed skill's folder, set by whoever runs the check |
+| `WORK_WORKER_TIER` | `bin/claim.mjs` | none | The worker's capability tier, when `--tier` is not given; needed to escalate |
 | `WORK_WORKER_ID` | `bin/claim.mjs` | a random `agent-<hex>` | The worker id recorded on a claim, when `--worker` is not given |
 
 ## SKILL.md front matter

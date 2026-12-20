@@ -2,7 +2,7 @@
 
 Development roadmap for AI-Assisted Work.
 
-## Current state (6.0.0)
+## Current state (6.0.1)
 
 The repository holds one standalone Agent Skill, `work`, and `bin/skills.mjs`, a zero-dependency installer for standalone skills from any bundle. The framework that came before it (the `aaw` command, the install engine, the protocol and CLI packages) was removed in 5.0.0; its last commit is tagged `v4.0.0`. See [CHANGELOG.md](../../CHANGELOG.md).
 

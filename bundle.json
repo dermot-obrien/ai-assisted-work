@@ -18,7 +18,7 @@
           "bin/check.mjs"
         ],
         "runtime": "node",
-        "description": ".aaw-config.yaml, when present, names work item and initiative paths that resolve, any deliverables_register exists, and coordination, issues and integration_merge hold known values"
+        "description": ".aaw-config.yaml, when present, names work item and initiative paths that resolve, any deliverables_register exists, coordination, issues, integration_merge and mode hold known values, and any capability_tiers are well formed"
       }
     }
   ],

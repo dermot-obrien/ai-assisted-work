@@ -3,12 +3,12 @@
 ## Research initiative
 
 ```
-User: "Create an initiative to group all GIFS research work"
+User: "Create an initiative to group all research work on the new forecasting model"
 
 Phase 1 (Scoping):
-- Goal: Group and track all research work items for the GIFS framework
+- Goal: Group and track all research work items for the forecasting model
 - Time Horizon: 2025-Q3 – 2026-Q2
-- Success Criteria: All research strands tracked; cross-RPM AUROC > 0.99
+- Success Criteria: All research strands tracked; forecast error below 5% on the held-out quarter
 - Existing WIs: WI-028, WI-030, WI-031
 
 Phase 2 (Creation):
@@ -18,7 +18,7 @@ Phase 2 (Creation):
 - WI-028, WI-030, WI-031 linked via initiative_id
 ```
 
-Note the success criterion. "Cross-RPM AUROC > 0.99" can be checked; "research is progressing"
+Note the success criterion. "Forecast error below 5% on the held-out quarter" can be checked; "research is progressing"
 cannot.
 
 ## Platform initiative

@@ -21,7 +21,7 @@ Reaches beyond one unit (shared / many / safety)?
 | Chore (default) | Branch `chore/{kebab-desc}`, do the work, add a changelog line (patch). No `WI-NNN/` folder. | Done |
 | Change | Assign `WI-NNN`, short `scope.md` + `progress.yaml` (no `plan.md` needed), branch `wi/WI-NNN-...`. | Phase 2 (light) -> Phase 3 |
 | Intervention | Assign `WI-NNN`, discovery and input processing before finalising scope and plan. | Phase 1 -> 2 -> 3 |
-| Inquiry | Hand to an installed research skill (e.g. `/aar-start-hypothesis`), or record the open question and stop. Re-triage once research concludes. | Stop |
+| Inquiry | Hand to an installed research skill (for example a hypothesis flow), or record the open question and stop. Re-triage once research concludes. | Stop |
 
 Triage rules:
 - Never create a work-item folder unless the class is change or intervention.

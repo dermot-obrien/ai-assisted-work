@@ -43,8 +43,8 @@
 # === SCHEMA VERSION ===
 # Schema version tracks format changes for backward compatibility.
 # Agents reading older work items should apply defaults for missing fields.
-# See progress-work.md "Older Work Items (Backward Compatibility)" section.
-schema_version: 3             # v1 = no actor; v2 = actor model; v3 = work_item_level + product-based deliverables
+# See the work skill's references/migrate.md for older work items.
+schema_version: 4             # v1 = no actor; v2 = actor model; v3 = work_item_level + product-based deliverables; v4 = every activity names what it produces
 
 # === VERSIONING (for optimistic locking) ===
 version: 1                    # Increment on EVERY write - used for conflict detection
@@ -150,7 +150,6 @@ deliverables:
       {...}
     approver: null
     state: planned
-    approval: draft
     path: null
     files_changed: []
 

@@ -120,6 +120,7 @@ delete x.activities[0].enforcement_control_ids;
 delete x.activities[0].control_ids;
 expect("a work item that omits the optional reporting fields is accepted", x, "WorkItem", true);
 
+// Deprecated architecture fields (DD-20): still accepted until 2.0.0.
 x = clone();
 x.platform = "PL-001";
 x.context_ids = ["orders", "BC-001"];

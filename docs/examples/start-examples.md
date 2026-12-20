@@ -24,9 +24,9 @@ Phase 2 (Discovery):
 Phase 3 (Planning):
 - 1 activity, 3 tasks: locate, fix, test
 
-Documents: scope.md, scope-ai.md, plan.md, progress.yaml, changes.md
+Documents: scope.md, plan.md, progress.yaml, changes.md
 Folders: deliverables/, locks/
-(research.md and decisions.md skipped, simple work item)
+(discovery.md and decisions.md skipped, simple work item)
 ```
 
 ## Architecture
@@ -49,7 +49,7 @@ Phase 2 (Discovery):
 Phase 3 (Planning):
 - 4 activities: Document current, Design target, Create specs, Review
 
-Documents: scope.md, scope-ai.md, research.md, decisions.md, plan.md, progress.yaml, changes.md
+Documents: scope.md, discovery.md, decisions.md, plan.md, progress.yaml, changes.md
 Folders: deliverables/, locks/
 ```
 
@@ -73,7 +73,7 @@ Phase 2 (Discovery):
 Phase 3 (Planning):
 - 3 activities: Discovery interviews, Analysis, Recommendations
 
-Documents: scope.md, scope-ai.md, research.md, decisions.md, plan.md, progress.yaml, changes.md
+Documents: scope.md, discovery.md, decisions.md, plan.md, progress.yaml, changes.md
 Folders: deliverables/, locks/
 ```
 

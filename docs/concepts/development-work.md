@@ -1,6 +1,6 @@
 # Development Work Type Guide
 
-Guidance for a work item with `work_type: development`.
+Guidance for a work item with `type: development`.
 
 ## Overview
 
