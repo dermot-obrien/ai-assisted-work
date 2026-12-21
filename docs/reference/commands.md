@@ -116,7 +116,9 @@ These live in this repository's `scripts/` and are what CI runs. They need no in
 | `node --test scripts/test-claim.mjs` | `claim.mjs` against a bare remote and separate clones, including six clones racing for one activity | 1 on failure |
 | `node --test scripts/test-tiers.mjs` | Capability tiers: the skill's YAML reader against the `yaml` package on every YAML file here, `done.mjs`, and the tier findings in `check.mjs` | 1 on failure |
 | `node scripts/extract-skill.mjs <skill> <out-dir> [--owner <owner>]` | Builds one skill as a repository of its own, with its history, licences, validators, `bundle.json` and CI, and tags it. Pushes nothing. CI's extraction job runs it for each skill | 1 on failure |
+| `node scripts/tag-skill-releases.mjs [--create \| --push] [--root <dir>]` | Prints each skill whose current version has no `<skill>--v<version>` tag. `--create` writes the missing annotated tags. `--push` writes them and pushes each new tag. The Release workflow runs `--push` on `main` | 1 when a version disagrees or `CHANGELOG.md` has no heading for that version |
+| `node --test scripts/test-tag-skill-releases.mjs` | The skill-release tagger | 1 on failure |
 
 `validate-bundle.mjs` also takes `--schemas <dir>` in any form, to load more schemas, and `--help`. `validate-skills.mjs` takes `--help`.
 
-`npm test` at the repository root runs the work schema test, the installer test, the claim test and the tiers test.
+`npm test` at the repository root runs the work schema test, the installer test, the claim test, the tiers test and the skill-release tagger test.

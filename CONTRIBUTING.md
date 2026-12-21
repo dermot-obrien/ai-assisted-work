@@ -65,9 +65,10 @@ node scripts/validate-bundle.mjs .                # bundle.json against its sche
 node --test scripts/test-skills.mjs               # the installer
 node --test scripts/test-claim.mjs                # activity claims on a shared remote (needs git)
 node --test scripts/test-tiers.mjs                # capability tiers: yaml-lite, done.mjs, check.mjs
+node --test scripts/test-tag-skill-releases.mjs   # the skill-release tagger
 ```
 
-`npm test` runs the first and the last three together.
+`npm test` runs the first and the last four together.
 
 The reference validator, as the "Agent Skills reference validator" job runs it:
 
@@ -85,6 +86,10 @@ On Windows, set `PYTHONUTF8=1` first; otherwise `skills-ref` reads `SKILL.md` in
 - The repository's own version, in `package.json` and at the top of `CHANGELOG.md`, changes when what the repository holds changes, such as the installer or the bundle's contents.
 - Documentation outside `skills/` needs no version bump.
 - Every `SKILL.md` stays under 500 lines and about 5,000 body tokens. Put longer procedure in the skill's `references/`, and user documentation in `docs/`.
+
+## Releases
+
+Each skill is versioned and released on its own. A release is a commit on `main` whose versions agree for that skill, tagged `<skill>--v<version>`, for example `work--v3.12.4`. Before that commit merges, move the skill's notes from Unreleased to a heading `## [work <version>] - YYYY-MM-DD`. The Release workflow creates the tag on every push to `main` when the tag is missing. It checks that `bundle.json`, `SKILL.md`, the marketplace entry and `plugin.json` name the same version, and that `CHANGELOG.md` has that heading. An existing tag is left where it is. `node scripts/tag-skill-releases.mjs` prints what the workflow would tag.
 
 ## Working on AI-Assisted Work with its own skills
 
