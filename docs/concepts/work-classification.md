@@ -134,8 +134,7 @@ Classification is provisional and cheap to revise:
 - **A research bundle** is the natural home of the `inquiry` class: an inquiry is a hypothesis.
   Research concludes, then the work re-triages into a delivery class (or a lesson).
 - **An architecture bundle** receives `decision`-shaped deliverables (ADRs) and cross-cutting
-  interventions that touch its own elements. It builds on this model through a planning
-  bundle; this model names nothing of either.
+  interventions that touch its own elements. This model depends on neither bundle.
 
 ---
 

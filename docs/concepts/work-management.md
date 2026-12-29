@@ -32,7 +32,7 @@ So an Initiative, which spans several planning periods, ladders to several Objec
 
 This layer is optional and additive: work items function with or without it, and it carries no domain or tenant vocabulary (a host context maps its own Strategic Themes, value areas, etc. onto Objectives/KRs). Records live alongside work items, e.g. `objectives/OBJ-NNN/`. Templates ship with the `work` skill, at `skills/work/assets/templates/objective-progress.yaml` and `cadence.yaml`, beside the initiative templates, because an Objective is a strategic container like an Initiative.
 
-The sprint cadence already exists as an optional `SP-NNN`. It stays optional. Its goal may cite outcome measure ids in `measure_ids`. A cadence may record capacity held back in `capacity_held_back`, and a framework's profile may add its own fields to it. A budget check belongs in a planning layer above. A catalogue need not exist.
+The sprint cadence already exists as an optional `SP-NNN`. It stays optional. Its goal may cite outcome measure ids in `measure_ids`. A cadence may record capacity held back in `capacity_held_back`, and a workspace may add its own fields to it. A catalogue need not exist.
 
 ## Work Items
 
@@ -167,7 +167,7 @@ An **activity** is the unit of work assignment. A worker claims and locks an act
 
 An activity changes one part of the system where it can. That is guidance, not a schema constraint.
 
-Frameworks above the work layer add their own fields to epics, activities and cadences, through a profile the workspace composes, and the work layer keeps whatever it finds. A domain profile, for instance, records which parts of its own model an epic or an activity changes. The architecture fields were defined here until work-ontology 1.4.0, which deprecates them; they leave this schema in 2.0.0 and keep their names in the profile that defines them, so no work item changes ([DD-20](../about/design-decisions.md#dd-20-the-work-layer-names-no-other-frameworks-concepts)).
+An epic, an activity and a deliverable may each say what they change: `element_refs` on an epic or an activity, `element_ref` on a deliverable. The value is the element's own identifier, in any form, so the same fields serve a component catalogue, a requirements list or an architecture. A workspace may also add fields of its own, and the work skill keeps whatever it finds ([DD-21](../about/design-decisions.md#dd-21-ai-assisted-work-stands-alone)).
 
 - Tasks within an activity are done in order
 - Tasks have no dependencies outside their activity
@@ -576,7 +576,7 @@ WI-001-A3: Integration      depends_on: [WI-001-A2]
 ### Architecture Work
 
 - **See [architecture-work.md](architecture-work.md)** for guidance
-- Deliverables: the architecture documents, decision records, roadmap, operating model, business case, presentation and diagrams; the architecture bundle the workspace installs says which kinds it recognises and where each is written
+- Deliverables: the architecture documents, decision records, roadmap, operating model, business case, presentation and diagrams; the workspace's architecture practice says which kinds it recognises and where each is written
 - Review checkpoints at key milestones
 - Artifacts: documents, diagrams, specifications, decision records
 

@@ -46,7 +46,7 @@ node .ai-assisted-work/bin/skills.mjs install work
 You should see, with your own workspace's path in place of `/path/to/skills-demo`:
 
 ```
-installed work 3.12.4 from bundle ai-assisted-work (.claude/skills linked)
+installed work 3.13.0 from bundle ai-assisted-work (.claude/skills linked)
   warning: .aaw-config.yaml: not found in /path/to/skills-demo, so the defaults apply. Create it to set work_items_path and the other keys.
   warning: .aaw-config.yaml: work_items_path (unset, so the default ./change/work-items/) resolves to /path/to/skills-demo/change/work-items, which does not exist. work creates it on first use.
   warning: .aaw-config.yaml: initiatives_path (unset, so the default ./change/initiatives/) resolves to /path/to/skills-demo/change/initiatives, which does not exist. work creates it on first use.
@@ -62,7 +62,7 @@ node .ai-assisted-work/bin/skills.mjs check
 node .agents/skills/work/bin/check.mjs
 ```
 
-`check` prints `✓ work 3.12.4`. The work skill's own check prints the same three warnings as the install did: there is no `.aaw-config.yaml`, so the defaults apply, and `./change/work-items/` and `./change/initiatives/` do not exist yet. It ends with `work: ok`. That is right for a new workspace: the file is optional, and `work` creates the folder on first use. To keep work items somewhere else, such as outside the repository, set `work_items_path` in `.aaw-config.yaml` ([Configuration](reference/configuration.md#work_items_path)).
+`check` prints `✓ work 3.13.0`. The work skill's own check prints the same three warnings as the install did: there is no `.aaw-config.yaml`, so the defaults apply, and `./change/work-items/` and `./change/initiatives/` do not exist yet. It ends with `work: ok`. That is right for a new workspace: the file is optional, and `work` creates the folder on first use. To keep work items somewhere else, such as outside the repository, set `work_items_path` in `.aaw-config.yaml` ([Configuration](reference/configuration.md#work_items_path)).
 
 ## 5. Add a tiny work item
 
