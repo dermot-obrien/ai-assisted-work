@@ -96,7 +96,7 @@ shared primitives as `progress.yaml` holds them. It depends on no other ontology
 - From `schema_version: 3`, every activity names the deliverable it `produces`.
 - Objects are open, so a field an extension adds validates here.
 
-The schema stays at `schemas/work.schema.json` outside the installed skill so installing `work` does not copy unused schema bytes into agent workspaces; the identifier is unchanged, so an ontology that references it by `$id` needs no change.
+The schema stays at `schemas/work.schema.json` outside the installed skill so installing `work` does not copy unused schema bytes into agent workspaces. A reference without a version, as in the example above, needs no change when a new version is released. One that names a version, such as `work-ontology@1.5.1`, keeps meaning that version until you change it.
 
 ### Moving to work-ontology 2.0.0
 

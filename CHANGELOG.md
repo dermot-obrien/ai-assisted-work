@@ -7,6 +7,10 @@ Adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
+## [work 3.13.0] - 2026-12-29
+
+Released as the `work--v3.13.0` tag.
+
 ### Removed
 - work-ontology 2.0.0 (breaking), DD-21: the architecture fields deprecated in 1.4.0 (`platform`, `context_ids`, `changes_published_language` and `evidence_control_ids` on an epic; `capability`, `architecture_building_block`, `solution_building_block`, `enforcement_control_ids` and `control_ids` on an activity; `evidence_due` on a cadence) and the types `PlatformId`, `ControlId`, `CapabilityId`, `ArchitectureBuildingBlockId`, `SolutionBuildingBlockId` and `ShortId`. Work items that carry the fields stay valid. An ontology that references a removed type defines its own first; see "Moving to work-ontology 2.0.0" in `docs/integration/skill-bundles.md`.
 
