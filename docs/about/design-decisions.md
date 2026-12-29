@@ -765,7 +765,7 @@ Agents now come in clearly different capabilities and costs. A highly capable mo
 
 ## DD-20: The Work Layer Names No Other Framework's Concepts
 
-> Status: accepted 19 December 2026; the fields are deprecated in work-ontology 1.4.0 (work 3.12.0) and leave the schema in 2.0.0.
+> Status: accepted 19 December 2026; the fields were deprecated in work-ontology 1.4.0 (work 3.12.0) and removed in 2.0.0. DD-21 replaces its first decision, the strict chain of dependencies.
 
 ### Context
 
@@ -791,6 +791,28 @@ DD-11 layers the ontology as work, delivery and architecture, each depending onl
 
 ---
 
+## DD-21: AI-Assisted Work Stands Alone
+
+> Status: accepted 29 December 2026; work-ontology 2.0.0 (work 3.13.0).
+
+### Context
+
+DD-20 stopped the work layer from defining another framework's fields, but it still placed that layer at the bottom of a named chain, and the descriptions still spoke of layers and frameworks above. Work and the thing it changes are separate: work is done, and the target is changed. A work model that describes which frameworks sit over it is still tied to them.
+
+### Decision
+
+- AI-Assisted Work depends on nothing else. Its schema, skill and templates name no other framework, and say nothing of how other frameworks depend on one another. That is theirs to decide.
+- The fields deprecated in 1.4.0, and their identifier types, are removed in work-ontology 2.0.0.
+- One generic field says what the work changes: `element_refs`, a list on an epic or an activity, beside the `element_ref` a deliverable already has. Each value is the element's own identifier in any form. It is optional and never looked up, so any platform can use it.
+- A field is added here only when it means the same in any domain. Anything else belongs to an extension.
+
+### Consequences
+
+- No work item changes. Objects are open, so a file that carries a removed field stays valid, though its form is no longer checked here.
+- An ontology that references a removed type defines its own before it moves to 2.0.0. [Moving to work-ontology 2.0.0](../integration/skill-bundles.md#moving-to-work-ontology-200) lists them.
+
+---
+
 ## Decision Log
 
 | ID | Decision | Date | Status |
@@ -809,4 +831,5 @@ DD-11 layers the ontology as work, delivery and architecture, each depending onl
 | DD-17 | Standalone Skills, AI-Assisted Work as a Bundle | 2026-10 | Implemented (4.0.0); framework scaffolding removed (5.0.0); `thread` moved to its own repository on 13 October 2026 |
 | DD-18 | Coordination Through GitHub: Plan in the Repository, Claims as Branches | 2026-10 | Implemented (work 3.2.0) |
 | DD-19 | Capability Tiers: Plan High, Specify Down, Escalate Up | 2026-12 | Implemented (work 3.10.0) |
-| DD-20 | The Work Layer Names No Other Framework's Concepts | 2026-12 | Accepted; fields deprecated in work-ontology 1.4.0 (work 3.12.0), removed in 2.0.0 |
+| DD-20 | The Work Layer Names No Other Framework's Concepts | 2026-12 | Implemented; fields removed in work-ontology 2.0.0. Its chain of dependencies is superseded by DD-21 |
+| DD-21 | AI-Assisted Work Stands Alone | 2026-12 | Implemented (work-ontology 2.0.0, work 3.13.0) |

@@ -1,6 +1,6 @@
 # Architecture Work Type Guide
 
-This page covers work items with `type: architecture`: what such a work item holds in the work model, how its activities usually run, and what makes its decisions and business case reviewable. It defines no architecture element. What the architecture's elements are, where their documents live, and the standards and diagrams they follow belong to the architecture bundle a workspace installs, which builds on this model through a planning bundle and is named nothing here.
+This page covers work items with `type: architecture`: what such a work item holds in the work model, how its activities usually run, and what makes its decisions and business case reviewable. It defines no architecture element. What the architecture's elements are, where their documents live, and the standards and diagrams they follow come from whatever architecture framework or practice the workspace uses. This model depends on none, and an activity or epic names what it changes in `element_refs`.
 
 ---
 
@@ -11,7 +11,7 @@ An architecture work item produces the artefacts that let stakeholders approve a
 Its characteristics:
 
 - Vendor-agnostic at the conceptual level, with products named only where a decision chooses one
-- Organised by what the business needs to be able to do, in the architecture bundle's terms
+- Organised by what the business needs to be able to do, in the terms the workspace's architecture uses
 - Suitable for stakeholder review
 - Traceable to delivery through decisions and a roadmap
 
@@ -19,7 +19,7 @@ Its characteristics:
 
 ## Deliverables
 
-An architecture work item lists its deliverables in `progress.yaml` like any other work item, each with a type. The architecture bundle says which kinds of deliverable it recognises and where each is written; the work item records the path it was written to. The deliverables that recur, whatever the bundle:
+An architecture work item lists its deliverables in `progress.yaml` like any other work item, each with a type. The workspace's architecture practice says which kinds of deliverable it recognises and where each is written; the work item records the path it was written to. The deliverables that recur, whatever the practice:
 
 | Deliverable | What it holds |
 |-------------|---------------|
@@ -130,7 +130,7 @@ Keep the deck in version control as Markdown, and reference the diagrams rather 
 Before marking an architecture work item complete:
 
 - [ ] Every deliverable in `progress.yaml` exists at its recorded path
-- [ ] The architecture documents pass the architecture bundle's own checks
+- [ ] The architecture documents pass the workspace's own architecture checks
 - [ ] Every key decision has a record, and each record has its options and consequences
 - [ ] The roadmap has phases, milestones and dependencies
 - [ ] The business case has costs, benefits and a return
@@ -142,4 +142,4 @@ Before marking an architecture work item complete:
 
 ## When Not to Use This Guide
 
-It does not apply to development work (code and tests), consultancy work without architecture artefacts, or small updates to existing documents. For solution-level design inside an implementation, follow the architecture bundle's guidance for that level.
+It does not apply to development work (code and tests), consultancy work without architecture artefacts, or small updates to existing documents. For solution-level design inside an implementation, follow the workspace's own guidance for that level.

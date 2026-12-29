@@ -36,7 +36,7 @@ For each product, ask what must happen for it to exist:
 - Derive activity `depends_on` from the product flow: if D2 depends on D1, activities producing D2 depend on those producing D1. Where the two graphs disagree, the product flow wins.
 - Group sequential tasks into one activity (1 to 5 atomic tasks, no cross-activity task dependencies); separate independent work into parallel activities.
 - Set `actor` (`agent | human | any`) on tasks and activities.
-- Fields that other frameworks add, such as the architecture fields a workspace's architecture profile defines (deprecated in this schema since work-ontology 1.4.0, under the same names), are recorded as written when the workspace uses that profile. Record the ids as written. A catalogue need not exist.
+- Set `element_refs` (optional) to what the activity changes, each by its own identifier in whatever form its catalogue uses. Record the ids as written; none is looked up. Record any other field the workspace adds as found.
 
 ## 5. Write progress.yaml (and optional plan.md / changes.md)
 

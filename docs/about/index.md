@@ -20,29 +20,16 @@ AI-Assisted Work provides domain-agnostic AI agents for work management and prod
 
 ## Relationship to Domain-Specific Projects
 
-AI-Assisted Work holds the domain-agnostic work model. Domain-specific bundles of skills build on it in a chain: each builds on the bundle directly below it and names nothing of the ones above. A planning bundle builds on the work ontology, and a bundle for a domain such as architecture builds on the planning bundle and reaches the work model only through it. None depends on AI-Assisted Work being installed: each installs on its own with the same installer.
+AI-Assisted Work holds a domain-agnostic work model, and it stands alone: it depends on no other bundle or ontology, and names none. Any other bundle may build on it, whatever its domain, by extending the work ontology or by using the installer.
 
 ```
-┌────────────────────────────────────────────────────────────────────────────────┐
-│                         Domain-specific bundles                                │
-│                                                                                │
-│   ┌──────────────────────────┐        ┌──────────────────────────┐             │
-│   │  A domain bundle         │        │  Another domain bundle   │             │
-│   │  (architecture, say)     │        │  (research, say)         │             │
-│   └────────────┬─────────────┘        └────────────┬─────────────┘             │
-│                │ builds on                         │                           │
-│                ▼                                   │                           │
-│   ┌──────────────────────────┐                     │                           │
-│   │  A planning bundle       │                     │                           │
-│   └────────────┬─────────────┘                     │                           │
-│                │ builds on                         │ builds on                 │
-│                ▼                                   ▼                           │
-│   ┌──────────────────────────────────────────────────────────────────────────┐ │
-│   │                        AI-Assisted Work                                  │ │
-│   │                                                                          │ │
-│   │   work skill and installer  │  Common Templates  │  Work ontology        │ │
-│   │                                                                          │ │
-│   │   (Domain-agnostic work model; each skill installs on its own)           │ │
-│   └──────────────────────────────────────────────────────────────────────────┘ │
-└────────────────────────────────────────────────────────────────────────────────┘
+┌──────────────────────┐   ┌──────────────────────┐   ┌──────────────────────┐
+│  A planning bundle   │   │  A research bundle   │   │  Any other bundle    │
+└──────────┬───────────┘   └──────────┬───────────┘   └──────────┬───────────┘
+           │ may build on             │ may build on             │ may build on
+           ▼                          ▼                          ▼
+┌────────────────────────────────────────────────────────────────────────────┐
+│                             AI-Assisted Work                               │
+│       work skill   │   templates   │   work ontology   │   installer       │
+└────────────────────────────────────────────────────────────────────────────┘
 ```

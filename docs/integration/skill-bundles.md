@@ -80,24 +80,37 @@ This repository's `bundle.json` lists only the skill it holds, `work`. A skill t
 
 ## The work ontology
 
-`schemas/work.schema.json`, `pkg:generic/dermot-obrien/ai-assisted-work/work-ontology@1.5.1`, defines WorkItem, Activity, Task, Initiative, Deliverable, Stakeholder, Objective, Cadence and the
-shared primitives as `progress.yaml` holds them. It is the bottom layer. A layer above references it by `$ref` and extends its types with
-`allOf`; a layer further up reaches it through the layer between:
+`schemas/work.schema.json`, `pkg:generic/dermot-obrien/ai-assisted-work/work-ontology@2.0.0`, defines WorkItem, Activity, Task, Initiative, Deliverable, Stakeholder, Objective, Cadence and the
+shared primitives as `progress.yaml` holds them. It depends on no other ontology and names none. Any ontology may reference it by `$ref` and extend its types with
+`allOf`:
 
 ```json
 { "allOf": [ { "$ref": "pkg:generic/dermot-obrien/ai-assisted-work/work-ontology#/$defs/WorkItem" },
              { "properties": { "budget_points": { "type": ["number", "null"] } } } ] }
 ```
 
-- A Deliverable is what a work item produces, identified per epic (`WI-001-D1`). A planning bundle that keeps a backlog adds backlog-level ids (`D001`, `D-001`), which the schema accepts so they stay stable as a deliverable moves; a product registered so consumers can use it and raise feature requests against it belongs to such a bundle, not to this layer. A deliverable may name the component, service or context it changes with `element_ref`, an optional string.
+- A Deliverable is what a work item produces, identified per epic (`WI-001-D1`). Backlog-level ids (`D001`, `D-001`) are accepted too, so they stay stable as a deliverable moves between epics.
+- Work changes something, and says what in one generic way: a deliverable's `element_ref`, and the `element_refs` list on an epic or an activity. Each value is the element's own identifier, in whatever form the system that holds it uses. All are optional, and none is looked up.
 - WorkType is open: `development`, `architecture`, `consultancy` and `mixed` stay valid, a
-  layer contributes `<prefix>:<value>`, and a workspace `x-<value>`.
+  extension contributes `<prefix>:<value>`, and a workspace `x-<value>`.
 - From `schema_version: 3`, every activity names the deliverable it `produces`.
-- The architecture fields an epic and an activity carried (`platform`, `context_ids`, `changes_published_language`, `evidence_control_ids`, `capability`, `architecture_building_block`, `solution_building_block`, `enforcement_control_ids`, `control_ids`) and a cadence's `evidence_due` are deprecated in work-ontology 1.4.0 and leave it in 2.0.0. A framework above this one defines them in its own profile under the same names, so a workspace that composes that profile keeps its files unchanged ([DD-20](../about/design-decisions.md#dd-20-the-work-layer-names-no-other-frameworks-concepts)).
-- Objects are open, so a higher layer's fields validate against the work layer.
+- Objects are open, so a field an extension adds validates here.
 
-The schema stays at `schemas/work.schema.json` outside the installed skill so installing `work` does not copy unused schema bytes into agent workspaces; the identifier is unchanged, so a layer that references it by `$id` needs no change.
+The schema stays at `schemas/work.schema.json` outside the installed skill so installing `work` does not copy unused schema bytes into agent workspaces; the identifier is unchanged, so an ontology that references it by `$id` needs no change.
+
+### Moving to work-ontology 2.0.0
+
+Version 2.0.0 removes the fields deprecated in 1.4.0 and their identifier types ([DD-21](../about/design-decisions.md#dd-21-ai-assisted-work-stands-alone)).
+
+| Removed | From | Instead |
+|---|---|---|
+| `platform`, `context_ids` | An epic | `element_refs`, or keep the field |
+| `capability`, `architecture_building_block`, `solution_building_block`, `control_ids`, `enforcement_control_ids` | An activity | `element_refs`, or keep the field |
+| `changes_published_language`, `evidence_control_ids` | An epic | Keep the field |
+| `evidence_due` | A cadence | Keep the field |
+
+No work item has to change. A file that still carries these fields is valid, because objects are open, but this ontology no longer checks their form. A workspace that wants them checked validates against an extension that defines them. An ontology that references a removed type (`PlatformId`, `ControlId`, `CapabilityId`, `ArchitectureBuildingBlockId`, `SolutionBuildingBlockId`, `ShortId`) defines its own before it moves to 2.0.0.
 
 ## The bundles, and what is still needed
 
-Bundles above this one, such as a planning bundle, build on the work ontology and are documented in their own repositories. This page stays with the installer: the bundle format, the check and the work ontology.
+Bundles that build on the work ontology are documented in their own repositories, and nothing here depends on them. This page stays with the installer: the bundle format, the check and the work ontology.

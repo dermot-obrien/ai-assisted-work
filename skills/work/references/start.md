@@ -30,7 +30,7 @@ Triage rules:
 
 ## Work item shape and type
 
-- Work Item / Epic (`work_item_level: epic`, default): either bounded (`ongoing: false`, optional `planning_period` for its current slice, may span periods, finishes at `done`) or ongoing (`ongoing: true`, has a beginning and no fixed end, directly holds rolling deliverables and activities, rests in `idle` between increments). An epic may also carry fields that a framework above this one adds through a profile the workspace composes. See [planning.md](planning.md).
+- Work Item / Epic (`work_item_level: epic`, default): either bounded (`ongoing: false`, optional `planning_period` for its current slice, may span periods, finishes at `done`) or ongoing (`ongoing: true`, has a beginning and no fixed end, directly holds rolling deliverables and activities, rests in `idle` between increments). An epic may list what it changes in `element_refs`, and may carry fields the workspace adds. See [planning.md](planning.md).
 - Optional `workstream` (`work_item_level: workstream`): use only in formal multi-epic programmes that need a grouping between an Initiative and bounded Epics (never sets `parent_work_item_id`).
 - Type (`type`): `development`, `architecture`, `consultancy`, `mixed`, or a namespaced (`<prefix>:<value>`) or workspace (`x-<value>`) type.
 

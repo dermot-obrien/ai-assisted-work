@@ -82,7 +82,7 @@ expect("an unknown bare work type is refused", x, "WorkItem", false);
 x = clone();
 x.budget_points = 13;
 x.activities[0].site_route = "/stories/ST-001/";
-expect("a higher layer's fields are accepted (the types are open)", x, "WorkItem", true);
+expect("an extension's fields are accepted (the types are open)", x, "WorkItem", true);
 
 x = clone();
 x.deliverables[0].state = "done";
@@ -112,60 +112,42 @@ x.deliverables[0].id = "D-058";
 x.activities[0].produces = "D-058";
 expect("a hyphenated backlog-scoped deliverable id (D-058) is accepted", x, "WorkItem", true);
 
+// What the work changes, named by the element's own identifier in any form (DD-21).
 x = clone();
-delete x.platform;
-delete x.context_ids;
-delete x.changes_published_language;
-delete x.evidence_control_ids;
-delete x.activities[0].capability;
-delete x.activities[0].architecture_building_block;
-delete x.activities[0].solution_building_block;
-delete x.activities[0].enforcement_control_ids;
-delete x.activities[0].control_ids;
-expect("a work item that omits the optional reporting fields is accepted", x, "WorkItem", true);
+delete x.element_refs;
+delete x.activities[0].element_refs;
+expect("a work item that names no element is accepted", x, "WorkItem", true);
 
-// Deprecated architecture fields (DD-20): still accepted until 2.0.0.
 x = clone();
-x.platform = "PL-001";
-x.context_ids = ["orders", "BC-001"];
-x.changes_published_language = true;
-x.evidence_control_ids = ["C-12"];
-x.activities[0].capability = "CAP-045";
-x.activities[0].architecture_building_block = "ABB-009";
-x.activities[0].solution_building_block = "SBB-004";
-x.activities[0].enforcement_control_ids = ["C-3"];
-x.activities[0].control_ids = ["C-3", "C-10"];
-expect("optional platform, context, control and building-block ids are accepted", x, "WorkItem", true);
+x.element_refs = ["orders-api", "REQ-12", "https://example.com/catalogue/7"];
+x.activities[0].element_refs = ["orders-api"];
+expect("an epic and an activity may name what they change, in any form", x, "WorkItem", true);
 
+x = clone();
+x.element_refs = "orders-api";
+expect("element_refs that is not a list is refused", x, "WorkItem", false);
+
+x = clone();
+x.activities[0].element_refs = [""];
+expect("an empty element reference is refused", x, "WorkItem", false);
+
+// Fields that 2.0.0 no longer defines: a file that carries them stays valid, as any extra field does.
 x = clone();
 x.platform = "the identity platform";
-expect("a platform that is not PL-NNN is refused", x, "WorkItem", false);
-
-x = clone();
-x.context_ids = ["orders service"];
-expect("a bounded context id that is not a short id is refused", x, "WorkItem", false);
-
-x = clone();
-x.evidence_control_ids = ["CTRL-1"];
-expect("a control id that is not C-NNN is refused", x, "WorkItem", false);
-
-x = clone();
 x.activities[0].capability = "identity";
-expect("a capability that is not CAP-NNN is refused", x, "WorkItem", false);
+expect("a field this ontology does not define is accepted and left alone", x, "WorkItem", true);
 
 const cadence = load("skills/work/assets/templates/cadence.yaml");
 const cadenceClone = () => JSON.parse(JSON.stringify(cadence));
 let c = cadenceClone();
 delete c.measure_ids;
-delete c.evidence_due;
 delete c.capacity_held_back;
 expect("a cadence that omits the optional fields is accepted", c, "Cadence", true);
 
 c = cadenceClone();
 c.measure_ids = ["M-001"];
-c.evidence_due = ["C-4"];
 c.capacity_held_back = "two people for onboarding";
-expect("a cadence may cite measures, list evidence due and record capacity held back", c, "Cadence", true);
+expect("a cadence may cite measures and record capacity held back", c, "Cadence", true);
 
 c = cadenceClone();
 c.measure_ids = [""];
